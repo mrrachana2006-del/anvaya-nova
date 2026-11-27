@@ -1,0 +1,26 @@
+project-excludes = [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/venv/**/*",
+]
+python-platform = "windows"
+python-version = "3.13.0"
+site-packages-path = [
+    "C:\\Users\\Dell\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
+]
+permissive-ignores = true
+enabled-ignores = [
+    "type",
+    "pyrefly",
+    "pyright",
+    "mypy",
+    "ty",
+    "pyre",
+    "zuban",
+]
+type-ignore-unknown-tag-behavior = "suppress"
+
+[errors]
+missing-attribute = "ignore"
+bad-index = "ignore"
+

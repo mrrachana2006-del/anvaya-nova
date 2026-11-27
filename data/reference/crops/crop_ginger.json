@@ -1,0 +1,99 @@
+{
+  "crop_id": "crop_ginger",
+  "common_name": "Ginger",
+  "scientific_name": "Zingiber officinale",
+  "crop_category": {
+    "botanical_classification": "Rhizome (Subterranean modified stem with nodes and internodes)",
+    "commercial_classification": "Spice / Rhizomatous Culinary Cash Crop",
+    "agronomic_group": "Vegetables",
+    "family": "Zingiberaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_ginger_skin_condition",
+        "name": "Rhizome Skin Condition & Shrivelling",
+        "description": "Smooth, tight skin indicates freshness; wrinkled or shrivelled skin indicates moisture loss during storage.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Wrinkled epidermis", "Shrivelled finger tips"]
+      },
+      {
+        "attribute_id": "attr_ginger_rot",
+        "name": "Soft Rot / Rhizome Rot Lesions",
+        "description": "Water-soaked, darkened or soft lesions caused by Pythium/Fusarium complex; such rhizomes are unfit for human consumption.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Water-soaked dark patches", "Soft collapsed tissue", "Visible mould growth"]
+      },
+      {
+        "attribute_id": "attr_ginger_sprouting",
+        "name": "Sprout Emergence",
+        "description": "Visible buds/sprouts indicate dormancy break and reduce keeping quality.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Pale bud emergence on nodes"]
+      },
+      {
+        "attribute_id": "attr_ginger_fibre",
+        "name": "Fibrousness (Visual Proxy Only)",
+        "description": "Visual/ tactile fibrousness increases with maturity. Image analysis can only note surface texture, never measure fibre content.",
+        "measurement_unit": "visual_index",
+        "observable_by_cv": false,
+        "visible_markers": ["Coarse surface ridges"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_ginger_firmness",
+        "name": "Rhizome Firmness (Penetrometer)",
+        "description": "Instrumented firmness reading; a physical sensor measurement, not derivable from an RGB image.",
+        "sensor_type": "Hand-held Penetrometer",
+        "measurement_unit": "kg_per_cm2",
+        "invasive_or_destructive": true
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_ginger_oleoresin",
+        "name": "Oleoresin & Volatile Oil Content",
+        "description": "Determines processing value; requires solvent extraction in a laboratory.",
+        "assay_method": "Solvent extraction / hydro-distillation",
+        "measurement_unit": "percent",
+        "regulatory_body": "Laboratory assay / BIS methods"
+      },
+      {
+        "attribute_id": "attr_ginger_moisture",
+        "name": "Moisture Content",
+        "description": "Critical for dried-ginger trade and for storage stability of fresh rhizomes.",
+        "assay_method": "Oven-drying",
+        "measurement_unit": "percent_wet_basis",
+        "regulatory_body": "FSSAI / BIS"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_visual_ginger",
+      "method_name": "Visual Rhizome Inspection (Manual or RGB Imaging)",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Inspection for surface rot, shrivelling, sprouting and mechanical damage. No trained ginger model is deployed on this platform."
+    },
+    {
+      "method_id": "method_lab_ginger",
+      "method_name": "Accredited Laboratory Spice Analysis",
+      "category": "CHEMICAL_LAB",
+      "non_destructive": false,
+      "description": "Moisture, oleoresin, volatile oil and contaminant assays by an accredited laboratory."
+    }
+  ],
+  "source_name": "ICAR-Indian Institute of Spices Research (IISR), Kozhikode",
+  "source_url": "https://www.spices.res.in",
+  "collected_at": "2026-11-15T12:00:00Z",
+  "published_at": null,
+  "provenance_type": "REAL_DATA",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "platform_notes": "Crop identity and botanical classification are stable. Grade tolerances and residue limits for ginger must be confirmed against the current DMI grading schedule and FSSAI spice standards before commercial use."
+}

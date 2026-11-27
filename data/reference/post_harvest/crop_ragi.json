@@ -1,0 +1,42 @@
+{
+  "index_name": "Post-harvest guidance â€” Ragi",
+  "crop_id": "crop_ragi",
+  "crop_name": "Ragi",
+  "harvest_maturity_indicators": "Harvest when ears are dry and grains are hard.",
+  "harvesting_method": "Manual or mechanical; dry before threshing.",
+  "sorting_and_grading": "Remove chaff, immature and damaged grains.",
+  "cleaning": "Winnow and sieve.",
+  "drying_or_curing": "Dry to safe moisture.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Cloth/PP bags.",
+  "storage_temperature": "PENDING_VERIFICATION.",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Dry, cool, pest-proof store.",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Protect from moisture and pests"
+  ],
+  "transportation": "Covered transport.",
+  "common_defects": [
+    "Insect infestation",
+    "Mould"
+  ],
+  "loss_prevention": [
+    "Dry properly",
+    "Hermetic storage",
+    "Regular inspection"
+  ],
+  "storage_facilities": [
+    "Godown",
+    "Hermetic bags"
+  ],
+  "lower_grade_processing": "Damaged grain can be used for malt/feed, subject to safety.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

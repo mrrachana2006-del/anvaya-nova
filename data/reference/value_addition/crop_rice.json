@@ -1,0 +1,203 @@
+{
+  "index_name": "Value addition pathways — Rice",
+  "crop_id": "crop_rice",
+  "crop_name": "Rice",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "rice_flour",
+      "product_name": "Rice flour",
+      "product_category": "Flour",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "flattened_rice_poha",
+      "product_name": "Flattened rice (poha)",
+      "product_category": "Flaked cereal",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "puffed_rice_murmura",
+      "product_name": "Puffed rice (murmura)",
+      "product_category": "Puffed cereal",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "rice_bran_products",
+      "product_name": "Rice bran products",
+      "product_category": "By-product",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "rice_flour",
+      "product_name": "Rice flour",
+      "product_category": "Flour",
+      "processing_method": "Milling",
+      "required_raw_material": "Rice grain",
+      "required_raw_material_grade": "Clean, dry",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Milling",
+        "Sifting",
+        "Packaging"
+      ],
+      "by_products": [
+        "Bran",
+        "Broken rice"
+      ],
+      "packaging_options": [
+        "Paper bags",
+        "PP woven sacks"
+      ],
+      "storage_requirements": "Cool, dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Bakeries"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "flattened_rice_poha",
+      "product_name": "Flattened rice (poha)",
+      "product_category": "Flaked cereal",
+      "processing_method": "Parboiling / flaking / drying",
+      "required_raw_material": "Paddy / rice",
+      "required_raw_material_grade": "Sound grain",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Parboiling",
+        "Drying",
+        "Flaking",
+        "Roasting",
+        "Packaging"
+      ],
+      "by_products": [
+        "Bran",
+        "Broken flakes"
+      ],
+      "packaging_options": [
+        "PP bags"
+      ],
+      "storage_requirements": "Dry, pest-free store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Wholesale distributors"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "puffed_rice_murmura",
+      "product_name": "Puffed rice (murmura)",
+      "product_category": "Puffed cereal",
+      "processing_method": "Puffing",
+      "required_raw_material": "Rice",
+      "required_raw_material_grade": "Sound grain",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Heating / puffing",
+        "Cooling",
+        "Packaging"
+      ],
+      "by_products": [
+        "Broken grains"
+      ],
+      "packaging_options": [
+        "PP bags"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Snack manufacturers",
+        "Wholesale distributors"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "rice_bran_products",
+      "product_name": "Rice bran products",
+      "product_category": "By-product",
+      "processing_method": "Extraction / processing",
+      "required_raw_material": "Rice bran",
+      "required_raw_material_grade": "Fresh bran",
+      "equipment": [],
+      "processing_stages": [
+        "Stabilisation",
+        "Extraction",
+        "Packaging"
+      ],
+      "by_products": [
+        "De-oiled cake"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Cool store (rancidity risk)",
+      "b2b_buyer_categories": [
+        "Oil processors",
+        "Feed manufacturers"
+      ],
+      "b2c_channels": [
+        "Specialty stores"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

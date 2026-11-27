@@ -1,0 +1,106 @@
+{
+  "crop_id": "crop_tomato",
+  "common_name": "Tomato",
+  "scientific_name": "Solanum lycopersicum",
+  "crop_category": {
+    "botanical_classification": "Fruit (True Fleshy Berry, derived from a compound ovary containing locules and seeds)",
+    "commercial_classification": "Vegetable (Solanaceous Culinary Vegetable in agricultural market yards and APMC schedules)",
+    "agronomic_group": "Fruits",
+    "family": "Solanaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_rip_color",
+        "name": "Ripeness Color Stage",
+        "description": "Skin coloration classified across USDA 6 stages from Breaker to Red.",
+        "measurement_unit": "USDA_Color_Class_1_to_6",
+        "observable_by_cv": true,
+        "visible_markers": ["Green", "Breaker", "Turning", "Pink", "Light Red", "Red"]
+      },
+      {
+        "attribute_id": "attr_eq_diam",
+        "name": "Equatorial Diameter",
+        "description": "Widest horizontal diameter perpendicular to the stem-calyx axis.",
+        "measurement_unit": "mm",
+        "observable_by_cv": true,
+        "visible_markers": ["Contour bounding ellipse major axis with optical calibration marker"]
+      },
+      {
+        "attribute_id": "attr_surf_defect",
+        "name": "Visible Surface Defect Area",
+        "description": "Cumulative percentage of surface skin afflicted by spots, sunburn, or scabs.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Blossom End Rot", "Sunscald", "Concentric Cracking", "Radial Cracking", "Catfacing"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_weighbridge_mass",
+        "name": "Consignment Mass",
+        "description": "Gross and net payload weight verified at certified APMC scale.",
+        "sensor_type": "Electronic Industrial Weighbridge / Load Cell",
+        "measurement_unit": "kg",
+        "invasive_or_destructive": false
+      },
+      {
+        "attribute_id": "attr_penetrometer_firm",
+        "name": "Flesh Firmness",
+        "description": "Resistance of outer pericarp to mechanical indentation using an 8mm probe.",
+        "sensor_type": "Digital Fruit Texture Analyzer / Penetrometer",
+        "measurement_unit": "kg_per_sq_cm",
+        "invasive_or_destructive": true
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_tss_brix",
+        "name": "Total Soluble Solids",
+        "description": "Dissolved sugar and acid content in expressed juice measured at 20°C.",
+        "assay_method": "Digital Optical / Brix Refractometer",
+        "measurement_unit": "deg_Brix",
+        "regulatory_body": "FSSAI / ICAR-IIHR"
+      },
+      {
+        "attribute_id": "attr_pesticide_mrl",
+        "name": "Pesticide Maximum Residue Limit",
+        "description": "Chemical residue screening against national maximum residue limits.",
+        "assay_method": "GC-MS / LC-MS Chromatography",
+        "measurement_unit": "ppm",
+        "regulatory_body": "FSSAI"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_cv_yolo",
+      "method_name": "RGB Optical Defect Detection",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Instance bounding boxes and polygon segmentation for visible surface defects and diameter estimation against reference scales."
+    },
+    {
+      "method_id": "method_scale_weigh",
+      "method_name": "Static Weighbridge Gross-Tare-Net",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": true,
+      "description": "Certified gross and tare mass determination for commercial invoicing."
+    },
+    {
+      "method_id": "method_refractometer",
+      "method_name": "Juice Soluble Solids Refractometry",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": false,
+      "description": "Expressed juice digital refractometer test for processing pulp suitability."
+    }
+  ],
+  "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR) & DMI AGMARK",
+  "source_url": "https://www.iihr.res.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2024-01-15T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

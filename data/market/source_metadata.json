@@ -1,0 +1,62 @@
+{
+  "resource_id": "9ef84268-d588-465a-a308-a864a43d0070",
+  "title": "Current Daily Price and Arrival of Agricultural Commodities (Agmarknet)",
+  "agency": {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "department": "Department of Agriculture and Cooperation",
+    "directorate": "Directorate of Marketing and Inspection (DMI)",
+    "portal": "Open Government Data (OGD) Platform India",
+    "portal_url": "https://data.gov.in"
+  },
+  "api_endpoint": "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+  "data_format": "JSON, XML, CSV",
+  "license": "Government Open Data License - India (GODL)",
+  "licensing_policy_url": "https://data.gov.in/government-open-data-license-india",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "verification_details": "Resource endpoint and field schema verified against the official OGD India API registry. Live data ingestion requires a registered developer API key passed via query parameter 'api-key'.",
+  "security_policy": {
+    "store_api_key_in_code": false,
+    "recommended_environment_variable": "OGD_API_KEY",
+    "instructions": "Set the environment variable OGD_API_KEY prior to executing data ingestion scripts. Never hardcode, commit, or serialize API keys into JSON, TypeScript, or Python files."
+  },
+  "query_parameters": {
+    "api-key": {
+      "type": "string",
+      "required": true,
+      "description": "User developer key issued by data.gov.in"
+    },
+    "format": {
+      "type": "string",
+      "default": "json",
+      "options": ["json", "xml", "csv"]
+    },
+    "offset": {
+      "type": "integer",
+      "default": 0,
+      "description": "Zero-based pagination index"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 100,
+      "max": 1000,
+      "description": "Number of records per response"
+    },
+    "filters[state]": {
+      "type": "string",
+      "example": "Karnataka"
+    },
+    "filters[commodity]": {
+      "type": "string",
+      "example": "Tomato"
+    },
+    "filters[district]": {
+      "type": "string",
+      "example": "Kolar"
+    }
+  },
+  "frequency_of_update": "Daily (Evening batch between 17:00 and 21:00 IST as mandis close auctions)",
+  "provenance_type": "REAL_DATA",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2026-11-12T00:00:00Z"
+}
+

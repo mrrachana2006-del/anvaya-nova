@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/crop_reference.schema.json",
+  "title": "CropReference",
+  "description": "Scientific, agronomic, and commercial reference schema for agricultural crops supported by ANVAYA NOVA.",
+  "type": "object",
+  "required": [
+    "crop_id",
+    "common_name",
+    "scientific_name",
+    "crop_category",
+    "available_quality_attributes",
+    "supported_assessment_methods",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "crop_id": {
+      "type": "string",
+      "pattern": "^crop_[a-z_]+$",
+      "description": "Unique standardized identifier for the crop, e.g., 'crop_tomato'."
+    },
+    "common_name": {
+      "type": "string",
+      "description": "Standard English common name of the crop."
+    },
+    "scientific_name": {
+      "type": "string",
+      "description": "Botanical binomial nomenclature (Genus and species, italicized by convention)."
+    },
+    "crop_category": {
+      "type": "object",
+      "required": [
+        "botanical_classification",
+        "commercial_classification",
+        "agronomic_group"
+      ],
+      "properties": {
+        "botanical_classification": {
+          "type": "string",
+          "description": "True botanical organ type, e.g., 'Fruit (Fleshy Berry)', 'Caryopsis (Grain)', 'Tuber', 'Modified Bulb'."
+        },
+        "commercial_classification": {
+          "type": "string",
+          "description": "Commercial agricultural trade categorization, e.g., 'Vegetable (Solanaceous Culinary)', 'Cereal Grain', 'Fresh Fruit'."
+        },
+        "agronomic_group": {
+          "type": "string",
+          "enum": ["Cereals", "Fruits", "Vegetables", "Pulses", "Oilseeds", "Spices"],
+          "description": "High-level platform agronomic cluster."
+        },
+        "family": {
+          "type": "string",
+          "description": "Botanical plant family, e.g., 'Solanaceae', 'Poaceae', 'Rosaceae', 'Musaceae', 'Anacardiaceae', 'Amaryllidaceae'."
+        }
+      }
+    },
+    "available_quality_attributes": {
+      "type": "object",
+      "required": [
+        "visual_attributes",
+        "physical_sensor_attributes",
+        "chemical_lab_attributes"
+      ],
+      "properties": {
+        "visual_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["attribute_id", "name", "description", "measurement_unit"],
+            "properties": {
+              "attribute_id": { "type": "string" },
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "measurement_unit": { "type": "string" },
+              "observable_by_cv": { "type": "boolean" },
+              "visible_markers": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "physical_sensor_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["attribute_id", "name", "description", "sensor_type", "measurement_unit"],
+            "properties": {
+              "attribute_id": { "type": "string" },
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "sensor_type": { "type": "string" },
+              "measurement_unit": { "type": "string" },
+              "invasive_or_destructive": { "type": "boolean" }
+            }
+          }
+        },
+        "chemical_lab_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["attribute_id", "name", "description", "assay_method", "measurement_unit"],
+            "properties": {
+              "attribute_id": { "type": "string" },
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "assay_method": { "type": "string" },
+              "measurement_unit": { "type": "string" },
+              "regulatory_body": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "supported_assessment_methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method_id", "method_name", "category", "non_destructive"],
+        "properties": {
+          "method_id": { "type": "string" },
+          "method_name": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["COMPUTER_VISION_RGB", "HARDWARE_SENSOR", "OPTICAL_SPECTROSCOPY", "LABORATORY_ASSAY"]
+          },
+          "non_destructive": { "type": "boolean" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

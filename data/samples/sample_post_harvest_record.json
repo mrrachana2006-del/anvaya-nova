@@ -1,0 +1,44 @@
+{
+  "protocol_id": "ph_sample_storage_rule",
+  "crop_id": "crop_sample_specimen",
+  "variety_scope": ["Specimen Commercial Hybrid"],
+  "recommended_temperature_ranges": [
+    {
+      "maturity_stage": "Breaker Stage",
+      "temperature_min_celsius": 12.0,
+      "temperature_max_celsius": 15.0,
+      "optimal_celsius": 13.0,
+      "intended_purpose": "Refrigerated transport",
+      "scientific_rationale": "Suppresses respiration rate without causing chilling damage."
+    }
+  ],
+  "relative_humidity": {
+    "min_percent": 85.0,
+    "max_percent": 90.0,
+    "optimal_percent": 88.0,
+    "rationale": "Prevents shriveling while discouraging fungal germination."
+  },
+  "handling_precautions": [
+    {
+      "precaution_category": "Pre-cooling",
+      "directive": "Remove field heat within 4 hours.",
+      "risk_mitigated": "Slows senescence and water loss."
+    }
+  ],
+  "chilling_injury_warnings": {
+    "critical_temperature_threshold_celsius": 10.0,
+    "risk_description": "Exposure below 10.0°C induces cellular breakdown.",
+    "observable_symptoms": ["Surface pitting", "Failure to ripen"],
+    "physiological_mechanism": "Lipid membrane phase transition.",
+    "irreversibility_warning": "Damage cannot be reversed by reheating."
+  },
+  "applicability_and_limitations": "Applies strictly to specimen harvest conditions. Deterministic shelf-life cannot be guaranteed without empirical sensor logs.",
+  "source_name": "ANVAYA Prototype Validation Suite",
+  "source_url": "https://anvaya-nova.agritech/schemas/post_harvest.schema.json",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": "deg_C"
+}
+

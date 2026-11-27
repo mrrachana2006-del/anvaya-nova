@@ -1,0 +1,67 @@
+{
+  "lot_id": "lot_20261112_kolar_042",
+  "crop_id": "crop_tomato",
+  "variety": "Arka Rakshak F1 Hybrid",
+  "visual_inspection_observations": {
+    "specimen_count_inspected": 24,
+    "average_equatorial_diameter_mm": 58.4,
+    "detected_defects": [
+      {
+        "defect_type": "Blossom End Rot",
+        "specimen_count_affected": 1,
+        "percentage_of_sample": 4.17,
+        "confidence_score": 0.94
+      },
+      {
+        "defect_type": "Superficial Sunscald",
+        "specimen_count_affected": 2,
+        "percentage_of_sample": 8.33,
+        "confidence_score": 0.89
+      }
+    ],
+    "ripeness_color_distribution": {
+      "Stage_2_Breaker": 2,
+      "Stage_3_Turning": 8,
+      "Stage_4_Pink": 10,
+      "Stage_5_Light_Red": 4,
+      "Stage_6_Red": 0
+    },
+    "surface_defect_free_percent": 87.5,
+    "ai_model_metadata": {
+      "model_architecture": "YOLOv8x-InstanceSeg-AgriQuality (Trained on Laboro-Tomato & Roboflow)",
+      "inference_timestamp_ms": 38.4,
+      "optical_calibration_reference_used": true,
+      "warning": "Visual predictions evaluate surface morphology and color distribution only. They do NOT calculate payload weight, sugar content (Brix), or chemical residues."
+    }
+  },
+  "physical_sensor_measurements": {
+    "certified_weighbridge_mass_kg": 2450.0,
+    "penetrometer_firmness_kg_per_sq_cm": 3.8,
+    "optical_refractometer_tss_brix": 4.9,
+    "sensor_hardware_ids": [
+      "WEIGHBRIDGE-SCALE-APMC-04",
+      "PENETRO-FT-327-PROBE-8MM",
+      "ATAGO-PAL-1-BRIX-METER"
+    ]
+  },
+  "laboratory_chemical_assays": {
+    "fssai_residue_compliance": "COMPLIANT",
+    "certificate_number": "NABL-CHEM-2026-99412",
+    "testing_laboratory_name": "Eurofins Food Assurance Lab, Whitefield, Bengaluru",
+    "heavy_metals_lead_ppm": 0.02,
+    "pesticide_chlorpyrifos_ppm": 0.005
+  },
+  "overall_grade_assignment": {
+    "assigned_grade": "Grade A",
+    "grading_basis": "Meets AGMARK Class I commercial sizing (Size 2: 50-60mm), defects <= 5%, firmness > 3.5 kg/cm2, and FSSAI pesticide residue limits.",
+    "evaluator_type": "AI_ASSISTED_INSPECTOR"
+  },
+  "source_name": "ANVAYA Multi-Modal Lot Quality Engine",
+  "source_url": "https://anvaya-nova.agritech/lots/lot_20261112_kolar_042",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2026-11-12T23:14:00Z",
+  "provenance_type": "AI_PREDICTION",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": null
+}
+

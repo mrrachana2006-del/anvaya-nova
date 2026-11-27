@@ -1,0 +1,45 @@
+{
+  "index_name": "Post-harvest guidance â€” Ginger",
+  "crop_id": "crop_ginger",
+  "crop_name": "Ginger",
+  "harvest_maturity_indicators": "Harvest 8-10 months after planting; rhizomes firm.",
+  "harvesting_method": "Dig carefully to avoid cuts.",
+  "sorting_and_grading": "Remove damaged, diseased rhizomes.",
+  "cleaning": "Wash and dry.",
+  "drying_or_curing": "For fresh: wash and dry; for dried ginger: slice and dry.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Crates or bags; ventilated.",
+  "storage_temperature": "PENDING_VERIFICATION (cool, humid).",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Ventilated store; avoid waterlogging.",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Avoid cuts (decay)",
+    "Keep dry",
+    "Protect from pests"
+  ],
+  "transportation": "Cushioned, ventilated transport.",
+  "common_defects": [
+    "Rhizome rot",
+    "Shrivelling",
+    "Insect damage"
+  ],
+  "loss_prevention": [
+    "Careful digging",
+    "Dry storage",
+    "Regular inspection"
+  ],
+  "storage_facilities": [
+    "Cool store",
+    "Ventilated shed"
+  ],
+  "lower_grade_processing": "Damaged rhizomes can be processed (dried/powder) if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

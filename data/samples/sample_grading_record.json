@@ -1,0 +1,39 @@
+{
+  "standard_id": "std_sample_grading_rule",
+  "crop_id": "crop_sample_specimen",
+  "standard_type": "PROJECT_EXPERIMENTAL",
+  "governing_body": "ANVAYA Prototype Validation Suite",
+  "standard_name": "Sample Produce Commercial Grading Rules",
+  "gazette_or_protocol_reference": "ANVAYA-SAMPLE-RULE-2026",
+  "legal_applicability": "Non-statutory test fixture only",
+  "size_grading": [
+    {
+      "size_code": "Size_Grade_A",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 50.0,
+      "max_value": 70.0,
+      "unit": "mm",
+      "description": "Standard size grade"
+    }
+  ],
+  "quality_classes": [
+    {
+      "class_name": "Extra Class",
+      "commercial_tier": "Premium",
+      "description": "Produce of superior quality virtually free from defects.",
+      "minimum_visual_requirements": ["Clean, intact, sound"],
+      "maximum_defect_surface_area_percent": 1.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": 5.0
+    }
+  ],
+  "disclaimer": "Statutory sample standard for validation purposes.",
+  "source_name": "ANVAYA Prototype Validation Suite",
+  "source_url": "https://anvaya-nova.agritech/schemas/grading_standard.schema.json",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": "mm"
+}
+

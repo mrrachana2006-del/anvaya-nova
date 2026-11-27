@@ -1,0 +1,84 @@
+{
+  "standard_id": "std_research_reference_iihr_usda",
+  "crop_id": "crop_tomato",
+  "standard_type": "RESEARCH_REFERENCE",
+  "governing_body": "ICAR-Indian Institute of Horticultural Research (IIHR) & USDA Agricultural Marketing Service",
+  "standard_name": "Post-Harvest Ripeness Color Classification & Firmness Reference Metrics for South Indian Cultivars",
+  "gazette_or_protocol_reference": "ICAR-IIHR Extension Monograph No. 44 (2020); USDA Visual Color Standards for Fresh Tomatoes (7 CFR § 51.1860)",
+  "legal_applicability": "Non-statutory research reference guidelines for horticultural packhouses and cold-chain handlers.",
+  "size_grading": [
+    {
+      "size_code": "IIHR_Optimal_Packing",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 45.0,
+      "max_value": 65.0,
+      "unit": "mm",
+      "description": "Ideal plastic crate nesting size range for Arka Rakshak and Shivam commercial hybrids to minimize compression bruising."
+    }
+  ],
+  "quality_classes": [
+    {
+      "class_name": "Stage_1_Green",
+      "commercial_tier": "Physiologically Mature Green",
+      "description": "Entire tomato surface is completely green in color. Flesh is hard, seeds are fully developed. Suitable for long-distance export with ethylene gas initiation.",
+      "minimum_visual_requirements": ["100% green surface area", "Mature whitish star at blossom end"],
+      "maximum_defect_surface_area_percent": 3.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": null
+    },
+    {
+      "class_name": "Stage_2_Breaker",
+      "commercial_tier": "Breaker Stage (Prime Harvest for Distant Mandis > 300 km)",
+      "description": "Definite break in color from green to tannish-yellow, pink or red on not more than 10% of the surface. Maximum shelf life and impact tolerance.",
+      "minimum_visual_requirements": ["First pink/yellow break visible at blossom end", "Remaining >90% green"],
+      "maximum_defect_surface_area_percent": 3.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": null
+    },
+    {
+      "class_name": "Stage_3_Turning",
+      "commercial_tier": "Turning Stage (Regional Distribution 100-300 km)",
+      "description": "More than 10% but not more than 30% of the surface shows a definite change in color to yellowish-pink or red.",
+      "minimum_visual_requirements": ["10% to 30% pink/red surface area"],
+      "maximum_defect_surface_area_percent": 3.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": null
+    },
+    {
+      "class_name": "Stage_4_Pink",
+      "commercial_tier": "Pink Stage (Inter-District / Local Mandi 24-48 hr window)",
+      "description": "More than 30% but not more than 60% of the surface shows pink or red color.",
+      "minimum_visual_requirements": ["30% to 60% pink/red surface area"],
+      "maximum_defect_surface_area_percent": 5.0,
+      "decay_or_rot_tolerance_percent": 0.5,
+      "size_conformity_tolerance_percent": null
+    },
+    {
+      "class_name": "Stage_5_Light_Red",
+      "commercial_tier": "Light Red Stage (Direct Retail / Supermarket Display)",
+      "description": "More than 60% but not more than 90% of the surface shows pinkish-red or red color.",
+      "minimum_visual_requirements": ["60% to 90% light red surface area"],
+      "maximum_defect_surface_area_percent": 5.0,
+      "decay_or_rot_tolerance_percent": 1.0,
+      "size_conformity_tolerance_percent": null
+    },
+    {
+      "class_name": "Stage_6_Red",
+      "commercial_tier": "Table Red / Firm-Ripe (Immediate Consumption or Pulp Processing)",
+      "description": "More than 90% of the surface shows red color. Excellent flavor, maximum lycopene content; susceptible to skin punctures and pressure squashing.",
+      "minimum_visual_requirements": [">90% full red surface area"],
+      "maximum_defect_surface_area_percent": 8.0,
+      "decay_or_rot_tolerance_percent": 1.0,
+      "size_conformity_tolerance_percent": null
+    }
+  ],
+  "disclaimer": "Research-based physiological reference data. Provides scientific color stages and firmness correlations documented by ICAR-IIHR; not a statutory gazetted penalty scale.",
+  "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR)",
+  "source_url": "https://www.iihr.res.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2020-05-10T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": "USDA_Color_Class_1_to_6"
+}
+

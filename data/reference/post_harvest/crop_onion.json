@@ -1,0 +1,46 @@
+{
+  "index_name": "Post-harvest guidance â€” Onion",
+  "crop_id": "crop_onion",
+  "crop_name": "Onion",
+  "harvest_maturity_indicators": "Harvest when tops have fallen and necks are dry.",
+  "harvesting_method": "Lift and field-cure.",
+  "sorting_and_grading": "Remove soft, sprouted, diseased bulbs.",
+  "cleaning": "Remove loose scales and roots.",
+  "drying_or_curing": "Cure in shade/field for 2-3 weeks to reduce moisture.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Mesh bags or crates; ventilated.",
+  "storage_temperature": "PENDING_VERIFICATION (cool, dry).",
+  "relative_humidity": "PENDING_VERIFICATION (low).",
+  "ventilation": "Well-ventilated store; avoid humidity.",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Avoid moisture",
+    "Prevent sprouting",
+    "Good airflow"
+  ],
+  "transportation": "Ventilated transport; avoid crushing.",
+  "common_defects": [
+    "Rot",
+    "Sprouting",
+    "Thrips damage"
+  ],
+  "loss_prevention": [
+    "Curing",
+    "Dry storage",
+    "Regular inspection",
+    "Sort out diseased bulbs"
+  ],
+  "storage_facilities": [
+    "Ventilated godown",
+    "Onion storage structures"
+  ],
+  "lower_grade_processing": "Damaged bulbs can be used for dehydration/paste if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

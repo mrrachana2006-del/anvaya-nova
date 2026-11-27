@@ -1,0 +1,46 @@
+{
+  "index_name": "Post-harvest guidance â€” Rice",
+  "crop_id": "crop_rice",
+  "crop_name": "Rice",
+  "harvest_maturity_indicators": "Harvest when 80-85% of grains are straw-coloured and moisture is ~20-25%.",
+  "harvesting_method": "Combine or manual; thresh promptly to reduce field losses.",
+  "sorting_and_grading": "Remove immature, chalky, discoloured and foreign-matter grains.",
+  "cleaning": "Winnow, sieve and dry.",
+  "drying_or_curing": "Dry to safe storage moisture; avoid repeated rewetting.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Jute/PP woven or hermetic bags.",
+  "storage_temperature": "PENDING_VERIFICATION.",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Dry, cool, rodent-proof store; aeration recommended.",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Avoid moisture ingress",
+    "Protect from pests",
+    "Use pallets"
+  ],
+  "transportation": "Covered, dry transport; avoid rain exposure.",
+  "common_defects": [
+    "Insect infestation",
+    "Mould",
+    "Discolouration"
+  ],
+  "loss_prevention": [
+    "Dry properly",
+    "Hermetic storage",
+    "Regular inspection"
+  ],
+  "storage_facilities": [
+    "Godown",
+    "Hermetic bags",
+    "Silos"
+  ],
+  "lower_grade_processing": "Broken rice can be used for flour or feed, subject to food safety.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

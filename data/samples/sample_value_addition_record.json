@@ -1,0 +1,34 @@
+{
+  "pathway_id": "va_sample_processing",
+  "crop_id": "crop_tomato",
+  "target_product": "Puree",
+  "regulatory_standard_reference": "FSSAI Regulation 2.3.14",
+  "mandatory_fssai_standards": {
+    "minimum_tss_brix": 9.0,
+    "minimum_acidity_percent": 0.4,
+    "maximum_moisture_percent": null,
+    "permitted_additives": ["Edible salt max 3.0%"],
+    "pathogen_limits": "Howard Mold Count <= 50%"
+  },
+  "technical_processing_parameters": {
+    "break_method": "Hot Break at 88°C",
+    "thermal_treatment": "Tubular pasteurization at 92°C for 3 min",
+    "concentration_technology": "Vacuum evaporator",
+    "theoretical_input_output_basis": "Soluble solids mass balance"
+  },
+  "raw_material_suitability_criteria": {
+    "recommended_maturity_stage": "Stage 6 Red",
+    "color_requirement": "Uniform deep red",
+    "tolerated_defects": "Superficial skin blemishes",
+    "prohibited_defects": ["Bacterial rot", "Black mold"]
+  },
+  "operational_limitations_and_disclaimer": "Processing yields depend on factory equipment efficiency and incoming fruit solids (°Brix); not statically guaranteed.",
+  "source_name": "ANVAYA Prototype Validation Suite",
+  "source_url": "https://anvaya-nova.agritech/schemas/value_addition.schema.json",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": "deg_Brix"
+}
+

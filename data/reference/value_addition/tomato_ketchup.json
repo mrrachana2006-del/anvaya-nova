@@ -1,0 +1,45 @@
+{
+  "pathway_id": "va_tomato_ketchup_03",
+  "crop_id": "crop_tomato",
+  "target_product": "Ketchup",
+  "regulatory_standard_reference": "FSSAI Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011, Regulation 2.3.27 (Tomato Ketchup and Tomato Sauce); Bureau of Indian Standards IS 3882: Tomato Ketchup",
+  "mandatory_fssai_standards": {
+    "minimum_tss_brix": 25.0,
+    "minimum_acidity_percent": 1.0,
+    "maximum_moisture_percent": null,
+    "permitted_additives": [
+      "Natural vinegar or brewed acetic acid",
+      "Nutritive sweeteners (Sugar/Sucrose)",
+      "Edible common salt",
+      "Spices and condiments (Onion, Garlic, Cloves, Cinnamon, Mace)",
+      "Preservatives: Sodium Benzoate max 750 ppm (calculated as benzoic acid)"
+    ],
+    "pathogen_limits": "Howard Mold Count shall not exceed 40% positive fields. Yeast and spore counts < 125 per 1/60 c.mm."
+  },
+  "technical_processing_parameters": {
+    "break_method": "Hot break tomato pulp (85°C) to maintain adequate natural pectin for emulsification and cling properties.",
+    "thermal_treatment": "Batch steam jacketed kettle cooking or continuous tubular heating to 85°C–88°C with slow addition of sugar syrup and spice vinegar extract.",
+    "concentration_technology": "Atmospheric or low-vacuum open kettle cooking to dissolve sucrose and develop spiced flavor profile, reaching target 25°–28°Bx.",
+    "theoretical_input_output_basis": "Finished ketchup formulation consists of concentrated tomato solids (minimum 12% tomato soluble solids content), dissolved sucrose, vinegar (giving >= 1.0% titratable acidity as acetic acid), and culinary spices.",
+    "derived_process_moisture": "Process Mass Balance [PROCESS_CALCULATION / NOT_STATUTORY]: At statutory minimum 25.0°Bx soluble solids (salt-free basis), theoretical moisture content is approximately <= 75.0% by mass balance difference. Maximum moisture is not an explicitly gazetted statutory limit in FSSAI Regulation 2.3.27."
+  },
+  "raw_material_suitability_criteria": {
+    "recommended_maturity_stage": "Stage 5 to Stage 6",
+    "color_requirement": "Vibrant red color capable of maintaining appetizing hue in presence of spices and vinegar.",
+    "tolerated_defects": "Misshapen fruit, healed superficial cracks, off-size grade tomatoes.",
+    "prohibited_defects": [
+      "Moldy, decayed, or insect-infested fruit",
+      "Pesticide residues in excess of statutory limits",
+      "Burnt or scorched off-flavor fruit lots"
+    ]
+  },
+  "operational_limitations_and_disclaimer": "SCIENTIFIC NOTICE ON PROCESSING METRICS: Tomato ketchup production is a seasoned composite recipe requiring high-value non-agricultural ingredient inputs (granulated white sugar, acetic acid, distilled vinegar, packaging glass/bottles). Formulations must comply with strict FSSAI preservative and mold limits. ANVAYA NOVA does not output fabricated profit margins or static cost structures.",
+  "source_name": "FSSAI & Bureau of Indian Standards (BIS)",
+  "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2021-08-01T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "unit": "deg_Brix"
+}
+

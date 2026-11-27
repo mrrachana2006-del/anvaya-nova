@@ -1,0 +1,91 @@
+{
+  "crop_id": "crop_rice",
+  "common_name": "Rice (Paddy)",
+  "scientific_name": "Oryza sativa",
+  "crop_category": {
+    "botanical_classification": "Caryopsis (Dry indehiscent single-seeded grain where pericarp is fused with the seed coat)",
+    "commercial_classification": "Cereal Grain (Primary Staple Food Grain)",
+    "agronomic_group": "Cereals",
+    "family": "Poaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_grain_chalk",
+        "name": "Chalkiness Percentage",
+        "description": "Opaque white portion of the rice endosperm affecting milling recovery.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["White belly", "White core", "Chalky grain opacity"]
+      },
+      {
+        "attribute_id": "attr_broken_grain",
+        "name": "Broken Kernel Ratio",
+        "description": "Portion of grains having length less than 75% of whole grain.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Fractured grains", "Head rice vs brokens"]
+      },
+      {
+        "attribute_id": "attr_discolored",
+        "name": "Discolored & Damaged Grains",
+        "description": "Grains damaged by fungal infection, heat, or insect boring.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Yellow grains", "Pebbly dark spots", "Insect bored hulls"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_moisture_content",
+        "name": "Grain Moisture Content",
+        "description": "Internal grain water content crucial for safe storage without mold proliferation.",
+        "sensor_type": "Capacitance / Dielectric Grain Moisture Meter",
+        "measurement_unit": "percent",
+        "invasive_or_destructive": false
+      },
+      {
+        "attribute_id": "attr_bulk_density_hl",
+        "name": "Test Weight / Hectolitre Mass",
+        "description": "Mass of grain per unit volume determining grain filling quality.",
+        "sensor_type": "Chondrometer / Grain Density Tester",
+        "measurement_unit": "kg_per_hL",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_amylose_content",
+        "name": "Amylose Content",
+        "description": "Determines cooking texture, stickiness, and flakiness.",
+        "assay_method": "Colorimetric Iodine Binding Assay",
+        "measurement_unit": "percent",
+        "regulatory_body": "ICAR-NRRI"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_tray_cv_rice",
+      "method_name": "Flatbed Optical Grain Analyzer",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Monolayer seed dispersion imaging to compute grain length/breadth ratio, chalkiness %, and brokens."
+    },
+    {
+      "method_id": "method_grain_moisture_probe",
+      "method_name": "Digital Resistance Moisture Testing",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": false,
+      "description": "Crushing resistance or dielectric sensor probe for moisture determination."
+    }
+  ],
+  "source_name": "ICAR-National Rice Research Institute (NRRI) & AGMARK Rules",
+  "source_url": "https://icar-nrri.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-06-10T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

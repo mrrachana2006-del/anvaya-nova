@@ -1,0 +1,205 @@
+{
+  "index_name": "Value addition pathways — Banana",
+  "crop_id": "crop_banana",
+  "crop_name": "Banana",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "banana_chips",
+      "product_name": "Banana chips",
+      "product_category": "Snack",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "banana_flour",
+      "product_name": "Banana flour",
+      "product_category": "Flour",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "banana_puree",
+      "product_name": "Banana puree",
+      "product_category": "Puree",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "dried_banana",
+      "product_name": "Dried banana",
+      "product_category": "Dried product",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "banana_chips",
+      "product_name": "Banana chips",
+      "product_category": "Snack",
+      "processing_method": "Frying / drying",
+      "required_raw_material": "Raw banana",
+      "required_raw_material_grade": "Firm, unripe",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Frying / drying",
+        "Seasoning",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Snack manufacturers",
+        "Wholesale distributors"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "banana_flour",
+      "product_name": "Banana flour",
+      "product_category": "Flour",
+      "processing_method": "Drying / milling",
+      "required_raw_material": "Raw banana",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Milling",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Paper bags",
+        "PP woven sacks"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Bakeries",
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "banana_puree",
+      "product_name": "Banana puree",
+      "product_category": "Puree",
+      "processing_method": "Pulping / preservation",
+      "required_raw_material": "Ripe banana",
+      "required_raw_material_grade": "Ripe fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Pulping",
+        "Pasteurising",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Aseptic packs",
+        "Pouches"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers",
+        "Baby food makers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "dried_banana",
+      "product_name": "Dried banana",
+      "product_category": "Dried product",
+      "processing_method": "Dehydration",
+      "required_raw_material": "Banana",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Vacuum packs"
+      ],
+      "storage_requirements": "Cool, dry, dark",
+      "b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

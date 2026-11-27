@@ -1,0 +1,48 @@
+{
+  "index_name": "Post-harvest guidance â€” Wheat",
+  "crop_id": "crop_wheat",
+  "crop_name": "Wheat",
+  "harvest_maturity_indicators": "Harvest when grain moisture is around 20-25% and the crop has turned golden; avoid over-ripe shattering.",
+  "harvesting_method": "Use combine harvesters or manual sickles; avoid threshing on wet ground.",
+  "sorting_and_grading": "Remove broken, discoloured, insect-damaged and foreign-matter grains.",
+  "cleaning": "Winnow and sieve; dry to safe moisture before storage.",
+  "drying_or_curing": "Sun-dry or mechanical-dry to safe storage moisture; avoid rewetting.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Jute/PP woven bags or hermetic bags for smallholders.",
+  "storage_temperature": "PENDING_VERIFICATION - refer to ICAR/KVK wheat storage guidelines.",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Keep stores dry, cool and rodent-proof; use aeration where available.",
+  "storage_duration": "PENDING_VERIFICATION (depends on moisture and pest control).",
+  "handling_precautions": [
+    "Avoid moisture ingress",
+    "Keep away from direct sun and rain",
+    "Use pallets to avoid floor moisture"
+  ],
+  "transportation": "Cover loads; avoid transport in rain; use clean, dry vehicles.",
+  "common_defects": [
+    "Insect infestation",
+    "Mould",
+    "Moisture damage",
+    "Rodent damage"
+  ],
+  "loss_prevention": [
+    "Dry to safe moisture",
+    "Use hermetic storage",
+    "Regular inspection",
+    "Fumigation only by trained personnel"
+  ],
+  "storage_facilities": [
+    "Covered godown",
+    "Hermetic bags",
+    "Silos (where available)"
+  ],
+  "lower_grade_processing": "Broken/damaged grain can be used for animal feed or flour, subject to food safety rules.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

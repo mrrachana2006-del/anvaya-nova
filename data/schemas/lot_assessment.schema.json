@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/lot_assessment.schema.json",
+  "title": "LotQualityAssessment",
+  "description": "Multi-modal quality assessment schema strictly bifurcating optical computer vision inferences from physical weighbridge/sensor measurements and certified chemical assays.",
+  "type": "object",
+  "required": [
+    "lot_id",
+    "crop_id",
+    "visual_inspection_observations",
+    "physical_sensor_measurements",
+    "laboratory_chemical_assays",
+    "overall_grade_assignment",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "lot_id": {
+      "type": "string",
+      "pattern": "^lot_[a-zA-Z0-9_-]+$",
+      "description": "Unique agricultural batch or consignment identifier."
+    },
+    "crop_id": {
+      "type": "string",
+      "pattern": "^crop_[a-z_]+$",
+      "description": "Target crop identifier."
+    },
+    "variety": { "type": "string" },
+    "visual_inspection_observations": {
+      "type": "object",
+      "required": [
+        "specimen_count_inspected",
+        "average_equatorial_diameter_mm",
+        "detected_defects",
+        "ripeness_color_distribution",
+        "surface_defect_free_percent",
+        "ai_model_metadata"
+      ],
+      "properties": {
+        "specimen_count_inspected": { "type": "integer", "minimum": 1 },
+        "average_equatorial_diameter_mm": {
+          "type": "number",
+          "description": "Optical diameter estimation calculated via calibrated millimeter-per-pixel reference marker."
+        },
+        "detected_defects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["defect_type", "specimen_count_affected", "percentage_of_sample", "confidence_score"],
+            "properties": {
+              "defect_type": { "type": "string" },
+              "specimen_count_affected": { "type": "integer" },
+              "percentage_of_sample": { "type": "number" },
+              "confidence_score": { "type": "number", "minimum": 0, "maximum": 1.0 }
+            }
+          }
+        },
+        "ripeness_color_distribution": {
+          "type": "object",
+          "description": "Breakdown of sample across USDA/IIHR color stages (e.g., Breaker, Turning, Pink, Light Red, Red)."
+        },
+        "surface_defect_free_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ai_model_metadata": {
+          "type": "object",
+          "required": ["model_architecture", "inference_timestamp_ms", "optical_calibration_reference_used"],
+          "properties": {
+            "model_architecture": { "type": "string" },
+            "inference_timestamp_ms": { "type": "number" },
+            "optical_calibration_reference_used": { "type": "boolean" },
+            "warning": { "type": "string" }
+          }
+        }
+      }
+    },
+    "physical_sensor_measurements": {
+      "type": "object",
+      "required": [
+        "certified_weighbridge_mass_kg",
+        "penetrometer_firmness_kg_per_sq_cm",
+        "optical_refractometer_tss_brix"
+      ],
+      "properties": {
+        "certified_weighbridge_mass_kg": {
+          "type": ["number", "null"],
+          "description": "Measured on calibrated static electronic weighbridge. CANNOT be derived from RGB images."
+        },
+        "penetrometer_firmness_kg_per_sq_cm": {
+          "type": ["number", "null"],
+          "description": "Measured by 8mm penetrometer plunge probe. CANNOT be derived from RGB images."
+        },
+        "optical_refractometer_tss_brix": {
+          "type": ["number", "null"],
+          "description": "Measured via temperature-compensated digital refractometer on expressed fruit juice. CANNOT be derived from RGB images."
+        },
+        "sensor_hardware_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "laboratory_chemical_assays": {
+      "type": "object",
+      "required": ["fssai_residue_compliance", "certificate_number"],
+      "properties": {
+        "fssai_residue_compliance": {
+          "type": "string",
+          "enum": ["COMPLIANT", "NON_COMPLIANT", "NOT_TESTED"]
+        },
+        "certificate_number": { "type": ["string", "null"] },
+        "testing_laboratory_name": { "type": ["string", "null"] },
+        "heavy_metals_lead_ppm": { "type": ["number", "null"] },
+        "pesticide_chlorpyrifos_ppm": { "type": ["number", "null"] }
+      }
+    },
+    "overall_grade_assignment": {
+      "type": "object",
+      "required": ["assigned_grade", "grading_basis", "evaluator_type"],
+      "properties": {
+        "assigned_grade": { "type": "string", "enum": ["Grade A", "Grade B", "Grade C", "Reject"] },
+        "grading_basis": { "type": "string" },
+        "evaluator_type": { "type": "string", "enum": ["AI_ASSISTED_INSPECTOR", "MANUAL_APMC_GRADER", "AUTOMATED_PIPELINE"] }
+      }
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

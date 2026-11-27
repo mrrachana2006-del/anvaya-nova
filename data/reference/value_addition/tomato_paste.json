@@ -1,0 +1,44 @@
+{
+  "pathway_id": "va_tomato_paste_02",
+  "crop_id": "crop_tomato",
+  "target_product": "Paste",
+  "regulatory_standard_reference": "FSSAI Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011, Regulation 2.3.14 (Thermally Processed Tomato Puree and Paste); Codex Alimentarius Standard for Processed Tomato Concentrates (CXS 57-1981)",
+  "mandatory_fssai_standards": {
+    "minimum_tss_brix": 25.0,
+    "minimum_acidity_percent": 1.2,
+    "maximum_moisture_percent": null,
+    "permitted_additives": [
+      "Natural citric acid or lemon juice as acidulant",
+      "No added sugars, starches, or thickeners allowed",
+      "No artificial colors or synthetic flavorings permitted"
+    ],
+    "pathogen_limits": "Howard Mold Count shall not exceed 50% positive fields. Commercially sterile in hermetically sealed aseptic bag-in-drum containers."
+  },
+  "technical_processing_parameters": {
+    "break_method": "Hot Break (88°C–92°C) for high-viscosity paste (Bostwick consistency <= 5.0 cm/30s at 12°Bx) or Cold Break (65°C–70°C) for low-viscosity paste emphasizing fresh flavor retention.",
+    "thermal_treatment": "UHT flash sterilization at 105°C–108°C for 30–45 seconds with rapid cooling to <38°C prior to aseptic filling under sterile nitrogen barrier.",
+    "concentration_technology": "Multi-stage triple-effect forced circulation vacuum evaporator delivering concentrated paste at 28.0°–30.0°Bx or double concentrated paste at 36.0°–38.0°Bx.",
+    "theoretical_input_output_basis": "Soluble solids balance dictates that concentrating raw tomatoes of 4.5°–5.0°Bx to 28.0°–30.0°Bx paste requires approximately 5.5 to 6.5 kg of fresh produce per 1.0 kg of paste produced, accounting for pomace loss (skins, seeds, fibers).",
+    "derived_process_moisture": "Process Mass Balance [PROCESS_CALCULATION / NOT_STATUTORY]: At statutory minimum 25.0°Bx soluble solids, theoretical moisture content is approximately <= 75.0% by mass balance difference (100% - 25% TSS). Maximum moisture of 75% is not an explicitly gazetted statutory limit in FSSAI Regulation 2.3.14."
+  },
+  "raw_material_suitability_criteria": {
+    "recommended_maturity_stage": "Stage 6 (Full Red / Ripe)",
+    "color_requirement": "Lycopene rich deep red; Hunter color ratio a/b >= 1.9.",
+    "tolerated_defects": "Surface sunscald without necrosis, non-decayed mechanical skin splits, slight superficial scarring.",
+    "prohibited_defects": [
+      "Rhizopus soft rot",
+      "Bacterial spot or canker lesions penetrating the pericarp",
+      "Mycotoxin-producing black molds",
+      "Pesticide residues exceeding FSSAI Maximum Residue Limits (MRL)"
+    ]
+  },
+  "operational_limitations_and_disclaimer": "SCIENTIFIC NOTICE ON PROCESSING METRICS: Commercial paste yield is directly proportional to initial fresh tomato soluble solids (°Brix) and dry matter content. Processing tomatoes with low initial Brix (<4.0°Bx) exponentially increases steam and electricity requirements per kilogram of finished paste. Economic viability and operating profit cannot be statically assumed without batch-specific boiler efficiency and Brix input logs.",
+  "source_name": "FSSAI, CSIR-CFTRI & Codex Alimentarius",
+  "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2021-08-01T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "unit": "deg_Brix"
+}
+

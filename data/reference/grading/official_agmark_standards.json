@@ -1,0 +1,95 @@
+{
+  "standard_id": "std_agmark_official_2004",
+  "crop_id": "crop_tomato",
+  "standard_type": "OFFICIAL_STATUTORY",
+  "governing_body": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture & Farmers Welfare, Government of India",
+  "standard_name": "Fruits and Vegetables Grading and Marking Rules, 2004 (amended) — Schedule XXIII (Tomatoes)",
+  "gazette_or_protocol_reference": "Statutory Gazette Notification S.O. 2211(E), Agricultural Produce (Grading and Marking) Act, 1937",
+  "legal_applicability": "National Statutory Commercial Grading Standard for Inter-State and Mandi Trade in India",
+  "size_grading": [
+    {
+      "size_code": "Size_1",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 60.0,
+      "max_value": null,
+      "unit": "mm",
+      "description": "Extra Large size grade (> 60 mm diameter)"
+    },
+    {
+      "size_code": "Size_2",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 50.0,
+      "max_value": 60.0,
+      "unit": "mm",
+      "description": "Large size grade (50 mm to 60 mm diameter)"
+    },
+    {
+      "size_code": "Size_3",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 40.0,
+      "max_value": 50.0,
+      "unit": "mm",
+      "description": "Medium size grade (40 mm to 50 mm diameter)"
+    },
+    {
+      "size_code": "Size_4",
+      "measurement_parameter": "Equatorial Diameter",
+      "min_value": 30.0,
+      "max_value": 40.0,
+      "unit": "mm",
+      "description": "Small size grade (30 mm to 40 mm diameter)"
+    }
+  ],
+  "quality_classes": [
+    {
+      "class_name": "Extra Class",
+      "commercial_tier": "Premium Export / High-End Supermarket Grade",
+      "description": "Tomatoes in this class must be of superior quality with shape, development, and coloring characteristic of the variety. They must be firm and free of defects, with exception of very slight superficial defects not exceeding 1% of surface area.",
+      "minimum_visual_requirements": [
+        "Intact and sound, clean and free of visible foreign matter",
+        "Free from pests and pest damage affecting the flesh",
+        "Free from abnormal external moisture and foreign smell/taste",
+        "Firm pericarp, free from bruises, cracks, or sunscald"
+      ],
+      "maximum_defect_surface_area_percent": 1.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": 5.0
+    },
+    {
+      "class_name": "Class I",
+      "commercial_tier": "Good Commercial Quality (Mandi Prime Grade)",
+      "description": "Tomatoes in this class must be of good quality and reasonably firm. Slight defects in shape or minor healed cracks not exceeding 3 cm in length are allowed, provided they do not affect general appearance or keeping quality.",
+      "minimum_visual_requirements": [
+        "Sound, clean, and reasonably firm",
+        "Free from active rot or soft water-soaked patches",
+        "Slight skin defects (healed scars or superficial blemishes) not exceeding 5% surface area"
+      ],
+      "maximum_defect_surface_area_percent": 5.0,
+      "decay_or_rot_tolerance_percent": 1.0,
+      "size_conformity_tolerance_percent": 10.0
+    },
+    {
+      "class_name": "Class II",
+      "commercial_tier": "Standard Commercial / Local Market / Institutional Grade",
+      "description": "This class includes tomatoes that do not qualify for inclusion in higher classes but satisfy the minimum requirements. Defects in shape, coloring, and healed cracks are permitted provided the produce retains its essential characteristics as regards quality and presentation.",
+      "minimum_visual_requirements": [
+        "Sufficiently developed and sound",
+        "Defects of shape and development allowed",
+        "Healed superficial skin blemishes not exceeding 10% surface area",
+        "Free from active wet rot and severe crushing"
+      ],
+      "maximum_defect_surface_area_percent": 10.0,
+      "decay_or_rot_tolerance_percent": 2.0,
+      "size_conformity_tolerance_percent": 10.0
+    }
+  ],
+  "disclaimer": "This document contains verbatim regulatory parameters transcribed from official Gazette notifications under the Agricultural Produce (Grading and Marking) Act, 1937. It is legally enforceable in regulated markets.",
+  "source_name": "Directorate of Marketing & Inspection (DMI), Govt of India",
+  "source_url": "https://dmi.gov.in/RulesFandV.aspx",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2004-06-15T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "unit": "mm"
+}
+

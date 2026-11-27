@@ -1,0 +1,20 @@
+{
+  "state": "Karnataka",
+  "district": "Chickballapur",
+  "market": "Chintamani APMC",
+  "commodity": "Tomato",
+  "variety": "Hybrid",
+  "arrival_date": "2026-11-12",
+  "min_price": 0.0,
+  "max_price": 0.0,
+  "modal_price": 0.0,
+  "arrivals_qtl": 0.0,
+  "source_name": "Agmarknet Automatic Polling Ingestion (Market Closed / Holiday)",
+  "source_url": "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "UNAVAILABLE_DATA",
+  "verification_status": "UNVERIFIED",
+  "unit": "INR_per_quintal"
+}
+

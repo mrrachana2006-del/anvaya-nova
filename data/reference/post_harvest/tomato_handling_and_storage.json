@@ -1,0 +1,208 @@
+{
+  "protocol_id": "ph_tomato_iihr_2024",
+  "crop_id": "crop_tomato",
+  "variety_scope": [
+    "Arka Rakshak (ICAR-IIHR F1 Hybrid)",
+    "Arka Vikas (ICAR-IIHR Selection)",
+    "Shivam (Syngenta Commercial Hybrid)",
+    "Vaishnavi (Commercial Hybrid)",
+    "Local Desi / Traditional Country Varieties"
+  ],
+  "recommended_temperature_ranges": [
+    {
+      "maturity_stage": "Breaker Stage (Color Class 2)",
+      "temperature_min_celsius": 12.5,
+      "temperature_max_celsius": 15.0,
+      "optimal_celsius": 13.0,
+      "intended_purpose": "Long-distance refrigerated transit (> 300 km) and holding prior to commercial ripening",
+      "scientific_rationale": "Suppresses respiration rate and ethylene biosynthesis while remaining strictly above the critical chilling threshold (10°C)."
+    },
+    {
+      "maturity_stage": "Turning to Pink Stage (Color Classes 3-4)",
+      "temperature_min_celsius": 12.0,
+      "temperature_max_celsius": 14.0,
+      "optimal_celsius": 12.5,
+      "intended_purpose": "Inter-district transit (100-300 km) and short-term packhouse buffering",
+      "scientific_rationale": "Maintains pericarp firmness and retards softening pectinases while permitting gradual carotenoid accumulation."
+    },
+    {
+      "maturity_stage": "Light Red to Table Red (Color Classes 5-6)",
+      "temperature_min_celsius": 10.0,
+      "temperature_max_celsius": 12.5,
+      "optimal_celsius": 11.0,
+      "intended_purpose": "Short-term cold holding before direct institutional distribution or processing line intake",
+      "scientific_rationale": "Slows senescence and fungal hyphae proliferation in ripe fruit without triggering immediate chilling shock."
+    },
+    {
+      "maturity_stage": "Ripening Acceleration Room",
+      "temperature_min_celsius": 20.0,
+      "temperature_max_celsius": 22.0,
+      "optimal_celsius": 21.0,
+      "intended_purpose": "Controlled commercial ripening chamber (with or without 100 ppm ethylene gas)",
+      "scientific_rationale": "Optimal enzymatic window for lycopene synthase; temperatures above 30°C inhibit lycopene synthesis, resulting in unappealing yellowish fruit."
+    }
+  ],
+  "relative_humidity": {
+    "min_percent": 85.0,
+    "max_percent": 90.0,
+    "optimal_percent": 90.0,
+    "rationale": "Relative humidity below 80% causes rapid transpirational water loss, stem-end shrinkage, and flaccidity. Humidity exceeding 95% promotes free moisture condensation and germination of Rhizopus stolonifer and Alternaria spores."
+  },
+  "handling_precautions": [
+    {
+      "precaution_category": "Field Heat Removal & Pre-Cooling",
+      "directive": "Harvest early morning (before 10:00 AM) and pre-cool using shaded forced-air ventilation within 4 hours of harvest.",
+      "risk_mitigated": "Prevents accelerated post-harvest respiration and rapid metabolic decay driven by solar heat load."
+    },
+    {
+      "precaution_category": "Crating & Packaging",
+      "directive": "Utilize rigid, smooth-walled, ventilated plastic crates (CFB/HDPE, 20 kg capacity). Stack maximum 2 to 3 layers of fruit per crate.",
+      "risk_mitigated": "Eliminates puncture damage caused by rough wooden boxes and prevents compression burst ruptures common in polypropylene gunny sacks."
+    },
+    {
+      "precaution_category": "Sanitation & Washing",
+      "directive": "If washing is required, use potable water maintained at 2-5°C warmer than the fruit pulp, with 100-150 ppm sodium hypochlorite (pH 6.5-7.5).",
+      "risk_mitigated": "Prevents hydrostatic suction of wash water pathogens (Erwinia carotovora) into the stem scar caused by negative pressure differentials."
+    },
+    {
+      "precaution_category": "Ethylene & Co-Storage Segregation",
+      "directive": "Do not co-store green or turning tomatoes in enclosed spaces with high-ethylene producers like overripe bananas or apples unless intentional accelerated ripening is required.",
+      "risk_mitigated": "Avoids premature and uncontrolled ripening, softening, and premature batch senescence."
+    }
+  ],
+  "chilling_injury_warnings": {
+    "critical_temperature_threshold_celsius": 10.0,
+    "risk_description": "Storage or transit at temperatures below 10.0°C (especially prolonged exposure to domestic refrigerator temperatures of 4°C to 8°C) inflicts irreversible chilling injury.",
+    "observable_symptoms": [
+      "Sunken surface pitting and irregular skin depressions",
+      "Failure to ripen normally or attain full red color upon transfer to ambient conditions",
+      "Mottled, uneven, or blotchy yellow-orange skin coloration",
+      "Water-soaked internal tissue breakdown and collapse of locular gel",
+      "Accelerated decay by secondary opportunistic pathogens, predominantly Alternaria alternata (black mold rot)"
+    ],
+    "physiological_mechanism": "Phase transition of cellular membrane lipids from liquid-crystalline to solid gel phase, causing membrane leakage, ion imbalance, loss of mitochondrial efficiency, and disruption of lycopene biosynthesizing enzymes.",
+    "irreversibility_warning": "CRITICAL: Chilling injury is cumulative and irreversible. Once fruit is exposed to sub-10°C conditions for more than 48-72 hours, returning it to ambient temperature accelerates decay rather than curing the damage."
+  },
+  "applicability_and_limitations": "APPLICABILITY & SCIENTIFIC LIMITATIONS: This protocol applies to fresh-market and processing tomato hybrids cultivated in tropical and subtropical Indian agro-climatic conditions. SCIENTIFIC LIMITATION NOTICE: Static temperature guidelines CANNOT guarantee fixed shelf-life day counts for any specific consignment. Actual marketable longevity depends on continuous empirical data logging (in-transit temperature and RH), cultivar-specific respiration rates, baseline harvest defect load, and microbial field pressure. ANVAYA NOVA does not output unverified deterministic shelf-life predictions without sensor telemetry logs.",
+  "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru & CSIR-CFTRI, Mysuru",
+  "source_url": "https://www.iihr.res.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-03-15T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": "deg_C",
+  "traceable_citations": [
+    {
+      "citation_type": "Official Research Bulletin",
+      "title": "Post-Harvest Technology, Cold Chain Management and Quality Maintenance in Solanaceous Vegetables",
+      "issuing_body": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru",
+      "reference_code": "ICAR-IIHR Tech. Bull. No. 42/2021",
+      "publication_year": 2021,
+      "url": "https://www.iihr.res.in",
+      "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+      "relevant_section": "Division of Post Harvest Technology & Agricultural Engineering Guidelines (Shelf-life & Cold Storage)"
+    },
+    {
+      "citation_type": "Process Monograph",
+      "title": "Storage Protocols and Evaporative Cooling for Commercial Tomato Supply Chains in India",
+      "issuing_body": "CSIR-Central Food Technological Research Institute (CFTRI), Mysuru",
+      "reference_code": "CSIR-CFTRI/PHT/2018-04",
+      "publication_year": 2018,
+      "url": "https://cftri.res.in",
+      "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+      "relevant_section": "Evaporative Cooling and Processing Protocols (Hot Break Parameters)"
+    },
+    {
+      "citation_type": "Statutory Grading Gazette",
+      "title": "Agricultural Produce (Grading and Marking) Act, 1937: Fruits and Vegetables Grading and Marking Rules, 2004 (Schedule XXIII: Tomatoes) / S.O. 2489",
+      "issuing_body": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture, Govt. of India",
+      "reference_code": "AGMARK Rules 2004 / S.O. 2489",
+      "publication_year": 2008,
+      "url": "https://dmi.gov.in",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "relevant_section": "Schedule XXIII (Grade Extra Class, Class I, Class II, Sizing and Defect Tolerances)"
+    },
+    {
+      "citation_type": "Technical Bulletin",
+      "title": "Design, Construction and Operation of Low-Cost Zero Energy Cool Chamber (ZECC) for Rural Packhouses",
+      "issuing_body": "Division of Post Harvest Technology, ICAR-IARI, New Delhi",
+      "reference_code": "IARI Research Bull. No. 43 / TB-ICN-02/2012",
+      "publication_year": 2012,
+      "url": "https://www.iari.res.in",
+      "verification_status": "VERIFIED_RESEARCH",
+      "relevant_section": "Evaporative Cooling Double-Wall Brick Cavity Design & Performance"
+    },
+    {
+      "citation_type": "Statutory Food Safety Regulation",
+      "title": "Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011: Regulation 2.3.14 (Tomato Puree & Paste) and Regulation 2.3.27 (Tomato Ketchup & Sauce)",
+      "issuing_body": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health & Family Welfare",
+      "reference_code": "FSSAI Regulations 2011, Reg. 2.3.14 & 2.3.27",
+      "publication_year": 2011,
+      "url": "https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_3_Fruit%20%20Vegetable%20products.pdf",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "relevant_section": "Chapter 2.3, Sub-regulations 2.3.14 (Puree min 9% TSS, Paste min 25% TSS) & 2.3.27 (Ketchup min 25% TSS)"
+    }
+  ],
+  "comparative_shelf_life_benchmarks": [
+    {
+      "environment_name": "Ambient Farm / Packhouse",
+      "temperature_range": "28°C – 34°C",
+      "duration_days_min": 4,
+      "duration_days_max": 6,
+      "physiological_notes": "Rapid transpirational weight loss of 5% to 8% daily. High cellular respiration rates accelerate polygalacturonase activity, causing rapid pericarp softening.",
+      "primary_risk_or_benefit": "Distress sale discounting occurs if produce is not liquidated within 72–96 hours."
+    },
+    {
+      "environment_name": "Zero Energy Cool Chamber (ZECC)",
+      "temperature_range": "20°C – 22°C (Evaporative)",
+      "duration_days_min": 10,
+      "duration_days_max": 14,
+      "physiological_notes": "Continuous evaporative cooling drops internal fruit pulp temperature by 6°C to 10°C below ambient while maintaining >90% relative humidity, preserving firmness and carotenoid synthesis.",
+      "primary_risk_or_benefit": "Optimal low-cost buffering solution for smallholder farmers lacking grid electricity."
+    },
+    {
+      "environment_name": "Refrigerated Reefer / Cold Room",
+      "temperature_range": "12.0°C – 13.5°C",
+      "duration_days_min": 18,
+      "duration_days_max": 25,
+      "physiological_notes": "Suppresses basal respiration (Q10 rule) and endogenous ethylene biosynthesis while remaining strictly above the critical chilling threshold (10.0°C).",
+      "primary_risk_or_benefit": "Permits inter-state distribution (>500 km) and strategic market arbitrage holding."
+    }
+  ],
+  "supply_chain_loss_stages": [
+    {
+      "stage_name": "Harvest & Field Gathering Stage",
+      "baseline_loss_percentage_range": "5% – 8%",
+      "primary_causes": "Harvesting past 10:00 AM under solar heat load, and dropping fruit from heights >30 cm causing internal locular rupture.",
+      "recommended_intervention": "Conclude picking by 10:00 AM; pre-cool harvested crates with shaded forced air within 4 hours."
+    },
+    {
+      "stage_name": "Transit & Rural Haulage Stage",
+      "baseline_loss_percentage_range": "10% – 14%",
+      "primary_causes": "Overfilled wooden crates and flexible gunny sacks causing puncturing, abrasion, and bottom-layer burst ruptures during unpaved transport.",
+      "recommended_intervention": "Standardize to rigid smooth-walled HDPE crates (20 kg, max 2–3 fruit layers); line vehicle floors with rubber shock pads; use ventilated reflective tarpaulins."
+    },
+    {
+      "stage_name": "Mandi Auction & Packhouse Holding Stage",
+      "baseline_loss_percentage_range": "8% – 12%",
+      "primary_causes": "Unshaded open-air yard dumping (>35°C), high ethylene concentrations, and delayed wholesale clearing.",
+      "recommended_intervention": "Mandate covered raised auction platforms; install evaporative misting or ZECC buffers; enforce 24-hour value-addition routing for ripe inventory."
+    }
+  ],
+  "zero_energy_cool_chamber_blueprint": {
+    "model_name": "ICAR-IARI Zero Energy Cool Chamber (ZECC-100)",
+    "governing_institution": "Division of Post Harvest Technology, ICAR-IARI, New Delhi (Bulletin TB-ICN-02/2012)",
+    "construction_specs": [
+      "Outer brick cavity wall dimensions: 165 cm length × 115 cm width × 67.5 cm height.",
+      "Inner brick wall dimensions: 150 cm length × 100 cm width, leaving a uniform 7.5 cm cavity.",
+      "Fill the 7.5 cm cavity completely with clean, coarse, organic-free river sand.",
+      "Hydrate sand twice daily (morning & late afternoon) with 20–25 liters of clean potable water to maintain saturation.",
+      "Top cover: Bamboo frame with woven straw or khus grass thatch elevated 5 cm to permit continuous convective airflow."
+    ],
+    "temperature_drop_celsius": "6°C to 10°C below ambient dry-bulb temperature",
+    "relative_humidity_percent": "90% to 95% continuous relative humidity",
+    "estimated_capital_cost_inr": "₹3,500 – ₹4,200 (100 kg holding capacity)",
+    "operational_lifespan": "3 to 5 years (replace sand every 3 seasons to prevent salt encrustation)"
+  }
+}
+

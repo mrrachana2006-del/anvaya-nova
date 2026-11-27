@@ -1,0 +1,48 @@
+{
+  "index_name": "Post-harvest guidance â€” Mango",
+  "crop_id": "crop_mango",
+  "crop_name": "Mango",
+  "harvest_maturity_indicators": "Harvest at mature-green (hard) stage; avoid over-ripe for transport.",
+  "harvesting_method": "Hand-pick with pedicel; use harvesters for tall trees.",
+  "sorting_and_grading": "Grade by size and maturity; remove damaged/infested fruit.",
+  "cleaning": "Dry cleaning; wash with clean water if needed.",
+  "drying_or_curing": "Ripening with ethylene where applicable; for processing, see value-addition.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "CFB boxes with cushioning; single layer.",
+  "storage_temperature": "PENDING_VERIFICATION (cool, not below chilling threshold).",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Ventilated store; avoid chilling injury.",
+  "storage_duration": "PENDING_VERIFICATION (short for ripe fruit).",
+  "handling_precautions": [
+    "Avoid drops",
+    "Pre-cool",
+    "Protect from chilling injury"
+  ],
+  "transportation": "Cushioned, ventilated, shaded transport.",
+  "common_defects": [
+    "Anthracnose",
+    "Sap burn",
+    "Bruising",
+    "Chilling injury"
+  ],
+  "loss_prevention": [
+    "Gentle handling",
+    "Pre-cooling",
+    "Fungicide treatment where approved",
+    "Cold chain"
+  ],
+  "storage_facilities": [
+    "Cold room",
+    "Ripening chamber",
+    "Shaded packhouse"
+  ],
+  "lower_grade_processing": "Lower grade can be processed (pulp/juice/pickle) if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

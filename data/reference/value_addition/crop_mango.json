@@ -1,0 +1,252 @@
+{
+  "index_name": "Value addition pathways — Mango",
+  "crop_id": "crop_mango",
+  "crop_name": "Mango",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "mango_pulp",
+      "product_name": "Mango pulp",
+      "product_category": "Pulp",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "mango_juice",
+      "product_name": "Mango juice",
+      "product_category": "Beverage",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "mango_pickle",
+      "product_name": "Mango pickle",
+      "product_category": "Pickle",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "dried_mango",
+      "product_name": "Dried mango",
+      "product_category": "Dried product",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "mango_jam",
+      "product_name": "Mango jam",
+      "product_category": "Jam",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "mango_pulp",
+      "product_name": "Mango pulp",
+      "product_category": "Pulp",
+      "processing_method": "Pulping / preservation",
+      "required_raw_material": "Mango",
+      "required_raw_material_grade": "Ripe, sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Pulping",
+        "Pasteurising",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Stone"
+      ],
+      "packaging_options": [
+        "Aseptic packs",
+        "Cans"
+      ],
+      "storage_requirements": "Ambient (aseptic) / cool",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers",
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "mango_juice",
+      "product_name": "Mango juice",
+      "product_category": "Beverage",
+      "processing_method": "Extraction / pasteurisation",
+      "required_raw_material": "Mango",
+      "required_raw_material_grade": "Ripe fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Extraction",
+        "Filtration",
+        "Pasteurisation",
+        "Packaging"
+      ],
+      "by_products": [
+        "Pulp residue"
+      ],
+      "packaging_options": [
+        "Bottles",
+        "Cartons"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "mango_pickle",
+      "product_name": "Mango pickle",
+      "product_category": "Pickle",
+      "processing_method": "Pickling",
+      "required_raw_material": "Raw mango",
+      "required_raw_material_grade": "Firm, unripe",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Cutting",
+        "Salting",
+        "Spicing",
+        "Packaging"
+      ],
+      "by_products": [
+        "Seed"
+      ],
+      "packaging_options": [
+        "Jars"
+      ],
+      "storage_requirements": "Ambient / cool",
+      "b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "dried_mango",
+      "product_name": "Dried mango",
+      "product_category": "Dried product",
+      "processing_method": "Dehydration",
+      "required_raw_material": "Mango",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Vacuum packs"
+      ],
+      "storage_requirements": "Cool, dry, dark",
+      "b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "mango_jam",
+      "product_name": "Mango jam",
+      "product_category": "Jam",
+      "processing_method": "Cooking / jelling",
+      "required_raw_material": "Mango",
+      "required_raw_material_grade": "Ripe fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Pulping",
+        "Cooking",
+        "Filling",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Stone"
+      ],
+      "packaging_options": [
+        "Jars"
+      ],
+      "storage_requirements": "Ambient",
+      "b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

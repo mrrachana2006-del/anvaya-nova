@@ -1,0 +1,4 @@
+"""
+Pydantic Data Contracts & Schemas
+"""
+

@@ -1,0 +1,48 @@
+{
+  "index_name": "Post-harvest guidance â€” Apple",
+  "crop_id": "crop_apple",
+  "crop_name": "Apple",
+  "harvest_maturity_indicators": "Harvest when starch converts to sugar; firmness and colour indicators.",
+  "harvesting_method": "Hand-pick with stem; avoid drops.",
+  "sorting_and_grading": "Grade by size, colour and firmness; remove damaged fruit.",
+  "cleaning": "Dry cleaning; wash if needed.",
+  "drying_or_curing": "For storage: cool immediately; for dried apple: slice and dry.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "CFB boxes with cushioning; single layer.",
+  "storage_temperature": "PENDING_VERIFICATION (cool, humid).",
+  "relative_humidity": "PENDING_VERIFICATION (high).",
+  "ventilation": "Controlled atmosphere where available.",
+  "storage_duration": "PENDING_VERIFICATION (longer under CA storage).",
+  "handling_precautions": [
+    "Avoid bruising",
+    "Cool promptly",
+    "Prevent ethylene damage"
+  ],
+  "transportation": "Cushioned, cool transport.",
+  "common_defects": [
+    "Bruising",
+    "Scab",
+    "Bitter pit",
+    "Rot"
+  ],
+  "loss_prevention": [
+    "Gentle handling",
+    "Cold chain",
+    "CA storage",
+    "Regular inspection"
+  ],
+  "storage_facilities": [
+    "Cold room",
+    "CA storage",
+    "Shaded store"
+  ],
+  "lower_grade_processing": "Lower grade can be processed (juice/dried/jam) if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

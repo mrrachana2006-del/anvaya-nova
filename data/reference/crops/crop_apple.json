@@ -1,0 +1,99 @@
+{
+  "crop_id": "crop_apple",
+  "common_name": "Apple",
+  "scientific_name": "Malus domestica",
+  "crop_category": {
+    "botanical_classification": "Pome (Accessory false fruit with fleshy hypanthium surrounding the core carpels)",
+    "commercial_classification": "Deciduous Fresh Table Fruit",
+    "agronomic_group": "Fruits",
+    "family": "Rosaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_apple_color_blush",
+        "name": "Color Blush Percentage",
+        "description": "Proportion of apple skin covered with characteristic red stripe or blush.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Red over-color coverage", "Ground green-yellow transition"]
+      },
+      {
+        "attribute_id": "attr_apple_russeting",
+        "name": "Skin Russeting Surface Area",
+        "description": "Rough, brownish, corky skin patches detracting from grade appearance.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Corky brownish reticulation"]
+      },
+      {
+        "attribute_id": "attr_apple_bruise",
+        "name": "Impact Bruising & Indentations",
+        "description": "Subsurface tissue damage caused by drops or pressure during transit.",
+        "measurement_unit": "sq_cm",
+        "observable_by_cv": true,
+        "visible_markers": ["Flattened soft depressions", "Brown subcutaneous discoloration"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_apple_firmness",
+        "name": "Pulp Penetrometer Firmness",
+        "description": "Magness-Taylor pressure test using an 11mm plunger probe on pared cheeks.",
+        "sensor_type": "Digital Magness-Taylor Penetrometer",
+        "measurement_unit": "kg_per_sq_cm",
+        "invasive_or_destructive": true
+      },
+      {
+        "attribute_id": "attr_apple_diameter",
+        "name": "Calibrated Equatorial Diameter",
+        "description": "Maximum diameter measured across transverse axis.",
+        "sensor_type": "Optical Caliper / Sizing Ring",
+        "measurement_unit": "mm",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_apple_starch_index",
+        "name": "Starch-Iodine Ripeness Index",
+        "description": "Starch conversion pattern rated on 1-8 Euro/Cornell scale using potassium iodide solution.",
+        "assay_method": "Starch Iodine Reaction (1-8 visual scale)",
+        "measurement_unit": "index_scale_1_to_8",
+        "regulatory_body": "OECD Apple Standards / ICAR-CITH"
+      },
+      {
+        "attribute_id": "attr_apple_tss",
+        "name": "Total Soluble Solids",
+        "description": "Sugar content in juice; minimum 11.5°Bx for dessert cultivars.",
+        "assay_method": "Digital Brix Refractometer",
+        "measurement_unit": "deg_Brix",
+        "regulatory_body": "AGMARK Grade Rules"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_rotary_cv_apple",
+      "method_name": "Multi-View Rotating Cup Optical Inspection",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Rotating cup camera captures 360-degree surface image to detect scab, russeting, and blush percentage."
+    },
+    {
+      "method_id": "method_magness_taylor_probe",
+      "method_name": "Magness-Taylor Indentation Probe",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": false,
+      "description": "Pared flesh pressure measurement for cold storage clearance."
+    }
+  ],
+  "source_name": "ICAR-Central Institute of Temperate Horticulture (CITH) & AGMARK Rules",
+  "source_url": "https://cith.icar.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-09-05T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

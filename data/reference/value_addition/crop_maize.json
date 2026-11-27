@@ -1,0 +1,207 @@
+{
+  "index_name": "Value addition pathways — Maize",
+  "crop_id": "crop_maize",
+  "crop_name": "Maize",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "corn_flour",
+      "product_name": "Corn flour",
+      "product_category": "Flour",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "maize_starch",
+      "product_name": "Maize starch",
+      "product_category": "Starch",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "corn_grits",
+      "product_name": "Corn grits",
+      "product_category": "Grits",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "animal_feed",
+      "product_name": "Animal feed",
+      "product_category": "Feed",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "corn_flour",
+      "product_name": "Corn flour",
+      "product_category": "Flour",
+      "processing_method": "Milling",
+      "required_raw_material": "Maize grain",
+      "required_raw_material_grade": "Clean, dry",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Drying",
+        "Milling",
+        "Sifting",
+        "Packaging"
+      ],
+      "by_products": [
+        "Germ",
+        "Bran"
+      ],
+      "packaging_options": [
+        "Paper bags",
+        "PP woven sacks"
+      ],
+      "storage_requirements": "Cool, dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Bakeries"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "maize_starch",
+      "product_name": "Maize starch",
+      "product_category": "Starch",
+      "processing_method": "Wet milling / extraction",
+      "required_raw_material": "Maize grain",
+      "required_raw_material_grade": "Sound grain",
+      "equipment": [],
+      "processing_stages": [
+        "Steeping",
+        "Milling",
+        "Separation",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Germ",
+        "Fibre",
+        "Gluten"
+      ],
+      "packaging_options": [
+        "Sealed bags"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Pharma",
+        "Textile"
+      ],
+      "b2c_channels": [
+        "Specialty stores"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "corn_grits",
+      "product_name": "Corn grits",
+      "product_category": "Grits",
+      "processing_method": "Dry milling",
+      "required_raw_material": "Maize grain",
+      "required_raw_material_grade": "Sound grain",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Drying",
+        "Milling",
+        "Sifting",
+        "Packaging"
+      ],
+      "by_products": [
+        "Flour",
+        "Bran"
+      ],
+      "packaging_options": [
+        "PP bags"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Breakfast cereal makers",
+        "Snack manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "animal_feed",
+      "product_name": "Animal feed",
+      "product_category": "Feed",
+      "processing_method": "Grinding / mixing",
+      "required_raw_material": "Maize grain",
+      "required_raw_material_grade": "Sound grain",
+      "equipment": [],
+      "processing_stages": [
+        "Cleaning",
+        "Grinding",
+        "Mixing",
+        "Pelleting",
+        "Packaging"
+      ],
+      "by_products": [
+        "Dust"
+      ],
+      "packaging_options": [
+        "PP woven sacks"
+      ],
+      "storage_requirements": "Dry, ventilated store",
+      "b2b_buyer_categories": [
+        "Feed manufacturers",
+        "Dairy farms"
+      ],
+      "b2c_channels": [
+        "Feed shops"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

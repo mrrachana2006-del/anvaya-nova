@@ -1,0 +1,60 @@
+{
+  "crop_id": "crop_sample_specimen",
+  "common_name": "Sample Horticultural Crop",
+  "scientific_name": "Specimen botanical_name",
+  "crop_category": {
+    "botanical_classification": "Fruit (True Fleshy Berry)",
+    "commercial_classification": "Culinary Vegetable",
+    "agronomic_group": "Vegetables",
+    "family": "Solanaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_vis_sample",
+        "name": "Surface Skin Uniformity",
+        "description": "Percentage of unbroken outer epidermis free from blemishes.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Skin scar", "Blemish lesion"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_phys_sample",
+        "name": "Unit Mass",
+        "description": "Mass measured on electronic bench balance.",
+        "sensor_type": "Precision Load Cell",
+        "measurement_unit": "grams",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_chem_sample",
+        "name": "Soluble Sugar Content",
+        "description": "Refractometric Brix reading of expressed juice.",
+        "assay_method": "Digital Refractometry",
+        "measurement_unit": "deg_Brix",
+        "regulatory_body": "FSSAI"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_sample_cv",
+      "method_name": "RGB Optical Inspection",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Computer vision bounding box and area segmentation."
+    }
+  ],
+  "source_name": "ANVAYA Schema Validation Test Suite",
+  "source_url": "https://anvaya-nova.agritech/schemas/crop_reference.schema.json",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": null
+}
+

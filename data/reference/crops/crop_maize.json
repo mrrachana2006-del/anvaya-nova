@@ -1,0 +1,91 @@
+{
+  "crop_id": "crop_maize",
+  "common_name": "Maize (Corn)",
+  "scientific_name": "Zea mays",
+  "crop_category": {
+    "botanical_classification": "Caryopsis (Multiple grains born on a dense pistillate inflorescence ear/cob)",
+    "commercial_classification": "Coarse Cereal Grain (Industrial Feed, Starch, and Food Grain)",
+    "agronomic_group": "Cereals",
+    "family": "Poaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_maize_stress_cracks",
+        "name": "Kernel Stress Cracks",
+        "description": "Internal endosperm fissures resulting from improper artificial drying.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Transilluminated radial fissures", "Kernel checks"]
+      },
+      {
+        "attribute_id": "attr_weevil_bored",
+        "name": "Weevil-Bored & Insect Damaged Grains",
+        "description": "Kernels punctured or hollowed by Sitophilus zeamais.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Exit holes", "Frass", "Embryo excavation"]
+      },
+      {
+        "attribute_id": "attr_discolored_mold",
+        "name": "Mold-Damaged & Discolored Kernels",
+        "description": "Kernels showing mycelial growth from Aspergillus or Fusarium species.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Greenish olive dust", "Pinkish rot", "Black ear rots"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_maize_moisture",
+        "name": "Grain Moisture Content",
+        "description": "Must not exceed 13.0% to prevent fungal mycotoxin synthesis in warm warehouses.",
+        "sensor_type": "Digital Grain Dielectric Meter",
+        "measurement_unit": "percent",
+        "invasive_or_destructive": false
+      },
+      {
+        "attribute_id": "attr_test_weight_maize",
+        "name": "Bulk Test Weight",
+        "description": "Mass per unit volume indicating starch density and kernel hardness.",
+        "sensor_type": "Standard Chondrometer Cup",
+        "measurement_unit": "kg_per_hL",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_aflatoxin_b1",
+        "name": "Aflatoxin B1 Contamination",
+        "description": "Carcinogenic mycotoxin produced by Aspergillus flavus; statutory limit <=20 ppb.",
+        "assay_method": "ELISA Lateral Flow / HPLC Fluorescence",
+        "measurement_unit": "ppb",
+        "regulatory_body": "FSSAI / BIS IS:1158"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_tray_cv_maize",
+      "method_name": "Optical Grain Sorter Inspection",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "High-throughput optical color scanning for fungal discoloration and weevil holes."
+    },
+    {
+      "method_id": "method_strip_elisa_aflatoxin",
+      "method_name": "Rapid Strips Lateral Flow Immunoassay",
+      "category": "LABORATORY_ASSAY",
+      "non_destructive": false,
+      "description": "Competitive ELISA strip test for quantitative mycotoxin screening."
+    }
+  ],
+  "source_name": "ICAR-Indian Institute of Maize Research (IIMR) & BIS Standards",
+  "source_url": "https://iimr.icar.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-04-12T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

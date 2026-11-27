@@ -1,0 +1,23 @@
+{
+  "include": [
+    "backend"
+  ],
+  "pythonPath": "C:\\Users\\Dell\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "reportMissingImports": "none",
+  "reportMissingTypeStubs": "none",
+  "extraPaths": [
+    ".",
+    "backend",
+    "C:\\Users\\Dell\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
+  ],
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "extraPaths": [
+        ".",
+        "backend",
+        "C:\\Users\\Dell\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
+      ]
+    }
+  ]
+}

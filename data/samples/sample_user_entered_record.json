@@ -1,0 +1,20 @@
+{
+  "state": "Karnataka",
+  "district": "Kolar",
+  "market": "Srinivaspur Sub-Yard",
+  "commodity": "Tomato",
+  "variety": "Local Desi",
+  "arrival_date": "2026-11-12",
+  "min_price": 1400.0,
+  "max_price": 2000.0,
+  "modal_price": 1700.0,
+  "arrivals_qtl": 450.0,
+  "source_name": "Farmer Self-Reported Spot Quote (FPO Field Portal)",
+  "source_url": "https://anvaya-nova.agritech/fpo/portal/quote_9921",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": null,
+  "provenance_type": "USER_ENTERED_DATA",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": "INR_per_quintal"
+}
+

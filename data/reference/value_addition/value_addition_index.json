@@ -1,0 +1,43 @@
+{
+  "index_name": "ANVAYA NOVA Value-Addition Pathways Master Index",
+  "crop_id": "crop_tomato",
+  "governing_frameworks": [
+    "FSSAI Food Safety and Standards Regulations, 2011",
+    "CSIR-Central Food Technological Research Institute (CFTRI)",
+    "ICAR-Indian Institute of Horticultural Research (IIHR)"
+  ],
+  "supported_products": [
+    {
+      "pathway_id": "va_tomato_puree_01",
+      "target_product": "Puree",
+      "minimum_tss_brix": 9.0,
+      "reference_file": "tomato_puree.json"
+    },
+    {
+      "pathway_id": "va_tomato_paste_02",
+      "target_product": "Paste",
+      "minimum_tss_brix": 25.0,
+      "reference_file": "tomato_paste.json"
+    },
+    {
+      "pathway_id": "va_tomato_ketchup_03",
+      "target_product": "Ketchup",
+      "minimum_tss_brix": 25.0,
+      "reference_file": "tomato_ketchup.json"
+    },
+    {
+      "pathway_id": "va_tomato_dried_04",
+      "target_product": "Dried tomato products",
+      "maximum_moisture_percent": 8.0,
+      "reference_file": "tomato_dried_products.json"
+    }
+  ],
+  "disclaimer": "All values in this index and referenced files represent official statutory minimum requirements under FSSAI or scientific processing protocols published by CSIR-CFTRI and ICAR-IIHR. No commercial profits, yields, or equipment operating costs have been fabricated.",
+  "source_name": "CSIR-CFTRI & FSSAI",
+  "source_url": "https://cftri.res.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2021-08-01T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "unit": null
+}

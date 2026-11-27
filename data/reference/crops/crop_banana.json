@@ -1,0 +1,91 @@
+{
+  "crop_id": "crop_banana",
+  "common_name": "Banana",
+  "scientific_name": "Musa acuminata",
+  "crop_category": {
+    "botanical_classification": "Epigynous Berry (False berry developed from an inferior ovary, with soft pericarp and parthenocarpic seedless pulp in commercial triploids)",
+    "commercial_classification": "Tropical Fresh Table Fruit (Major Perishable Climacteric Fruit)",
+    "agronomic_group": "Fruits",
+    "family": "Musaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_banana_peel_color",
+        "name": "Von Loesecke Ripening Color Stage",
+        "description": "Standard 7-stage commercial peel color chart from All Green (Stage 1) to Yellow with Brown Flecks (Stage 7).",
+        "measurement_unit": "Von_Loesecke_Stage_1_to_7",
+        "observable_by_cv": true,
+        "visible_markers": ["1: Green", "2: Light Green", "3: More Green than Yellow", "4: More Yellow than Green", "5: Yellow with Green Tips", "6: All Yellow", "7: Yellow flecked with brown"]
+      },
+      {
+        "attribute_id": "attr_banana_crown_rot",
+        "name": "Crown Rot & Pedicel Mold",
+        "description": "Fungal rot attacking the crown tissue connecting fingers in a hand.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Black blackened crown tissue", "White mycelial tufts"]
+      },
+      {
+        "attribute_id": "attr_banana_finger_length",
+        "name": "Finger Calibration Length & Caliber",
+        "description": "Length along outer curve and diameter at mid-point.",
+        "measurement_unit": "mm",
+        "observable_by_cv": true,
+        "visible_markers": ["Caliper thickness", "Finger curve outer chord"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_banana_pulp_firmness",
+        "name": "Pulp Firmness",
+        "description": "Penetrometer resistance of banana pulp without peel.",
+        "sensor_type": "Digital Texture Analyzer with 6mm spherical probe",
+        "measurement_unit": "kg_per_sq_cm",
+        "invasive_or_destructive": true
+      },
+      {
+        "attribute_id": "attr_pulp_peel_ratio",
+        "name": "Pulp to Peel Mass Ratio",
+        "description": "Increases continuously during ripening as moisture migrates from peel to pulp.",
+        "sensor_type": "Precision Electronic Balance",
+        "measurement_unit": "ratio_dimensionless",
+        "invasive_or_destructive": true
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_banana_tss",
+        "name": "Pulp Total Soluble Solids",
+        "description": "Reflects conversion of starch into sucrose, glucose, and fructose; reaches 18-22°Bx at Stage 6.",
+        "assay_method": "Handheld Digital Refractometer",
+        "measurement_unit": "deg_Brix",
+        "regulatory_body": "ICAR-NRCB"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_cv_banana_hand",
+      "method_name": "Optical Hand Cluster Vision Scanner",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "RGB camera cluster scanning to evaluate Von Loesecke peel color grade and identify crown rot or anthracnose lesions."
+    },
+    {
+      "method_id": "method_digital_caliper_banana",
+      "method_name": "Mechanical Grade Caliper",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": true,
+      "description": "Calibrated thickness measurement of reference finger in cluster."
+    }
+  ],
+  "source_name": "ICAR-National Research Centre for Banana (NRCB)",
+  "source_url": "https://nrcb.icar.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-05-18T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

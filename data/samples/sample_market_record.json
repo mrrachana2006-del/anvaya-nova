@@ -1,0 +1,20 @@
+{
+  "state": "Karnataka",
+  "district": "Kolar",
+  "market": "Kolar APMC",
+  "commodity": "Tomato",
+  "variety": "Hybrid",
+  "arrival_date": "2026-11-12",
+  "min_price": 1800.0,
+  "max_price": 2600.0,
+  "modal_price": 2200.0,
+  "arrivals_qtl": 3450.0,
+  "source_name": "Agmarknet / Open Government Data Platform India (Validation Specimen)",
+  "source_url": "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2026-11-12T18:00:00Z",
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": "INR_per_quintal"
+}
+

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/market_record.schema.json",
+  "title": "MandiMarketRecord",
+  "description": "Daily agricultural produce wholesale price and market arrival record matching the Agmarknet / OGD Data.gov.in standard format.",
+  "type": "object",
+  "required": [
+    "state",
+    "district",
+    "market",
+    "commodity",
+    "variety",
+    "arrival_date",
+    "min_price",
+    "max_price",
+    "modal_price",
+    "arrivals_qtl",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "state": {
+      "type": "string",
+      "description": "Indian State where the regulated APMC market yard is located (e.g., 'Karnataka')."
+    },
+    "district": {
+      "type": "string",
+      "description": "District administrative name (e.g., 'Kolar', 'Bangalore Urban', 'Chintamani')."
+    },
+    "market": {
+      "type": "string",
+      "description": "Official APMC market name (e.g., 'Kolar APMC', 'Binny Mill (F&V), Bangalore')."
+    },
+    "commodity": {
+      "type": "string",
+      "description": "Standard agricultural commodity name (e.g., 'Tomato', 'Potato', 'Onion')."
+    },
+    "variety": {
+      "type": "string",
+      "description": "Market variety or trade grade reported (e.g., 'Hybrid', 'Local/Desi', 'Shimla')."
+    },
+    "arrival_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date of market transaction in ISO YYYY-MM-DD format."
+    },
+    "min_price": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Lowest recorded wholesale transaction price on that date in ₹ per Quintal."
+    },
+    "max_price": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Highest recorded wholesale transaction price on that date in ₹ per Quintal."
+    },
+    "modal_price": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Most frequent (modal) wholesale transaction price on that date in ₹ per Quintal."
+    },
+    "arrivals_qtl": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total physical volume received across APMC market yard checkposts on that date in Quintals (1 Quintal = 100 kg)."
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": {
+      "type": ["string", "null"],
+      "default": "INR_per_quintal"
+    }
+  },
+  "additionalProperties": false
+}
+

@@ -1,0 +1,45 @@
+{
+  "pathway_id": "va_tomato_puree_01",
+  "crop_id": "crop_tomato",
+  "target_product": "Puree",
+  "regulatory_standard_reference": "FSSAI Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011, Regulation 2.3.14 (Thermally Processed Tomato Puree and Paste)",
+  "mandatory_fssai_standards": {
+    "minimum_tss_brix": 9.0,
+    "minimum_acidity_percent": 0.4,
+    "maximum_moisture_percent": null,
+    "permitted_additives": [
+      "Common Salt (Sodium Chloride) max 3.0%",
+      "Natural citric acid or malic acid as acidulant",
+      "No artificial coloring matter permitted"
+    ],
+    "pathogen_limits": "Howard Mold Count shall not exceed 50% of the positive fields. Free from viable pathogenic spore-formers (Clostridium, Bacillus)."
+  },
+  "technical_processing_parameters": {
+    "break_method": "Hot Break: Rapid heating of crushed tomato mash to 85°C–92°C to irreversibly inactivate polygalacturonase and pectin methylesterase enzymes, preserving high natural serum viscosity.",
+    "thermal_treatment": "In-line tubular pasteurization at 92°C–95°C for 3 to 5 minutes, followed by hot filling at minimum 85°C into aseptic pouches or cans.",
+    "concentration_technology": "Single-effect falling film or forced circulation vacuum evaporator under 60–65 kPa vacuum (operating product temperature 60°C–65°C) to prevent caramelization and thermal browning.",
+    "theoretical_input_output_basis": "Theoretical mass requirement is governed strictly by conservation of soluble solids: Fresh Mass * Raw Brix = Puree Mass * Target Brix (9.0°Bx) + Mechanical Losses (seed/skin screening waste approx 4–7%).",
+    "derived_process_moisture": "Process Mass Balance [PROCESS_CALCULATION / NOT_STATUTORY]: At statutory minimum 9.0°Bx soluble solids, theoretical moisture content is approximately <= 91.0% by mass balance difference (100% - 9% TSS). Maximum moisture of 91% is not an explicitly gazetted statutory limit in FSSAI Regulation 2.3.14."
+  },
+  "raw_material_suitability_criteria": {
+    "recommended_maturity_stage": "Stage 5 (Light Red) to Stage 6 (Red)",
+    "color_requirement": "Uniform deep red skin and pericarp; lycopene content >= 35 mg/kg fresh weight.",
+    "tolerated_defects": "Superficial skin russeting, minor non-oozing healed cracks, superficial catfacing.",
+    "prohibited_defects": [
+      "Active bacterial soft rot (Erwinia)",
+      "Sour rot (Geotrichum candidum)",
+      "Black mold rot (Alternaria alternata)",
+      "Insect infestation or maggot tunneling",
+      "Green or yellowish unripened fruit portions"
+    ]
+  },
+  "operational_limitations_and_disclaimer": "SCIENTIFIC NOTICE ON PROCESSING METRICS: Commercial recovery rates, energy expenditures, steam consumption, and net economic margins depend upon incoming fresh fruit soluble solids (°Brix), steam boiler thermal efficiency, pulper sieve mesh sizing (0.8mm vs 1.2mm), and packaging lines. In strict adherence to platform standards, ANVAYA NOVA does not fabricate fixed commercial profit forecasts or universal recovery percentages.",
+  "source_name": "FSSAI & CSIR-Central Food Technological Research Institute (CFTRI)",
+  "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2021-08-01T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_OFFICIAL",
+  "unit": "deg_Brix"
+}
+

@@ -1,0 +1,13 @@
+[tool.pyright]
+include = ["backend"]
+extraPaths = [
+    ".",
+    "backend",
+    "C:/Users/Dell/AppData/Local/Programs/Python/Python313/Lib/site-packages"
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = [".", "backend"]
+

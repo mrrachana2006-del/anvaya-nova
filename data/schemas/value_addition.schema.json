@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/value_addition.schema.json",
+  "title": "ValueAdditionReference",
+  "description": "Scientific and regulatory reference schema for horticultural processing and value-addition pathways governed by FSSAI specifications and CSIR-CFTRI technical protocols.",
+  "type": "object",
+  "required": [
+    "pathway_id",
+    "crop_id",
+    "target_product",
+    "regulatory_standard_reference",
+    "mandatory_fssai_standards",
+    "technical_processing_parameters",
+    "raw_material_suitability_criteria",
+    "operational_limitations_and_disclaimer",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "pathway_id": {
+      "type": "string",
+      "pattern": "^va_[a-z0-9_]+$",
+      "description": "Unique value-addition pathway identifier."
+    },
+    "crop_id": {
+      "type": "string",
+      "pattern": "^crop_[a-z_]+$",
+      "description": "Feedstock crop identifier, e.g., 'crop_tomato'."
+    },
+    "target_product": {
+      "type": "string",
+      "enum": [
+        "Puree",
+        "Paste",
+        "Ketchup",
+        "Dried tomato products"
+      ],
+      "description": "Standardized value-added end product category."
+    },
+    "regulatory_standard_reference": {
+      "type": "string",
+      "description": "Official legal and regulatory standard citation (e.g., 'FSSAI Food Safety and Standards Regulations, 2011 (Regulation 2.3.14 / 2.3.27)', 'CSIR-CFTRI Process Monograph')."
+    },
+    "mandatory_fssai_standards": {
+      "type": "object",
+      "required": ["minimum_tss_brix"],
+      "properties": {
+        "minimum_tss_brix": {
+          "type": "number",
+          "description": "Mandatory minimum Total Soluble Solids in degrees Brix at 20°C."
+        },
+        "minimum_acidity_percent": {
+          "type": ["number", "null"],
+          "description": "Minimum titratable acidity expressed as percentage citric acid."
+        },
+        "maximum_moisture_percent": {
+          "type": ["number", "null"],
+          "description": "Maximum permissible moisture percentage (critical for dehydrated products)."
+        },
+        "permitted_additives": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pathogen_limits": {
+          "type": "string",
+          "description": "Official microbiological standards under FSSAI."
+        }
+      }
+    },
+    "technical_processing_parameters": {
+      "type": "object",
+      "required": ["break_method", "thermal_treatment", "concentration_technology"],
+      "properties": {
+        "break_method": {
+          "type": "string",
+          "description": "Enzyme inactivation protocol, e.g., 'Hot break at 85-92°C (inactivates pectin methylesterase for high viscosity)' or 'Cold break at <65°C (preserves volatile aromas and color)'."
+        },
+        "thermal_treatment": {
+          "type": "string",
+          "description": "Pasteurization or sterilization time-temperature specification."
+        },
+        "concentration_technology": {
+          "type": "string",
+          "description": "Equipment class, e.g., 'Vacuum pan evaporator', 'Scraped surface heat exchanger', 'Solar tunnel dehydrator'."
+        },
+        "theoretical_input_output_basis": {
+          "type": "string",
+          "description": "Physical mass balance principle (e.g., 'Feedstock mass balance depends strictly on initial fruit °Brix; fresh to paste mass ratio is approximately (Target Brix / Raw Brix) before peel and seed losses')."
+        },
+        "derived_process_moisture": {
+          "type": "string",
+          "description": "Non-statutory process mass balance derived moisture estimation."
+        }
+      }
+    },
+    "raw_material_suitability_criteria": {
+      "type": "object",
+      "required": ["recommended_maturity_stage", "color_requirement", "tolerated_defects"],
+      "properties": {
+        "recommended_maturity_stage": { "type": "string" },
+        "color_requirement": { "type": "string" },
+        "tolerated_defects": { "type": "string" },
+        "prohibited_defects": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "operational_limitations_and_disclaimer": {
+      "type": "string",
+      "description": "Mandatory notice stating that actual yields, operational margins, energy consumption, and profit estimates vary by manufacturing scale and boiler efficiency, and are NOT fabricated."
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

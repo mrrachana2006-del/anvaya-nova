@@ -1,0 +1,46 @@
+{
+  "index_name": "Post-harvest guidance â€” Banana",
+  "crop_id": "crop_banana",
+  "crop_name": "Banana",
+  "harvest_maturity_indicators": "Harvest at 75-80% maturity (fingers full, angular).",
+  "harvesting_method": "Cut bunches carefully; support during lowering.",
+  "sorting_and_grading": "Grade by size and maturity; remove damaged fingers.",
+  "cleaning": "Dry cleaning; wash if needed.",
+  "drying_or_curing": "Ripening with ethylene; for chips, use mature but firm fruit.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "CFB boxes with cushioning; avoid over-stacking.",
+  "storage_temperature": "PENDING_VERIFICATION (avoid chilling injury).",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Ventilated store; avoid ethylene buildup unless ripening.",
+  "storage_duration": "PENDING_VERIFICATION (short).",
+  "handling_precautions": [
+    "Avoid bruising",
+    "Protect from chilling",
+    "Handle bunches carefully"
+  ],
+  "transportation": "Cushioned, ventilated transport; avoid heat.",
+  "common_defects": [
+    "Bruising",
+    "Chilling injury",
+    "Crown rot"
+  ],
+  "loss_prevention": [
+    "Gentle handling",
+    "Cold chain",
+    "Ripening control"
+  ],
+  "storage_facilities": [
+    "Cold room",
+    "Ripening chamber",
+    "Shaded store"
+  ],
+  "lower_grade_processing": "Lower grade can be processed (chips/flour/puree) if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

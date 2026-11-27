@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/grading_standard.schema.json",
+  "title": "GradingStandard",
+  "description": "Grading schema distinguishing statutory standards (e.g. AGMARK/DMI), research benchmarks, and project-defined experimental thresholds.",
+  "type": "object",
+  "required": [
+    "standard_id",
+    "crop_id",
+    "standard_type",
+    "governing_body",
+    "standard_name",
+    "quality_classes",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "standard_id": {
+      "type": "string",
+      "pattern": "^std_[a-z0-9_]+$",
+      "description": "Unique standardized standard identifier."
+    },
+    "crop_id": {
+      "type": "string",
+      "pattern": "^crop_[a-z_]+$",
+      "description": "Crop referenced by this standard."
+    },
+    "standard_type": {
+      "type": "string",
+      "enum": [
+        "OFFICIAL_STATUTORY",
+        "RESEARCH_REFERENCE",
+        "PROJECT_EXPERIMENTAL"
+      ],
+      "description": "Categorization of standard authority. OFFICIAL_STATUTORY = legal government gazette; RESEARCH_REFERENCE = peer-reviewed or institute guidelines; PROJECT_EXPERIMENTAL = internal software prototype heuristic."
+    },
+    "governing_body": {
+      "type": "string",
+      "description": "Authorizing organization (e.g., 'Directorate of Marketing & Inspection, Ministry of Agriculture, Govt of India', 'ICAR-IIHR', 'ANVAYA Research Sandbox')."
+    },
+    "standard_name": {
+      "type": "string",
+      "description": "Official title or gazette title of the standard."
+    },
+    "gazette_or_protocol_reference": {
+      "type": "string",
+      "description": "Official notification number, rule reference, or research citation."
+    },
+    "legal_applicability": {
+      "type": "string",
+      "description": "Scope of enforceability (e.g., 'National Statutory Commercial Grade under APMC Act', 'Research Guideline Only', 'Internal Software Prototype Threshold')."
+    },
+    "size_grading": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["size_code", "measurement_parameter"],
+        "properties": {
+          "size_code": { "type": "string" },
+          "measurement_parameter": { "type": "string" },
+          "min_value": { "type": ["number", "null"] },
+          "max_value": { "type": ["number", "null"] },
+          "unit": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "quality_classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "class_name",
+          "description",
+          "maximum_defect_surface_area_percent",
+          "decay_or_rot_tolerance_percent"
+        ],
+        "properties": {
+          "class_name": {
+            "type": "string",
+            "description": "e.g., 'Extra Class', 'Class I', 'Class II', 'Grade A', 'Grade B', 'Grade C', or 'Reject'."
+          },
+          "commercial_tier": { "type": "string" },
+          "description": { "type": "string" },
+          "minimum_visual_requirements": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "maximum_defect_surface_area_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decay_or_rot_tolerance_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "size_conformity_tolerance_percent": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "string",
+      "description": "Mandatory warning if the standard is experimental or unverified."
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

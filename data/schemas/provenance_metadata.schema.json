@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/provenance_metadata.schema.json",
+  "title": "ProvenanceMetadata",
+  "description": "Standard metadata attributes required for all agricultural records across ANVAYA NOVA to guarantee scientific integrity, auditability, and traceability.",
+  "type": "object",
+  "required": [
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "source_name": {
+      "type": "string",
+      "description": "Official name of the contributing institution, agency, database, or module."
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Authoritative URI, permanent web link, or repository URL where the source data or specification is officially published."
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when this record was collected, ingested, or processed locally."
+    },
+    "published_at": {
+      "type": ["string", "null"],
+      "description": "ISO 8601 date or timestamp when the underlying source officially published this data or document. Null if unstated."
+    },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ],
+      "description": "Strict provenance category defining how this datum was generated."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ],
+      "description": "Audit status verifying whether the record adheres to statutory gazettes, peer-reviewed research, or internal prototype benchmarks."
+    },
+    "unit": {
+      "type": ["string", "null"],
+      "description": "Standard scientific or commercial measurement unit (e.g., 'mm', 'deg_C', 'percent', 'INR_per_quintal', 'quintal', 'kg_per_sq_cm', 'deg_Brix')."
+    }
+  },
+  "additionalProperties": true
+}
+

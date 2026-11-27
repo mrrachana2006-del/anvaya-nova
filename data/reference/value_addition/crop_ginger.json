@@ -1,0 +1,297 @@
+{
+  "index_name": "Value addition pathways — Ginger",
+  "crop_id": "crop_ginger",
+  "crop_name": "Ginger",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "ginger_powder",
+      "product_name": "Ginger powder",
+      "product_category": "Powder",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "ginger_paste",
+      "product_name": "Ginger paste",
+      "product_category": "Paste",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "ginger_pickle",
+      "product_name": "Ginger pickle",
+      "product_category": "Pickle",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "ginger_candy",
+      "product_name": "Ginger candy",
+      "product_category": "Confectionery",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "dried_ginger",
+      "product_name": "Dried ginger",
+      "product_category": "Dried product",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "tea_mix",
+      "product_name": "Tea mix",
+      "product_category": "Beverage mix",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "ginger_powder",
+      "product_name": "Ginger powder",
+      "product_category": "Powder",
+      "processing_method": "Drying / grinding",
+      "required_raw_material": "Ginger",
+      "required_raw_material_grade": "Sound rhizomes",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Grinding",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Spice processors",
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "ginger_paste",
+      "product_name": "Ginger paste",
+      "product_category": "Paste",
+      "processing_method": "Grinding / preservation",
+      "required_raw_material": "Ginger",
+      "required_raw_material_grade": "Sound rhizomes",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Grinding",
+        "Pasteurising",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Fibre"
+      ],
+      "packaging_options": [
+        "Jars",
+        "Pouches"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Restaurants"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "ginger_pickle",
+      "product_name": "Ginger pickle",
+      "product_category": "Pickle",
+      "processing_method": "Pickling",
+      "required_raw_material": "Ginger",
+      "required_raw_material_grade": "Sound rhizomes",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Cutting",
+        "Salting",
+        "Spicing",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Jars"
+      ],
+      "storage_requirements": "Ambient / cool",
+      "b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "ginger_candy",
+      "product_name": "Ginger candy",
+      "product_category": "Confectionery",
+      "processing_method": "Crystallisation",
+      "required_raw_material": "Ginger",
+      "required_raw_material_grade": "Tender rhizomes",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Blanching",
+        "Crystallising",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Syrup"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Confectionery makers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "dried_ginger",
+      "product_name": "Dried ginger",
+      "product_category": "Dried product",
+      "processing_method": "Drying",
+      "required_raw_material": "Ginger",
+      "required_raw_material_grade": "Sound rhizomes",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Spice processors",
+        "Exporters"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "tea_mix",
+      "product_name": "Tea mix",
+      "product_category": "Beverage mix",
+      "processing_method": "Blending",
+      "required_raw_material": "Dried ginger",
+      "required_raw_material_grade": "Food-grade",
+      "equipment": [],
+      "processing_stages": [
+        "Blending",
+        "Packaging"
+      ],
+      "by_products": [
+        "—"
+      ],
+      "packaging_options": [
+        "Sachets",
+        "Jars"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

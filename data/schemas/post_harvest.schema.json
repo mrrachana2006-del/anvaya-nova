@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvaya-nova.agritech/schemas/post_harvest.schema.json",
+  "title": "PostHarvestHandlingAndStorage",
+  "description": "Scientific post-harvest handling, storage temperature, humidity, and chilling injury specifications sourced from horticulture research institutes (e.g. ICAR-IIHR, CFTRI).",
+  "type": "object",
+  "required": [
+    "protocol_id",
+    "crop_id",
+    "recommended_temperature_ranges",
+    "relative_humidity",
+    "handling_precautions",
+    "chilling_injury_warnings",
+    "applicability_and_limitations",
+    "source_name",
+    "source_url",
+    "collected_at",
+    "published_at",
+    "provenance_type",
+    "verification_status"
+  ],
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "pattern": "^ph_[a-z0-9_]+$",
+      "description": "Unique post-harvest protocol identifier."
+    },
+    "crop_id": {
+      "type": "string",
+      "pattern": "^crop_[a-z_]+$",
+      "description": "Target crop identifier."
+    },
+    "variety_scope": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of cultivars or varieties covered by this protocol."
+    },
+    "recommended_temperature_ranges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "maturity_stage",
+          "temperature_min_celsius",
+          "temperature_max_celsius",
+          "optimal_celsius",
+          "intended_purpose"
+        ],
+        "properties": {
+          "maturity_stage": { "type": "string" },
+          "temperature_min_celsius": { "type": "number" },
+          "temperature_max_celsius": { "type": "number" },
+          "optimal_celsius": { "type": "number" },
+          "intended_purpose": { "type": "string" },
+          "scientific_rationale": { "type": "string" }
+        }
+      }
+    },
+    "relative_humidity": {
+      "type": "object",
+      "required": ["min_percent", "max_percent", "optimal_percent", "rationale"],
+      "properties": {
+        "min_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "max_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "optimal_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "rationale": { "type": "string" }
+      }
+    },
+    "handling_precautions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["precaution_category", "directive", "risk_mitigated"],
+        "properties": {
+          "precaution_category": { "type": "string" },
+          "directive": { "type": "string" },
+          "risk_mitigated": { "type": "string" }
+        }
+      }
+    },
+    "chilling_injury_warnings": {
+      "type": "object",
+      "required": [
+        "critical_temperature_threshold_celsius",
+        "risk_description",
+        "observable_symptoms",
+        "physiological_mechanism"
+      ],
+      "properties": {
+        "critical_temperature_threshold_celsius": { "type": "number" },
+        "risk_description": { "type": "string" },
+        "observable_symptoms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "physiological_mechanism": { "type": "string" },
+        "irreversibility_warning": { "type": "string" }
+      }
+    },
+    "applicability_and_limitations": {
+      "type": "string",
+      "description": "Scientific limitations. Must explicitly state that static temperature rules cannot guarantee exact shelf-life days without empirical real-time data loggers."
+    },
+    "source_name": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "published_at": { "type": ["string", "null"] },
+    "provenance_type": {
+      "type": "string",
+      "enum": [
+        "REAL_DATA",
+        "SIMULATED_DATA",
+        "AI_PREDICTION",
+        "USER_ENTERED_DATA",
+        "UNAVAILABLE_DATA"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_OFFICIAL",
+        "VERIFIED_RESEARCH",
+        "EXPERIMENTAL_PROTOTYPE",
+        "PENDING_VERIFICATION",
+        "UNVERIFIED"
+      ]
+    },
+    "unit": { "type": ["string", "null"] },
+    "traceable_citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["citation_type", "title", "issuing_body", "reference_code"],
+        "properties": {
+          "citation_type": { "type": "string" },
+          "title": { "type": "string" },
+          "issuing_body": { "type": "string" },
+          "reference_code": { "type": "string" },
+          "publication_year": { "type": "integer" },
+          "url": { "type": ["string", "null"] },
+          "verification_status": { "type": ["string", "null"] },
+          "relevant_section": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "comparative_shelf_life_benchmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["environment_name", "temperature_range", "duration_days_min", "duration_days_max", "physiological_notes"],
+        "properties": {
+          "environment_name": { "type": "string" },
+          "temperature_range": { "type": "string" },
+          "duration_days_min": { "type": "integer" },
+          "duration_days_max": { "type": "integer" },
+          "physiological_notes": { "type": "string" },
+          "primary_risk_or_benefit": { "type": "string" }
+        }
+      }
+    },
+    "supply_chain_loss_stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage_name", "baseline_loss_percentage_range", "primary_causes", "recommended_intervention"],
+        "properties": {
+          "stage_name": { "type": "string" },
+          "baseline_loss_percentage_range": { "type": "string" },
+          "primary_causes": { "type": "string" },
+          "recommended_intervention": { "type": "string" }
+        }
+      }
+    },
+    "zero_energy_cool_chamber_blueprint": {
+      "type": "object",
+      "required": [
+        "model_name",
+        "governing_institution",
+        "construction_specs",
+        "temperature_drop_celsius",
+        "relative_humidity_percent",
+        "estimated_capital_cost_inr"
+      ],
+      "properties": {
+        "model_name": { "type": "string" },
+        "governing_institution": { "type": "string" },
+        "construction_specs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "temperature_drop_celsius": { "type": "string" },
+        "relative_humidity_percent": { "type": "string" },
+        "estimated_capital_cost_inr": { "type": "string" },
+        "operational_lifespan": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}
+

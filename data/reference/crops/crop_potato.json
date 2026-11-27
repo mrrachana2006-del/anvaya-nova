@@ -1,0 +1,91 @@
+{
+  "crop_id": "crop_potato",
+  "common_name": "Potato",
+  "scientific_name": "Solanum tuberosum",
+  "crop_category": {
+    "botanical_classification": "Modified Underground Stem Tuber (Swollen stolon end storing starch reserves, bearing eyes/nodes)",
+    "commercial_classification": "Tuber Vegetable (Major Root and Tuber Staple Vegetable)",
+    "agronomic_group": "Vegetables",
+    "family": "Solanaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_potato_greening",
+        "name": "Green Skinning (Solanine Alkaloid Synthesis)",
+        "description": "Chlorophyll and toxic glycoalkaloid (solanine) development caused by light exposure.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Green pigmentation patches on tuber epidermis"]
+      },
+      {
+        "attribute_id": "attr_potato_sprouting",
+        "name": "Eye Sprouting Length & Incidence",
+        "description": "Emergence of vegetative sprouts from tuber eyes, indicating break of dormancy and starch degradation.",
+        "measurement_unit": "mm",
+        "observable_by_cv": true,
+        "visible_markers": ["Emergent white/purple sprout shoots"]
+      },
+      {
+        "attribute_id": "attr_potato_scab",
+        "name": "Common & Powdery Scab Lesions",
+        "description": "Cork-like raised or pitted necrotic lesions caused by Streptomyces scabies.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Corky brownish craters", "Raised crusty blemishes"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_potato_specific_gravity",
+        "name": "Tuber Specific Gravity (Dry Matter %)",
+        "description": "Hydrometer measurement of weight in air vs weight in water; crucial for chipping quality (target >= 1.080).",
+        "sensor_type": "Digital Potato Hydrometer / Weight-in-Air vs Weight-in-Water Rig",
+        "measurement_unit": "specific_gravity_ratio",
+        "invasive_or_destructive": false
+      },
+      {
+        "attribute_id": "attr_potato_diameter",
+        "name": "Tuber Calibrated Diameter",
+        "description": "Minimum mesh screen size retained (e.g. Small <30mm, Medium 30-50mm, Large >50mm).",
+        "sensor_type": "Grading Mesh Sieve / Optical Caliper",
+        "measurement_unit": "mm",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_reducing_sugars",
+        "name": "Reducing Sugars (Glucose + Fructose)",
+        "description": "Critical processing parameter; sugars >0.1% fresh weight cause unacceptable dark brown Maillard frying defect.",
+        "assay_method": "DNSA (Dinitrosalicylic Acid) Spectrophotometry",
+        "measurement_unit": "percent_fresh_weight",
+        "regulatory_body": "ICAR-CPRI / FSSAI"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_cv_potato_roller",
+      "method_name": "Roller Inspection Belt Computer Vision",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Multi-angle roller table cameras to detect greening %, cuts, mechanical bruising, and scab coverage."
+    },
+    {
+      "method_id": "method_hydrometer_potato",
+      "method_name": "Specific Gravity Flotation Tank",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": false,
+      "description": "Direct immersion balance measurement to evaluate starch and dry matter content."
+    }
+  ],
+  "source_name": "ICAR-Central Potato Research Institute (CPRI) & AGMARK Rules",
+  "source_url": "https://cpri.icar.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-10-10T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

@@ -1,0 +1,99 @@
+{
+  "crop_id": "crop_mango",
+  "common_name": "Mango",
+  "scientific_name": "Mangifera indica",
+  "crop_category": {
+    "botanical_classification": "Drupe (Stone fruit with thin exocarp, fleshy succulent mesocarp, and stony fibrous endocarp enclosing a single seed)",
+    "commercial_classification": "Tropical Fresh Table and Processing Fruit (King of Fruits in Indian Horticulture)",
+    "agronomic_group": "Fruits",
+    "family": "Anacardiaceae"
+  },
+  "available_quality_attributes": {
+    "visual_attributes": [
+      {
+        "attribute_id": "attr_mango_skin_color",
+        "name": "Peel Color & Shoulder Blush",
+        "description": "Transition from dark green to golden yellow/orange with reddish shoulder blush in applicable cultivars (e.g. Alphonso, Kesar).",
+        "measurement_unit": "Visual_Color_Scale",
+        "observable_by_cv": true,
+        "visible_markers": ["Green base", "Yellowing shoulders", "Anthocyanin red blush", "Full golden yellow"]
+      },
+      {
+        "attribute_id": "attr_mango_lenticel_breakdown",
+        "name": "Lenticel Spotting & Anthracnose",
+        "description": "Dark necrotic circular lesions from Colletotrichum gloeosporioides or lenticel browning.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Tear-drop stains", "Black circular sunken spots", "Speckled lenticels"]
+      },
+      {
+        "attribute_id": "attr_mango_sap_burn",
+        "name": "Latex Sap Burn Damage",
+        "description": "Chemical burning of peel caused by high-pressure acidic latex squirted during harvesting without de-sapping.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": ["Black streaks originating from stem end"]
+      }
+    ],
+    "physical_sensor_attributes": [
+      {
+        "attribute_id": "attr_mango_sp_gravity",
+        "name": "Specific Gravity Flotation Index",
+        "description": "Harvest maturity indicator; mature fruit sinks in 1.01-1.02 specific gravity water/brine.",
+        "sensor_type": "Flotation Sink/Float Tank or Electronic Hydrometer",
+        "measurement_unit": "specific_gravity_ratio",
+        "invasive_or_destructive": false
+      },
+      {
+        "attribute_id": "attr_mango_mass",
+        "name": "Individual Fruit Weight",
+        "description": "Mass of individual fruit determining AGMARK size code (Grades A to D).",
+        "sensor_type": "In-line Optical Checkweigher",
+        "measurement_unit": "grams",
+        "invasive_or_destructive": false
+      }
+    ],
+    "chemical_lab_attributes": [
+      {
+        "attribute_id": "attr_mango_tss",
+        "name": "Pulp Total Soluble Solids",
+        "description": "Sugar concentration in expressed pulp; table cultivars reach 16-20°Bx when ripe.",
+        "assay_method": "Digital Temperature-Compensated Refractometer",
+        "measurement_unit": "deg_Brix",
+        "regulatory_body": "AGMARK Mango Schedule / FSSAI"
+      },
+      {
+        "attribute_id": "attr_mango_titratable_acidity",
+        "name": "Titratable Acidity",
+        "description": "Acidity expressed as percentage citric acid; drops from >1.5% at green harvest to 0.2-0.5% at ripe eating stage.",
+        "assay_method": "Alkaline Titration (0.1N NaOH)",
+        "measurement_unit": "percent_citric_acid",
+        "regulatory_body": "FSSAI"
+      }
+    ]
+  },
+  "supported_assessment_methods": [
+    {
+      "method_id": "method_cv_mango_sorter",
+      "method_name": "Optical Surface & Shape Sorter",
+      "category": "COMPUTER_VISION_RGB",
+      "non_destructive": true,
+      "description": "Surface image capture for shoulder development, sap burn streak detection, and color percentage."
+    },
+    {
+      "method_id": "method_flotation_tank_mango",
+      "method_name": "Hydrodynamic Specific Gravity Grading",
+      "category": "HARDWARE_SENSOR",
+      "non_destructive": true,
+      "description": "Maturity flotation separation in calibrated specific gravity water flumes."
+    }
+  ],
+  "source_name": "ICAR-Central Institute for Subtropical Horticulture (CISH) & AGMARK Rules",
+  "source_url": "https://cish.icar.gov.in",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2023-07-14T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": null
+}
+

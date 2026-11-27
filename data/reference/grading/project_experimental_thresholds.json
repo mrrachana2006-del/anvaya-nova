@@ -1,0 +1,81 @@
+{
+  "standard_id": "std_project_experimental_v1",
+  "crop_id": "crop_tomato",
+  "standard_type": "PROJECT_EXPERIMENTAL",
+  "governing_body": "ANVAYA NOVA Agritech Research & Prototyping Laboratory",
+  "standard_name": "ANVAYA Experimental Optical Freshness Index & Quality Grade Heuristics (v1.0)",
+  "gazette_or_protocol_reference": "ANVAYA-EXP-2026-T01 (Internal Development Specification)",
+  "legal_applicability": "EXPERIMENTAL SOFTWARE PROTOTYPE ONLY. NOT A STATUTORY REGULATORY STANDARD. CANNOT BE USED FOR STATUTORY APMC DISPUTE ARBITRATION.",
+  "size_grading": [
+    {
+      "size_code": "EXP_Optimal_Tray",
+      "measurement_parameter": "Estimated Optical Diameter",
+      "min_value": 45.0,
+      "max_value": 65.0,
+      "unit": "mm",
+      "description": "Heuristic optical bounding circle diameter threshold for specimen scoring."
+    }
+  ],
+  "quality_classes": [
+    {
+      "class_name": "Grade A",
+      "commercial_tier": "Experimental Grade A (Simulated High-Grade Lot)",
+      "description": "Prototype composite threshold: Freshness score >= 88.0%, visible defect surface area <= 3.0%, optical diameter >= 45.0 mm.",
+      "minimum_visual_requirements": [
+        "Bounding box defect detection confidence >= 0.85",
+        "Estimated defect area under 3% of segmented silhouette",
+        "Uniform coloration across turning-to-red spectrum"
+      ],
+      "maximum_defect_surface_area_percent": 3.0,
+      "decay_or_rot_tolerance_percent": 0.0,
+      "size_conformity_tolerance_percent": 5.0
+    },
+    {
+      "class_name": "Grade B",
+      "commercial_tier": "Experimental Grade B (Simulated Standard Lot)",
+      "description": "Prototype composite threshold: Freshness score 70.0% to 87.9%, visible defect surface area 3.1% to 10.0%.",
+      "minimum_visual_requirements": [
+        "Bounding box defect detection confidence >= 0.80",
+        "Estimated defect area between 3% and 10%",
+        "Minor superficial scarring or sunburn tolerated"
+      ],
+      "maximum_defect_surface_area_percent": 10.0,
+      "decay_or_rot_tolerance_percent": 1.0,
+      "size_conformity_tolerance_percent": 10.0
+    },
+    {
+      "class_name": "Grade C",
+      "commercial_tier": "Experimental Grade C (Simulated Processing / Low Lot)",
+      "description": "Prototype composite threshold: Freshness score 50.0% to 69.9%, visible defect surface area 10.1% to 20.0%. Suitable for immediate institutional boiling or puree processing.",
+      "minimum_visual_requirements": [
+        "Significant irregular shape or visible surface blemishes permitted",
+        "Estimated defect area up to 20%",
+        "Free from active oozing bacterial soft rot"
+      ],
+      "maximum_defect_surface_area_percent": 20.0,
+      "decay_or_rot_tolerance_percent": 3.0,
+      "size_conformity_tolerance_percent": 15.0
+    },
+    {
+      "class_name": "Reject",
+      "commercial_tier": "Experimental Reject (Simulated Culling)",
+      "description": "Prototype threshold: Freshness score < 50.0% or active rot detected. Unfit for fresh distribution.",
+      "minimum_visual_requirements": [
+        "Extensive rotten or moldy tissue exceeding 20% surface area",
+        "Active bacterial weeping or black mold detected"
+      ],
+      "maximum_defect_surface_area_percent": 100.0,
+      "decay_or_rot_tolerance_percent": 100.0,
+      "size_conformity_tolerance_percent": null
+    }
+  ],
+  "disclaimer": "CRITICAL NOTICE: These thresholds are experimental software engineering heuristics created for testing user interfaces, computer vision training pipelines, and simulated multi-buyer contract matching. They DO NOT supersede, represent, or replace statutory AGMARK grades or FSSAI safety criteria.",
+  "source_name": "ANVAYA NOVA Software Engineering Sandbox",
+  "source_url": "https://github.com/anvaya-nova/internal-specs",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2026-11-12T00:00:00Z",
+  "provenance_type": "SIMULATED_DATA",
+  "verification_status": "EXPERIMENTAL_PROTOTYPE",
+  "unit": "percent_score"
+}
+

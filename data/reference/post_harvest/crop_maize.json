@@ -1,0 +1,46 @@
+{
+  "index_name": "Post-harvest guidance â€” Maize",
+  "crop_id": "crop_maize",
+  "crop_name": "Maize",
+  "harvest_maturity_indicators": "Harvest when husks are dry and kernels are hard; grain moisture ~20-25%.",
+  "harvesting_method": "Hand-pick or mechanical; dry on cob where possible.",
+  "sorting_and_grading": "Remove mouldy, insect-damaged and broken kernels.",
+  "cleaning": "Dehusk, shell and clean.",
+  "drying_or_curing": "Dry to safe moisture to prevent aflatoxin risk.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "PP woven or hermetic bags.",
+  "storage_temperature": "PENDING_VERIFICATION.",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Dry, cool, well-ventilated store.",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Prevent moisture and pest entry",
+    "Avoid storing with damaged grain"
+  ],
+  "transportation": "Covered transport; avoid wet conditions.",
+  "common_defects": [
+    "Aflatoxin risk",
+    "Insect damage",
+    "Mould"
+  ],
+  "loss_prevention": [
+    "Dry thoroughly",
+    "Hermetic storage",
+    "Regular inspection",
+    "Reject mouldy grain from food use"
+  ],
+  "storage_facilities": [
+    "Godown",
+    "Hermetic bags",
+    "Cribs"
+  ],
+  "lower_grade_processing": "Damaged grain must not be used for human food; route to feed or compost if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

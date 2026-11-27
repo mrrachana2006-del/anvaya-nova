@@ -1,0 +1,202 @@
+{
+  "index_name": "Value addition pathways — Onion",
+  "crop_id": "crop_onion",
+  "crop_name": "Onion",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "onion_powder",
+      "product_name": "Onion powder",
+      "product_category": "Powder",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "onion_flakes",
+      "product_name": "Onion flakes",
+      "product_category": "Dehydrated",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "onion_paste",
+      "product_name": "Onion paste",
+      "product_category": "Paste",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "dehydrated_onion",
+      "product_name": "Dehydrated onion",
+      "product_category": "Dehydrated",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "onion_powder",
+      "product_name": "Onion powder",
+      "product_category": "Powder",
+      "processing_method": "Dehydration / grinding",
+      "required_raw_material": "Onion",
+      "required_raw_material_grade": "Sound bulbs",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Grinding",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Water"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Spice processors"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "onion_flakes",
+      "product_name": "Onion flakes",
+      "product_category": "Dehydrated",
+      "processing_method": "Dehydration",
+      "required_raw_material": "Onion",
+      "required_raw_material_grade": "Sound bulbs",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Sealed packs"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "onion_paste",
+      "product_name": "Onion paste",
+      "product_category": "Paste",
+      "processing_method": "Grinding / preservation",
+      "required_raw_material": "Onion",
+      "required_raw_material_grade": "Sound bulbs",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Grinding",
+        "Pasteurising",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Jars",
+        "Pouches"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Restaurants"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "dehydrated_onion",
+      "product_name": "Dehydrated onion",
+      "product_category": "Dehydrated",
+      "processing_method": "Dehydration",
+      "required_raw_material": "Onion",
+      "required_raw_material_grade": "Sound bulbs",
+      "equipment": [],
+      "processing_stages": [
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel"
+      ],
+      "packaging_options": [
+        "Sealed packs",
+        "Cartons"
+      ],
+      "storage_requirements": "Dry store",
+      "b2b_buyer_categories": [
+        "Food manufacturers",
+        "Institutional buyers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

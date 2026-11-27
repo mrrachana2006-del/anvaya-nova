@@ -1,0 +1,42 @@
+{
+  "pathway_id": "va_tomato_dried_04",
+  "crop_id": "crop_tomato",
+  "target_product": "Dried tomato products",
+  "regulatory_standard_reference": "FSSAI Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011, Regulation 2.3.36 (Dehydrated Vegetables)",
+  "mandatory_fssai_standards": {
+    "minimum_tss_brix": 0.0,
+    "minimum_acidity_percent": null,
+    "maximum_moisture_percent": 8.0,
+    "permitted_additives": [
+      "Common Salt (Sodium Chloride) up to 8.0% as osmotic pretreatment",
+      "Sulphur Dioxide (SO2) or Potassium Metabisulphite (KMS) max 2000 ppm (where chemically preserved)"
+    ],
+    "pathogen_limits": "Total viable plate count < 10,000 CFU/g. Free from Salmonella, E. coli, and toxigenic Aspergillus flavus/parasiticus strains."
+  },
+  "technical_processing_parameters": {
+    "break_method": "Mechanical Halving / Slicing: Longitudinal halving or 6–8mm transverse slicing using rotating stainless steel circular blades.",
+    "thermal_treatment": "Pre-treatment with 2% brine dip or steam blanching (80°C for 60 seconds) to set color, followed by solar greenhouse dehydration at 45°C–55°C or cabinet tray drying at 60°C–65°C.",
+    "concentration_technology": "Indirect forced-air solar tunnel dryer (FPO decentralized farmgate technology) or electric hot-air tray dehydrator reducing water activity (aw) to <= 0.60.",
+    "theoretical_input_output_basis": "Tomatoes containing approximately 94% initial moisture require evaporating 90–93% of fresh water content. Fresh to dehydrated product weight ratio ranges from 14:1 to 18:1 depending on initial dry matter percentage."
+  },
+  "raw_material_suitability_criteria": {
+    "recommended_maturity_stage": "Stage 5 to Stage 6 (Firm Ripe)",
+    "color_requirement": "Uniform deep red throughout the pericarp.",
+    "tolerated_defects": "Superficial skin russeting, irregular fruit shape.",
+    "prohibited_defects": [
+      "Water-soaked locular breakdown",
+      "Internal black seed rot",
+      "Insect boring or frass",
+      "Excessive bruising or soft unsliceable fruit"
+    ]
+  },
+  "operational_limitations_and_disclaimer": "SCIENTIFIC & STATUTORY NOTICE ON DEHYDRATION: In accordance with FSSAI Regulation 2.3.36, dehydrated vegetables (slices, flakes, pieces) must not exceed 8.0% moisture content by mass, and vegetable powders (e.g. tomato powder) must not exceed 5.0% moisture. Any international benchmark of 18% (e.g. Codex STAN 130-1981 untreated dried fruits) is superseded in India by the statutory 8.0% limit under Regulation 2.3.36. Solar dehydration kinetics depend heavily upon local ambient relative humidity, solar irradiance (W/m²), airflow velocity in the drying tunnel, and slice thickness. Moisture content must be laboratory-verified (<=8.0% moisture, aw <=0.60) before hermetic packaging to prevent xerophilic mold growth.",
+  "source_name": "FSSAI & ICAR-Indian Institute of Horticultural Research (IIHR)",
+  "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+  "collected_at": "2026-11-12T23:14:00Z",
+  "published_at": "2022-04-10T00:00:00Z",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "unit": "percent_moisture"
+}
+

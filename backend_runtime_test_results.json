@@ -1,0 +1,562 @@
+{
+  "/api/v1/health": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "status": "healthy",
+      "service": "ANVAYA NOVA \u2014 Bio-Quality AI Core",
+      "version": "0.1.0",
+      "database": "connected",
+      "timestamp": "2026-11-13T04:50:34.981414+00:00"
+    }
+  },
+  "/api/v1/crops": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "total_crops": 9,
+      "crops": [
+        {
+          "crop_id": "crop_apple",
+          "common_name": "Apple",
+          "scientific_name": "Malus domestica",
+          "category": {
+            "botanical_classification": "Pome (Accessory false fruit with fleshy hypanthium surrounding the core carpels)",
+            "commercial_classification": "Deciduous Fresh Table Fruit",
+            "agronomic_group": "Fruits",
+            "family": "Rosaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_banana",
+          "common_name": "Banana",
+          "scientific_name": "Musa acuminata",
+          "category": {
+            "botanical_classification": "Epigynous Berry (False berry developed from an inferior ovary, with soft pericarp and parthenocarpic seedless pulp in commercial triploids)",
+            "commercial_classification": "Tropical Fresh Table Fruit (Major Perishable Climacteric Fruit)",
+            "agronomic_group": "Fruits",
+            "family": "Musaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_maize",
+          "common_name": "Maize (Corn)",
+          "scientific_name": "Zea mays",
+          "category": {
+            "botanical_classification": "Caryopsis (Multiple grains born on a dense pistillate inflorescence ear/cob)",
+            "commercial_classification": "Coarse Cereal Grain (Industrial Feed, Starch, and Food Grain)",
+            "agronomic_group": "Cereals",
+            "family": "Poaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_mango",
+          "common_name": "Mango",
+          "scientific_name": "Mangifera indica",
+          "category": {
+            "botanical_classification": "Drupe (Stone fruit with thin exocarp, fleshy succulent mesocarp, and stony fibrous endocarp enclosing a single seed)",
+            "commercial_classification": "Tropical Fresh Table and Processing Fruit (King of Fruits in Indian Horticulture)",
+            "agronomic_group": "Fruits",
+            "family": "Anacardiaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_onion",
+          "common_name": "Onion",
+          "scientific_name": "Allium cepa",
+          "category": {
+            "botanical_classification": "Modified Underground Tunicate Bulb (Short compressed stem plate surrounded by concentric fleshy storage leaf bases and dry protective papery tunics)",
+            "commercial_classification": "Bulb Vegetable (Major Perishable Commercial Bulb and Pungent Culinary Spice)",
+            "agronomic_group": "Vegetables",
+            "family": "Amaryllidaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_potato",
+          "common_name": "Potato",
+          "scientific_name": "Solanum tuberosum",
+          "category": {
+            "botanical_classification": "Modified Underground Stem Tuber (Swollen stolon end storing starch reserves, bearing eyes/nodes)",
+            "commercial_classification": "Tuber Vegetable (Major Root and Tuber Staple Vegetable)",
+            "agronomic_group": "Vegetables",
+            "family": "Solanaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_rice",
+          "common_name": "Rice (Paddy)",
+          "scientific_name": "Oryza sativa",
+          "category": {
+            "botanical_classification": "Caryopsis (Dry indehiscent single-seeded grain where pericarp is fused with the seed coat)",
+            "commercial_classification": "Cereal Grain (Primary Staple Food Grain)",
+            "agronomic_group": "Cereals",
+            "family": "Poaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_tomato",
+          "common_name": "Tomato",
+          "scientific_name": "Solanum lycopersicum",
+          "category": {
+            "botanical_classification": "Fruit (True Fleshy Berry, derived from a compound ovary containing locules and seeds)",
+            "commercial_classification": "Vegetable (Solanaceous Culinary Vegetable in agricultural market yards and APMC schedules)",
+            "agronomic_group": "Fruits",
+            "family": "Solanaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "crop_id": "crop_wheat",
+          "common_name": "Wheat",
+          "scientific_name": "Triticum aestivum",
+          "category": {
+            "botanical_classification": "Caryopsis (Dry indehiscent grain fruit)",
+            "commercial_classification": "Cereal Grain (Primary Bread and Milling Cereal)",
+            "agronomic_group": "Cereals",
+            "family": "Poaceae"
+          },
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        }
+      ]
+    }
+  },
+  "/api/v1/crops/tomato": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "crop_id": "crop_tomato",
+      "common_name": "Tomato",
+      "scientific_name": "Solanum lycopersicum",
+      "crop_category": {
+        "botanical_classification": "Fruit (True Fleshy Berry, derived from a compound ovary containing locules and seeds)",
+        "commercial_classification": "Vegetable (Solanaceous Culinary Vegetable in agricultural market yards and APMC schedules)",
+        "agronomic_group": "Fruits",
+        "family": "Solanaceae"
+      },
+      "available_quality_attributes": {
+        "visual_attributes": [
+          {
+            "attribute_id": "attr_rip_color",
+            "name": "Ripeness Color Stage",
+            "description": "Skin coloration classified across USDA 6 stages from Breaker to Red.",
+            "measurement_unit": "USDA_Color_Class_1_to_6",
+            "observable_by_cv": true,
+            "visible_markers": [
+              "Green",
+              "Breaker",
+              "Turning",
+              "Pink",
+              "Light Red",
+              "Red"
+            ]
+          },
+          {
+            "attribute_id": "attr_eq_diam",
+            "name": "Equatorial Diameter",
+            "description": "Widest horizontal diameter perpendicular to the stem-calyx axis.",
+            "measurement_unit": "mm",
+            "observable_by_cv": true,
+            "visible_markers": [
+              "Contour bounding ellipse major axis with optical calibration marker"
+            ]
+          },
+          {
+            "attribute_id": "attr_surf_defect",
+            "name": "Visible Surface Defect Area",
+            "description": "Cumulative percentage of surface skin afflicted by spots, sunburn, or scabs.",
+            "measurement_unit": "percent",
+            "observable_by_cv": true,
+            "visible_markers": [
+              "Blossom End Rot",
+              "Sunscald",
+              "Concentric Cracking",
+              "Radial Cracking",
+              "Catfacing"
+            ]
+          }
+        ],
+        "physical_sensor_attributes": [
+          {
+            "attribute_id": "attr_weighbridge_mass",
+            "name": "Consignment Mass",
+            "description": "Gross and net payload weight verified at certified APMC scale.",
+            "sensor_type": "Electronic Industrial Weighbridge / Load Cell",
+            "measurement_unit": "kg",
+            "invasive_or_destructive": false
+          },
+          {
+            "attribute_id": "attr_penetrometer_firm",
+            "name": "Flesh Firmness",
+            "description": "Resistance of outer pericarp to mechanical indentation using an 8mm probe.",
+            "sensor_type": "Digital Fruit Texture Analyzer / Penetrometer",
+            "measurement_unit": "kg_per_sq_cm",
+            "invasive_or_destructive": true
+          }
+        ],
+        "chemical_lab_attributes": [
+          {
+            "attribute_id": "attr_tss_brix",
+            "name": "Total Soluble Solids",
+            "description": "Dissolved sugar and acid content in expressed juice measured at 20\u00b0C.",
+            "assay_method": "Digital Optical / Brix Refractometer",
+            "measurement_unit": "deg_Brix",
+            "regulatory_body": "FSSAI / ICAR-IIHR"
+          },
+          {
+            "attribute_id": "attr_pesticide_mrl",
+            "name": "Pesticide Maximum Residue Limit",
+            "description": "Chemical residue screening against national maximum residue limits.",
+            "assay_method": "GC-MS / LC-MS Chromatography",
+            "measurement_unit": "ppm",
+            "regulatory_body": "FSSAI"
+          }
+        ]
+      },
+      "supported_assessment_methods": [
+        {
+          "method_id": "method_cv_yolo",
+          "method_name": "RGB Optical Defect Detection",
+          "category": "COMPUTER_VISION_RGB",
+          "non_destructive": true,
+          "description": "Instance bounding boxes and polygon segmentation for visible surface defects and diameter estimation against reference scales."
+        },
+        {
+          "method_id": "method_scale_weigh",
+          "method_name": "Static Weighbridge Gross-Tare-Net",
+          "category": "HARDWARE_SENSOR",
+          "non_destructive": true,
+          "description": "Certified gross and tare mass determination for commercial invoicing."
+        },
+        {
+          "method_id": "method_refractometer",
+          "method_name": "Juice Soluble Solids Refractometry",
+          "category": "HARDWARE_SENSOR",
+          "non_destructive": false,
+          "description": "Expressed juice digital refractometer test for processing pulp suitability."
+        }
+      ],
+      "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR) & DMI AGMARK",
+      "source_url": "https://www.iihr.res.in",
+      "collected_at": "2026-11-12T23:14:00Z",
+      "published_at": "2024-01-15T00:00:00Z",
+      "provenance_type": "REAL_DATA",
+      "verification_status": "VERIFIED_RESEARCH",
+      "unit": null
+    }
+  },
+  "/api/v1/grading/tomato": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "crop_id": "crop_tomato",
+      "total_standards": 3,
+      "standards": [
+        {
+          "standard_id": "std_agmark_official_2004",
+          "crop_id": "crop_tomato",
+          "standard_type": "OFFICIAL_STATUTORY",
+          "governing_body": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture & Farmers Welfare, Government of India",
+          "standard_name": "Fruits and Vegetables Grading and Marking Rules, 2004 (amended) \u2014 Schedule XXIII (Tomatoes)",
+          "gazette_or_protocol_reference": "Statutory Gazette Notification S.O. 2211(E), Agricultural Produce (Grading and Marking) Act, 1937",
+          "legal_applicability": "National Statutory Commercial Grading Standard for Inter-State and Mandi Trade in India",
+          "quality_classes": [
+            {
+              "class_name": "Extra Class",
+              "commercial_tier": "Premium Export / High-End Supermarket Grade",
+              "description": "Tomatoes in this class must be of superior quality with shape, development, and coloring characteristic of the variety. They must be firm and free of defects, with exception of very slight superficial defects not exceeding 1% of surface area.",
+              "minimum_visual_requirements": [
+                "Intact and sound, clean and free of visible foreign matter",
+                "Free from pests and pest damage affecting the flesh",
+                "Free from abnormal external moisture and foreign smell/taste",
+                "Firm pericarp, free from bruises, cracks, or sunscald"
+              ],
+              "maximum_defect_surface_area_percent": 1.0,
+              "decay_or_rot_tolerance_percent": 0.0,
+              "size_conformity_tolerance_percent": 5.0
+            },
+            {
+              "class_name": "Class I",
+              "commercial_tier": "Good Commercial Quality (Mandi Prime Grade)",
+              "description": "Tomatoes in this class must be of good quality and reasonably firm. Slight defects in shape or minor healed cracks not exceeding 3 cm in length are allowed, provided they do not affect general appearance or keeping quality.",
+              "minimum_visual_requirements": [
+                "Sound, clean, and reasonably firm",
+                "Free from active rot or soft water-soaked patches",
+                "Slight skin defects (healed scars or superficial blemishes) not exceeding 5% surface area"
+              ],
+              "maximum_defect_surface_area_percent": 5.0,
+              "decay_or_rot_tolerance_percent": 1.0,
+              "size_conformity_tolerance_percent": 10.0
+            },
+            {
+              "class_name": "Class II",
+              "commercial_tier": "Standard Commercial / Local Market / Institutional Grade",
+              "description": "This class includes tomatoes that do not qualify for inclusion in higher classes but satisfy the minimum requirements. Defects in shape, coloring, and healed cracks are permitted provided the produce retains its essential characteristics as regards quality and presentation.",
+              "minimum_visual_requirements": [
+                "Sufficiently developed and sound",
+                "Defects of shape and development allowed",
+                "Healed superficial skin blemishes not exceeding 10% surface area",
+                "Free from active wet rot and severe crushing"
+              ],
+              "maximum_defect_surface_area_percent": 10.0,
+              "decay_or_rot_tolerance_percent": 2.0,
+              "size_conformity_tolerance_percent": 10.0
+            }
+          ],
+          "size_grading": [
+            {
+              "size_code": "Size_1",
+              "measurement_parameter": "Equatorial Diameter",
+              "min_value": 60.0,
+              "max_value": null,
+              "unit": "mm",
+              "description": "Extra Large size grade (> 60 mm diameter)"
+            },
+            {
+              "size_code": "Size_2",
+              "measurement_parameter": "Equatorial Diameter",
+              "min_value": 50.0,
+              "max_value": 60.0,
+              "unit": "mm",
+              "description": "Large size grade (50 mm to 60 mm diameter)"
+            },
+            {
+              "size_code": "Size_3",
+              "measurement_parameter": "Equatorial Diameter",
+              "min_value": 40.0,
+              "max_value": 50.0,
+              "unit": "mm",
+              "description": "Medium size grade (40 mm to 50 mm diameter)"
+            },
+            {
+              "size_code": "Size_4",
+              "measurement_parameter": "Equatorial Diameter",
+              "min_value": 30.0,
+              "max_value": 40.0,
+              "unit": "mm",
+              "description": "Small size grade (30 mm to 40 mm diameter)"
+            }
+          ],
+          "disclaimer": "This document contains verbatim regulatory parameters transcribed from official Gazette notifications under the Agricultural Produce (Grading and Marking) Act, 1937. It is legally enforceable in regulated markets.",
+          "source_name": "Directorate of Marketing & Inspection (DMI), Govt of India",
+          "source_url": "https://dmi.gov.in/RulesFandV.aspx",
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_OFFICIAL"
+        },
+        {
+          "standard_id": "std_research_reference_iihr_usda",
+          "crop_id": "crop_tomato",
+          "standard_type": "RESEARCH_REFERENCE",
+          "governing_body": "ICAR-Indian Institute of Horticultural Research (IIHR) & USDA Agricultural Marketing Service",
+          "standard_name": "Post-Harvest Ripeness Color Classification & Firmness Reference Metrics for South Indian Cultivars",
+          "gazette_or_protocol_reference": "ICAR-IIHR Extension Monograph No. 44 (2020); USDA Visual Color Standards for Fresh Tomatoes (7 CFR \u00a7 51.1860)",
+          "legal_applicability": "Non-statutory research reference guidelines for horticultural packhouses and cold-chain handlers.",
+          "quality_classes": [
+            {
+              "class_name": "Stage_1_Green",
+              "commercial_tier": "Physiologically Mature Green",
+              "description": "Entire tomato surface is completely green in color. Flesh is hard, seeds are fully developed. Suitable for long-distance export with ethylene gas initiation.",
+              "minimum_visual_requirements": [
+                "100% green surface area",
+                "Mature whitish star at blossom end"
+              ],
+              "maximum_defect_surface_area_percent": 3.0,
+              "decay_or_rot_tolerance_percent": 0.0,
+              "size_conformity_tolerance_percent": null
+            },
+            {
+              "class_name": "Stage_2_Breaker",
+              "commercial_tier": "Breaker Stage (Prime Harvest for Distant Mandis > 300 km)",
+              "description": "Definite break in color from green to tannish-yellow, pink or red on not more than 10% of the surface. Maximum shelf life and impact tolerance.",
+              "minimum_visual_requirements": [
+                "First pink/yellow break visible at blossom end",
+                "Remaining >90% green"
+              ],
+              "maximum_defect_surface_area_percent": 3.0,
+              "decay_or_rot_tolerance_percent": 0.0,
+              "size_conformity_tolerance_percent": null
+            },
+            {
+              "class_name": "Stage_3_Turning",
+              "commercial_tier": "Turning Stage (Regional Distribution 100-300 km)",
+              "description": "More than 10% but not more than 30% of the surface shows a definite change in color to yellowish-pink or red.",
+              "minimum_visual_requirements": [
+                "10% to 30% pink/red surface area"
+              ],
+              "maximum_defect_surface_area_percent": 3.0,
+              "decay_or_rot_tolerance_percent": 0.0,
+              "size_conformity_tolerance_percent": null
+            },
+            {
+              "class_name": "Stage_4_Pink",
+              "commercial_tier": "Pink Stage (Inter-District / Local Mandi 24-48 hr window)",
+              "description": "More than 30% but not more than 60% of the surface shows pink or red color.",
+              "minimum_visual_requirements": [
+                "30% to 60% pink/red surface area"
+              ],
+              "maximum_defect_surface_area_percent": 5.0,
+              "decay_or_rot_tolerance_percent": 0.5,
+              "size_conformity_tolerance_percent": null
+            },
+            {
+              "class_name": "Stage_5_Light_Red",
+              "commercial_tier": "Light Red Stage (Direct Retail / Supermarket Display)",
+              "description": "More than 60% but not more than 90% of the surface shows pinkish-red or red color.",
+              "minimum_visual_requirements": [
+                "60% to 90% light red surface area"
+              ],
+              "maximum_defect_surface_area_percent": 5.0,
+              "decay_or_rot_tolerance_percent": 1.0,
+              "size_conformity_tolerance_percent": null
+            },
+            {
+              "class_name": "Stage_6_Red",
+              "commercial_tier": "Table Red / Firm-Ripe (Immediate Consumption or Pulp Processing)",
+              "description": "More than 90% of the surface shows red color. Excellent flavor, maximum lycopene content; susceptible to skin punctures and pressure squashing.",
+              "minimum_visual_requirements": [
+                ">90% full red surface area"
+              ],
+              "maximum_defect_surface_area_percent": 8.0,
+              "decay_or_rot_tolerance_percent": 1.0,
+              "size_conformity_tolerance_percent": null
+            }
+          ],
+          "size_grading": [
+            {
+              "size_code": "IIHR_Optimal_Packing",
+              "measurement_parameter": "Equatorial Diameter",
+              "min_value": 45.0,
+              "max_value": 65.0,
+              "unit": "mm",
+              "description": "Ideal plastic crate nesting size range for Arka Rakshak and Shivam commercial hybrids to minimize compression bruising."
+            }
+          ],
+          "disclaimer": "Research-based physiological reference data. Provides scientific color stages and firmness correlations documented by ICAR-IIHR; not a statutory gazetted penalty scale.",
+          "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR)",
+          "source_url": "https://www.iihr.res.in",
+          "provenance_type": "REAL_DATA",
+          "verification_status": "VERIFIED_RESEARCH"
+        },
+        {
+          "standard_id": "std_project_experimental_v1",
+          "crop_id": "crop_tomato",
+          "standard_type": "PROJECT_EXPERIMENTAL",
+          "governing_body": "ANVAYA NOVA Agritech Research & Prototyping Laboratory",
+          "standard_name": "ANVAYA Experimental Optical Freshness Index & Quality Grade Heuristics (v1.0)",
+          "gazette_or_protocol_reference": "ANVAYA-EXP-2026-T01 (Internal Development Specification)",
+          "legal_applicability": "EXPERIMENTAL SOFTWARE PROTOTYPE ONLY. NOT A STATUTORY REGULATORY STANDARD. CANNOT BE USED FOR STATUTORY APMC DISPUTE ARBITRATION.",
+          "quality_classes": [
+            {
+              "class_name": "Grade A",
+              "commercial_tier": "Experimental Grade A (Simulated High-Grade Lot)",
+              "description": "Prototype composite threshold: Freshness score >= 88.0%, visible defect surface area <= 3.0%, optical diameter >= 45.0 mm.",
+              "minimum_visual_requirements": [
+                "Bounding box defect detection confidence >= 0.85",
+                "Estimated defect area under 3% of segmented silhouette",
+                "Uniform coloration across turning-to-red spectrum"
+              ],
+              "maximum_defect_surface_area_percent": 3.0,
+              "decay_or_rot_tolerance_percent": 0.0,
+              "size_conformity_tolerance_percent": 5.0
+            },
+            {
+              "class_name": "Grade B",
+              "commercial_tier": "Experimental Grade B (Simulated Standard Lot)",
+              "description": "Prototype composite threshold: Freshness score 70.0% to 87.9%, visible defect surface area 3.1% to 10.0%.",
+              "minimum_visual_requirements": [
+                "Bounding box defect detection confidence >= 0.80",
+                "Estimated defect area between 3% and 10%",
+                "Minor superficial scarring or sunburn tolerated"
+              ],
+              "maximum_defect_surface_area_percent": 10.0,
+              "decay_or_rot_tolerance_percent": 1.0,
+              "size_conformity_tolerance_percent": 10.0
+            },
+            {
+              "class_name": "Grade C",
+              "commercial_tier": "Experimental Grade C (Simulated Processing / Low Lot)",
+              "description": "Prototype composite threshold: Freshness score 50.0% to 69.9%, visible defect surface area 10.1% to 20.0%. Suitable for immediate institutional boiling or puree processing.",
+              "minimum_visual_requirements": [
+                "Significant irregular shape or visible surface blemishes permitted",
+                "Estimated defect area up to 20%",
+                "Free from active oozing bacterial soft rot"
+              ],
+              "maximum_defect_surface_area_percent": 20.0,
+              "decay_or_rot_tolerance_percent": 3.0,
+              "size_conformity_tolerance_percent": 15.0
+            },
+            {
+              "class_name": "Reject",
+              "commercial_tier": "Experimental Reject (Simulated Culling)",
+              "description": "Prototype threshold: Freshness score < 50.0% or active rot detected. Unfit for fresh distribution.",
+              "minimum_visual_requirements": [
+                "Extensive rotten or moldy tissue exceeding 20% surface area",
+                "Active bacterial weeping or black mold detected"
+              ],
+              "maximum_defect_surface_area_percent": 100.0,
+              "decay_or_rot_tolerance_percent": 100.0,
+              "size_conformity_tolerance_percent": null
+            }
+          ],
+          "size_grading": [
+            {
+              "size_code": "EXP_Optimal_Tray",
+              "measurement_parameter": "Estimated Optical Diameter",
+              "min_value": 45.0,
+              "max_value": 65.0,
+              "unit": "mm",
+              "description": "Heuristic optical bounding circle diameter threshold for specimen scoring."
+            }
+          ],
+          "disclaimer": "CRITICAL NOTICE: These thresholds are experimental software engineering heuristics created for testing user interfaces, computer vision training pipelines, and simulated multi-buyer contract matching. They DO NOT supersede, represent, or replace statutory AGMARK grades or FSSAI safety criteria.",
+          "source_name": "ANVAYA NOVA Software Engineering Sandbox",
+          "source_url": "https://github.com/anvaya-nova/internal-specs",
+          "provenance_type": "SIMULATED_DATA",
+          "verification_status": "EXPERIMENTAL_PROTOTYPE"
+        }
+      ]
+    }
+  },
+  "/api/v1/market/status": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "status": "STANDBY_AWAITING_INGESTION",
+      "resource_id": "9ef84268-d588-465a-a308-a864a43d0070",
+      "title": "Current Daily Price and Arrival of Agricultural Commodities (Agmarknet)",
+      "contributing_agency": "Directorate of Marketing and Inspection (DMI), Ministry of Agriculture and Farmers Welfare",
+      "api_endpoint": "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+      "license": "Government Open Data License - India (GODL)",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "provenance_type": "REAL_DATA",
+      "total_local_records": 0,
+      "last_checked_at": "2026-11-13T04:50:35.039080+00:00",
+      "notice": "In accordance with platform governance rules, zero synthetic or fabricated mandi prices are stored. Real APMC market quotes are ingested via authenticated OGD API calls using the OGD_API_KEY environment variable."
+    }
+  },
+  "/api/v1/market/prices": {
+    "status_code": 200,
+    "success": true,
+    "body": {
+      "total_records": 0,
+      "data": [],
+      "message": "No verified market price records found for commodity 'Tomato'. Real APMC auction telemetry has not yet been ingested.",
+      "notice": "In adherence to ANVAYA NOVA truth-in-agriculture rules, synthetic or mock market prices are never generated. Ingestion requires an authenticated OGD India API session."
+    }
+  }
+}

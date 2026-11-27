@@ -1,0 +1,252 @@
+{
+  "index_name": "Value addition pathways — Apple",
+  "crop_id": "crop_apple",
+  "crop_name": "Apple",
+  "governing_frameworks": [
+    "FSSAI (where applicable)",
+    "Common agricultural practice"
+  ],
+  "supported_products": [
+    {
+      "product_id": "apple_juice",
+      "product_name": "Apple juice",
+      "product_category": "Beverage",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "dried_apple",
+      "product_name": "Dried apple",
+      "product_category": "Dried product",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "apple_jam",
+      "product_name": "Apple jam",
+      "product_category": "Jam",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "apple_puree",
+      "product_name": "Apple puree",
+      "product_category": "Puree",
+      "verification_status": "PENDING_VERIFICATION"
+    },
+    {
+      "product_id": "cider_where_legally_applicable",
+      "product_name": "Cider (where legally applicable)",
+      "product_category": "Beverage",
+      "verification_status": "PENDING_VERIFICATION"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "apple_juice",
+      "product_name": "Apple juice",
+      "product_category": "Beverage",
+      "processing_method": "Pressing / pasteurisation",
+      "required_raw_material": "Apple",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Crushing",
+        "Pressing",
+        "Filtration",
+        "Pasteurisation",
+        "Packaging"
+      ],
+      "by_products": [
+        "Pomace"
+      ],
+      "packaging_options": [
+        "Bottles",
+        "Cartons"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "dried_apple",
+      "product_name": "Dried apple",
+      "product_category": "Dried product",
+      "processing_method": "Dehydration",
+      "required_raw_material": "Apple",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Slicing",
+        "Drying",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Core"
+      ],
+      "packaging_options": [
+        "Vacuum packs"
+      ],
+      "storage_requirements": "Cool, dry, dark",
+      "b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets",
+        "Online marketplaces"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "apple_jam",
+      "product_name": "Apple jam",
+      "product_category": "Jam",
+      "processing_method": "Cooking / jelling",
+      "required_raw_material": "Apple",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Cooking",
+        "Filling",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Core"
+      ],
+      "packaging_options": [
+        "Jars"
+      ],
+      "storage_requirements": "Ambient",
+      "b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "apple_puree",
+      "product_name": "Apple puree",
+      "product_category": "Puree",
+      "processing_method": "Pulping / preservation",
+      "required_raw_material": "Apple",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Peeling",
+        "Pulping",
+        "Pasteurising",
+        "Packaging"
+      ],
+      "by_products": [
+        "Peel",
+        "Core"
+      ],
+      "packaging_options": [
+        "Aseptic packs",
+        "Pouches"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Baby food makers",
+        "Beverage manufacturers"
+      ],
+      "b2c_channels": [
+        "Retail shops",
+        "Supermarkets"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    },
+    {
+      "product_id": "cider_where_legally_applicable",
+      "product_name": "Cider (where legally applicable)",
+      "product_category": "Beverage",
+      "processing_method": "Fermentation",
+      "required_raw_material": "Apple",
+      "required_raw_material_grade": "Sound fruit",
+      "equipment": [],
+      "processing_stages": [
+        "Washing",
+        "Crushing",
+        "Pressing",
+        "Fermentation",
+        "Packaging"
+      ],
+      "by_products": [
+        "Pomace"
+      ],
+      "packaging_options": [
+        "Bottles"
+      ],
+      "storage_requirements": "Cool store",
+      "b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "b2c_channels": [
+        "Specialty stores"
+      ],
+      "conversion_ratio_status": "PENDING_VERIFICATION",
+      "conversion_ratio_note": "No verified conversion ratio is available. Enter your own assumption in the calculator; result is ESTIMATE.",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance_type": "ESTIMATE",
+      "source_name": "ANVAYA NOVA value-addition catalogue (qualitative)",
+      "source_url": null,
+      "collected_at": "2026-11-18",
+      "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards."
+    }
+  ],
+  "disclaimer": "Product names and processing descriptions are indicative and drawn from common agricultural practice. Conversion ratios, yields, processing costs, labour, energy and machinery requirements are NOT verified by the platform; enter your own assumptions in the calculator and treat every result as an ESTIMATE. Only the tomato FSSAI pathway files carry verified statutory standards.",
+  "source_name": "ANVAYA NOVA value-addition catalogue (qualitative, pending verification)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "published_at": null,
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "unit": null,
+  "equipment_note": "Equipment lists are indicative. No machinery prices or capacities are provided; obtain quotes locally.",
+  "labour_energy_note": "Labour, water and energy requirements are not quantified; enter your own assumptions."
+}

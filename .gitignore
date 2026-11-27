@@ -1,0 +1,44 @@
+# Python / virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# Node / frontend build output
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.dev_secret
+backend/.dev_secret
+
+# Runtime databases and generated data
+*.db
+*.sqlite
+*.sqlite3
+backend/anvaya_nova.db
+backend/media/
+runs/
+scratch/
+*.log
+
+# Verification screenshots and archives are kept outside Git
+test_screenshots/
+*.zip
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

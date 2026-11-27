@@ -1,0 +1,49 @@
+{
+  "index_name": "Post-harvest guidance â€” Tomato",
+  "crop_id": "crop_tomato",
+  "crop_name": "Tomato",
+  "harvest_maturity_indicators": "Harvest at mature-green to breaker stage depending on market; avoid over-ripe for transport.",
+  "harvesting_method": "Hand-pick with calyx; avoid drops and bruising.",
+  "sorting_and_grading": "Grade by colour and firmness; remove damaged/rotten fruit.",
+  "cleaning": "Dry cleaning; wash only if needed with clean water.",
+  "drying_or_curing": "Not applicable for fresh; for processing, see value-addition.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Plastic crates, CFB boxes; avoid overfilling.",
+  "storage_temperature": "VERIFIED: 12-14 C for mature-green; do not drop below 10 C (chilling injury).",
+  "relative_humidity": "VERIFIED: 85-90%.",
+  "ventilation": "Forced-air pre-cooling; avoid ethylene exposure unless ripening intended.",
+  "storage_duration": "VERIFIED: up to 2-3 weeks at 12-14 C (research benchmark, not a guarantee).",
+  "handling_precautions": [
+    "Handle gently",
+    "Pre-cool within 4 hours",
+    "Avoid chilling injury below 10 C",
+    "Do not co-store with ethylene producers unless ripening"
+  ],
+  "transportation": "Cushioned crates, ventilated, shaded; avoid drops >30 cm.",
+  "common_defects": [
+    "Chilling injury",
+    "Bruising",
+    "Rot",
+    "Sunscald"
+  ],
+  "loss_prevention": [
+    "Early morning harvest",
+    "Pre-cooling",
+    "Gentle handling",
+    "Sanitized wash water"
+  ],
+  "storage_facilities": [
+    "Cold room",
+    "Zero-energy cool chamber",
+    "Shaded packhouse"
+  ],
+  "lower_grade_processing": "Reject grade must not be used for human food; route to compost/biomethanation.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "REAL_DATA",
+  "verification_status": "VERIFIED_RESEARCH",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": true,
+  "verified_protocol_endpoint": "/api/v1/post-harvest/crop_tomato"
+}

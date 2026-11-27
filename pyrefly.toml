@@ -1,0 +1,13 @@
+project-excludes = [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/venv/**/*",
+    "**/.venv/**/*",
+]
+
+python-platform = "windows"
+python-version = "3.13.0"
+
+site-packages-path = [
+    "C:\\Users\\Dell\\New project folder\\.venv\\Lib\\site-packages"
+]

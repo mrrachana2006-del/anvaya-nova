@@ -1,0 +1,47 @@
+{
+  "index_name": "Post-harvest guidance â€” Potato",
+  "crop_id": "crop_potato",
+  "crop_name": "Potato",
+  "harvest_maturity_indicators": "Harvest when vines have senesced and tuber skin is set.",
+  "harvesting_method": "Lift carefully to avoid cuts and bruises.",
+  "sorting_and_grading": "Remove cut, bruised, green and diseased tubers.",
+  "cleaning": "Dry brushing; avoid washing unless needed.",
+  "drying_or_curing": "Cure in shade for 10-14 days to heal wounds.",
+  "pre_cooling": "PENDING_VERIFICATION / not applicable for all crops; pre-cool where feasible.",
+  "recommended_packaging": "Jute/PP bags or crates; ventilated.",
+  "storage_temperature": "PENDING_VERIFICATION (cool, dark, frost-free).",
+  "relative_humidity": "PENDING_VERIFICATION.",
+  "ventilation": "Well-ventilated, dark store; avoid light (greening).",
+  "storage_duration": "PENDING_VERIFICATION.",
+  "handling_precautions": [
+    "Avoid light exposure",
+    "Prevent bruising",
+    "Remove diseased tubers"
+  ],
+  "transportation": "Ventilated, shaded transport; avoid heat.",
+  "common_defects": [
+    "Greening",
+    "Rot",
+    "Sprouting",
+    "Bruising"
+  ],
+  "loss_prevention": [
+    "Curing",
+    "Dark storage",
+    "Temperature control",
+    "Sprout suppression where approved"
+  ],
+  "storage_facilities": [
+    "Dark ventilated store",
+    "Cold store (where available)"
+  ],
+  "lower_grade_processing": "Damaged tubers can be used for starch/processing if safe.",
+  "source_name": "ANVAYA NOVA post-harvest guidance (qualitative)",
+  "source_url": null,
+  "collected_at": "2026-11-18",
+  "provenance_type": "ESTIMATE",
+  "verification_status": "PENDING_VERIFICATION",
+  "disclaimer": "Storage conditions, temperature, humidity and shelf-life figures are only verified for tomato (ICAR-IIHR / CSIR-CFTRI). For all other crops the platform provides qualitative guidance only and marks numeric conditions as PENDING_VERIFICATION. Obtain crop-specific parameters from ICAR, KVK or state agricultural university publications before acting.",
+  "verified_protocol_available": false,
+  "verified_protocol_endpoint": null
+}

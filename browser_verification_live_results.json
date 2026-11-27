@@ -1,0 +1,155 @@
+{
+  "timestamp": "2026-11-15T05:30:26.866Z",
+  "tests": {
+    "backend_health": {
+      "passed": true,
+      "status": 200,
+      "body": "{\"status\":\"healthy\",\"service\":\"ANVAYA NOVA — Bio-Quality AI Core\",\"version\":\"0.1.0\",\"database\":\"connected\",\"timestamp\":\"2026-11-15T05:30:27.743824+00:00\"}"
+    },
+    "dashboard_load": {
+      "passed": true,
+      "pageTitle": "ANVAYA NOVA — Bio-Quality AI Platform"
+    },
+    "quality_analyzer_page": {
+      "passed": true,
+      "cropDetailsLoaded": true,
+      "engine": "YOLO11n + EfficientNet-B0"
+    },
+    "camera_functionality": {
+      "passed": true,
+      "modalOpened": true,
+      "errorReportedProperly": true,
+      "detail": {
+        "hasModal": true,
+        "hasCaptureBtn": false,
+        "errorText": "Tomato #14\nReject • 88%\n\nBlossom End Rot (Necrotic tissue)\n\n₹0 / cull\nSegregate"
+      }
+    },
+    "reference_basket_inference": {
+      "passed": true,
+      "specimensDetected": 12,
+      "sampleTitles": [
+        "Specimen #1: Grade B (41%), Freshness: fresh (81%), Conf: 86%",
+        "Specimen #2: Grade B (52%), Freshness: fresh (83%), Conf: 85%",
+        "Specimen #3: Grade B (52%), Freshness: fresh (72%), Conf: 80%",
+        "Specimen #4: Grade B (43%), Freshness: fresh (50%), Conf: 77%",
+        "Specimen #5: Grade B (77%), Freshness: fresh (73%), Conf: 76%"
+      ]
+    },
+    "single_tomato_inference": {
+      "passed": true,
+      "specimensDetected": 1,
+      "details": [
+        "Specimen #1: Grade A (62%), Freshness: fresh (99%), Conf: 45%"
+      ]
+    },
+    "multi_tomato_inference": {
+      "passed": false,
+      "specimensDetected": 1,
+      "details": [
+        "Specimen #1: Grade A (47%), Freshness: fresh (69%), Conf: 82%"
+      ]
+    },
+    "tab_switching": {
+      "passed": true,
+      "tabsTested": [
+        "Boxes",
+        "Labels",
+        "Heatmap",
+        "Defect Mask"
+      ]
+    },
+    "specimen_selection": {
+      "passed": true,
+      "selectedTitle": "Specimen #1: Grade A (47%), Freshness: fresh (69%), Conf: 82%"
+    },
+    "invalid_image_handling": {
+      "passed": true,
+      "mimeValidationCaught": true,
+      "server400HandledCleanly": true,
+      "staleResultsFlushed": true
+    },
+    "page_navigation": {
+      "passed": true,
+      "pagesTested": [
+        "Mandi Market Analysis",
+        "Multi-Buyer Procurement",
+        "Settlement Slip",
+        "Decision Support"
+      ]
+    }
+  },
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Vision inference failed: ApiError: Uploaded file is not a valid or readable image."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "networkErrors": [
+    {
+      "url": "http://127.0.0.1:8000/api/v1/crops",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/v1/market/status",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/v1/market/prices?commodity=Tomato",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/v1/crops",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/v1/market/status",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/v1/market/prices?commodity=Tomato",
+      "errorText": "net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "pageErrors": []
+}

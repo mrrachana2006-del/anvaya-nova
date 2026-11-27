@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-11-14T02:32:23.059Z",
+  "results": {
+    "fastapi_running": true,
+    "frontend_running": true,
+    "health_connection": true,
+    "sample_tomato_upload": true,
+    "sample_tomato_inference": true,
+    "bounding_box_alignment": true,
+    "stale_results_cleared": true,
+    "multi_tomato_upload": true,
+    "multi_tomato_inference": true,
+    "invalid_image_handling": true,
+    "camera_workflow": true,
+    "reference_scan_labeled": false,
+    "console_clean_excluding_expected_400": true
+  },
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Vision inference failed: ApiError: Uploaded file is not a valid or readable image."
+    }
+  ],
+  "networkErrors": []
+}

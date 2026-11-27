@@ -1,0 +1,419 @@
+{
+  "crop_id": "crop_banana",
+  "common_name": "Banana",
+  "scientific_name": "Musa acuminata",
+  "knowledge_version": "1.0",
+  "reviewed_at": "2026-11-19",
+  "crop_information": {
+    "scientific_name": "Musa acuminata",
+    "category": "Fruits",
+    "important_varieties": [],
+    "major_producing_regions": [],
+    "growing_harvesting_seasons": [],
+    "verification_status": "VERIFIED_RESEARCH",
+    "sources": [
+      {
+        "source_name": "ICAR-National Research Centre for Banana (NRCB)",
+        "source_url": "https://nrcb.icar.gov.in",
+        "document_title": "Crop quality attribute reference (repository file)",
+        "institution": "ICAR-National Research Centre for Banana (NRCB)",
+        "publication_year": null,
+        "verification_status": "VERIFIED_RESEARCH",
+        "supported_category": "crop_information/quality_assessment",
+        "date_accessed": "2026-11-19",
+        "note": "Institution-level source in existing repository file; specific publication not independently verified."
+      }
+    ]
+  },
+  "harvesting": {
+    "maturity_indicators": [],
+    "visual_signs": [],
+    "methods": [],
+    "precautions": [],
+    "initial_handling": [],
+    "verification_status": "PENDING_VERIFICATION",
+    "sources": []
+  },
+  "quality_assessment": {
+    "external_visual_attributes": [
+      {
+        "attribute_id": "attr_banana_peel_color",
+        "name": "Von Loesecke Ripening Color Stage",
+        "description": "Standard 7-stage commercial peel color chart from All Green (Stage 1) to Yellow with Brown Flecks (Stage 7).",
+        "measurement_unit": "Von_Loesecke_Stage_1_to_7",
+        "observable_by_cv": true,
+        "visible_markers": [
+          "1: Green",
+          "2: Light Green",
+          "3: More Green than Yellow",
+          "4: More Yellow than Green",
+          "5: Yellow with Green Tips",
+          "6: All Yellow",
+          "7: Yellow flecked with brown"
+        ]
+      },
+      {
+        "attribute_id": "attr_banana_crown_rot",
+        "name": "Crown Rot & Pedicel Mold",
+        "description": "Fungal rot attacking the crown tissue connecting fingers in a hand.",
+        "measurement_unit": "percent",
+        "observable_by_cv": true,
+        "visible_markers": [
+          "Black blackened crown tissue",
+          "White mycelial tufts"
+        ]
+      },
+      {
+        "attribute_id": "attr_banana_finger_length",
+        "name": "Finger Calibration Length & Caliber",
+        "description": "Length along outer curve and diameter at mid-point.",
+        "measurement_unit": "mm",
+        "observable_by_cv": true,
+        "visible_markers": [
+          "Caliper thickness",
+          "Finger curve outer chord"
+        ]
+      }
+    ],
+    "internal_quality_limitations": [
+      "RGB image analysis cannot determine internal defects, Brix, firmness, chemical residues, microbial contamination or food safety.",
+      "Any grade derived from an RGB image is an experimental AI estimate, not an AGMARK or expert-verified grade.",
+      "Internal quality requires instrumented or destructive testing by an authorised facility."
+    ],
+    "visible_defects": [],
+    "sorting_criteria": [],
+    "verification_status": "VERIFIED_RESEARCH",
+    "sources": [
+      {
+        "source_name": "ICAR-National Research Centre for Banana (NRCB)",
+        "source_url": "https://nrcb.icar.gov.in",
+        "document_title": "Crop quality attribute reference (repository file)",
+        "institution": "ICAR-National Research Centre for Banana (NRCB)",
+        "publication_year": null,
+        "verification_status": "VERIFIED_RESEARCH",
+        "supported_category": "crop_information/quality_assessment",
+        "date_accessed": "2026-11-19",
+        "note": "Institution-level source in existing repository file; specific publication not independently verified."
+      }
+    ]
+  },
+  "sorting_grading": {
+    "official_grades": [],
+    "commercial_grades": [],
+    "grade_distinction": {
+      "officially_certified": "Issued only by authorised agencies under relevant grading rules (e.g. AGMARK). Not produced by this platform.",
+      "commercial": "Buyer-specific or trade practice classifications; not statutory.",
+      "expert_verified": "Assessed by an identified authorised expert.",
+      "farmer_entered": "Declared by the farmer; not independently verified.",
+      "experimental_ai": "Experimental computer-vision grade from the tomato pilot only; not certification."
+    },
+    "verification_status": "PENDING_VERIFICATION",
+    "sources": []
+  },
+  "post_harvest_handling": {
+    "cleaning": [],
+    "drying_curing": [],
+    "packaging": [],
+    "transportation": [],
+    "spoilage_prevention": [],
+    "documented_losses": [],
+    "verification_status": "PENDING_VERIFICATION",
+    "sources": []
+  },
+  "storage": {
+    "temperature_c": null,
+    "relative_humidity_pct": null,
+    "ventilation": null,
+    "storage_duration_days": null,
+    "packaging": null,
+    "storage_structures": [],
+    "numerical_parameters": [],
+    "risks": [],
+    "verification_status": "PENDING_VERIFICATION",
+    "sources": []
+  },
+  "common_problems": [],
+  "value_addition": {
+    "products": [
+      {
+        "product_name": "Banana chips",
+        "raw_material_requirements": [],
+        "processing_steps": [],
+        "equipment": [],
+        "packaging": [],
+        "storage": [],
+        "food_safety_considerations": [],
+        "fssai_requirements": [],
+        "industry_categories": [],
+        "conversion_ratio": null,
+        "processing_cost": null,
+        "verification_status": "PENDING_VERIFICATION",
+        "sources": [],
+        "note": "Research target. Technical parameters not verified in this deployment."
+      },
+      {
+        "product_name": "Banana flour",
+        "raw_material_requirements": [],
+        "processing_steps": [],
+        "equipment": [],
+        "packaging": [],
+        "storage": [],
+        "food_safety_considerations": [],
+        "fssai_requirements": [],
+        "industry_categories": [],
+        "conversion_ratio": null,
+        "processing_cost": null,
+        "verification_status": "PENDING_VERIFICATION",
+        "sources": [],
+        "note": "Research target. Technical parameters not verified in this deployment."
+      },
+      {
+        "product_name": "Banana powder",
+        "raw_material_requirements": [],
+        "processing_steps": [],
+        "equipment": [],
+        "packaging": [],
+        "storage": [],
+        "food_safety_considerations": [],
+        "fssai_requirements": [],
+        "industry_categories": [],
+        "conversion_ratio": null,
+        "processing_cost": null,
+        "verification_status": "PENDING_VERIFICATION",
+        "sources": [],
+        "note": "Research target. Technical parameters not verified in this deployment."
+      },
+      {
+        "product_name": "Banana puree",
+        "raw_material_requirements": [],
+        "processing_steps": [],
+        "equipment": [],
+        "packaging": [],
+        "storage": [],
+        "food_safety_considerations": [],
+        "fssai_requirements": [],
+        "industry_categories": [],
+        "conversion_ratio": null,
+        "processing_cost": null,
+        "verification_status": "PENDING_VERIFICATION",
+        "sources": [],
+        "note": "Research target. Technical parameters not verified in this deployment."
+      }
+    ],
+    "verification_status": "PENDING_VERIFICATION",
+    "sources": [
+      {
+        "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "source_url": "https://www.iihr.res.in",
+        "document_title": "Post-Harvest Technology, Cold Chain Management and Quality Maintenance in Solanaceous Vegetables",
+        "institution": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "publication_year": 2021,
+        "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+        "supported_category": "storage",
+        "date_accessed": "2026-11-19",
+        "note": "Reference code: ICAR-IIHR Tech. Bull. No. 42/2021"
+      },
+      {
+        "source_name": "CSIR-Central Food Technological Research Institute (CFTRI), Mysuru",
+        "source_url": "https://cftri.res.in",
+        "document_title": "Storage Protocols and Evaporative Cooling for Commercial Tomato Supply Chains in India",
+        "institution": "CSIR-Central Food Technological Research Institute (CFTRI), Mysuru",
+        "publication_year": 2018,
+        "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+        "supported_category": "storage",
+        "date_accessed": "2026-11-19",
+        "note": "Reference code: CSIR-CFTRI/PHT/2018-04"
+      },
+      {
+        "source_name": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture, Govt. of India",
+        "source_url": "https://dmi.gov.in",
+        "document_title": "Agricultural Produce (Grading and Marking) Act, 1937: Fruits and Vegetables Grading and Marking Rules, 2004 (Schedule XXIII: Tomatoes) / S.O. 2489",
+        "institution": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture, Govt. of India",
+        "publication_year": 2008,
+        "verification_status": "VERIFIED_OFFICIAL",
+        "supported_category": "storage",
+        "date_accessed": "2026-11-19",
+        "note": "Reference code: AGMARK Rules 2004 / S.O. 2489"
+      },
+      {
+        "source_name": "Division of Post Harvest Technology, ICAR-IARI, New Delhi",
+        "source_url": "https://www.iari.res.in",
+        "document_title": "Design, Construction and Operation of Low-Cost Zero Energy Cool Chamber (ZECC) for Rural Packhouses",
+        "institution": "Division of Post Harvest Technology, ICAR-IARI, New Delhi",
+        "publication_year": 2012,
+        "verification_status": "VERIFIED_RESEARCH",
+        "supported_category": "storage",
+        "date_accessed": "2026-11-19",
+        "note": "Reference code: IARI Research Bull. No. 43 / TB-ICN-02/2012"
+      },
+      {
+        "source_name": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health & Family Welfare",
+        "source_url": "https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_3_Fruit%20%20Vegetable%20products.pdf",
+        "document_title": "Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011: Regulation 2.3.14 (Tomato Puree & Paste) and Regulation 2.3.27 (Tomato Ketchup & Sauce)",
+        "institution": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health & Family Welfare",
+        "publication_year": 2011,
+        "verification_status": "VERIFIED_OFFICIAL",
+        "supported_category": "storage",
+        "date_accessed": "2026-11-19",
+        "note": "Reference code: FSSAI Regulations 2011, Reg. 2.3.14 & 2.3.27"
+      },
+      {
+        "source_name": "FSSAI & CSIR-Central Food Technological Research Institute (CFTRI)",
+        "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+        "document_title": "FSSAI product standard â€” tomato_puree",
+        "institution": "FSSAI / CSIR-CFTRI",
+        "publication_year": "2021",
+        "verification_status": "VERIFIED_OFFICIAL",
+        "supported_category": "value_addition",
+        "date_accessed": "2026-11-19",
+        "note": "Existing repository reference file."
+      },
+      {
+        "source_name": "FSSAI, CSIR-CFTRI & Codex Alimentarius",
+        "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+        "document_title": "FSSAI product standard â€” tomato_paste",
+        "institution": "FSSAI / CSIR-CFTRI",
+        "publication_year": "2021",
+        "verification_status": "VERIFIED_OFFICIAL",
+        "supported_category": "value_addition",
+        "date_accessed": "2026-11-19",
+        "note": "Existing repository reference file."
+      },
+      {
+        "source_name": "FSSAI & Bureau of Indian Standards (BIS)",
+        "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+        "document_title": "FSSAI product standard â€” tomato_ketchup",
+        "institution": "FSSAI / CSIR-CFTRI",
+        "publication_year": "2021",
+        "verification_status": "VERIFIED_OFFICIAL",
+        "supported_category": "value_addition",
+        "date_accessed": "2026-11-19",
+        "note": "Existing repository reference file."
+      },
+      {
+        "source_name": "FSSAI & ICAR-Indian Institute of Horticultural Research (IIHR)",
+        "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+        "document_title": "FSSAI product standard â€” tomato_dried_products",
+        "institution": "FSSAI / CSIR-CFTRI",
+        "publication_year": "2022",
+        "verification_status": "VERIFIED_RESEARCH",
+        "supported_category": "value_addition",
+        "date_accessed": "2026-11-19",
+        "note": "Existing repository reference file."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "source_name": "ICAR-National Research Centre for Banana (NRCB)",
+      "source_url": "https://nrcb.icar.gov.in",
+      "document_title": "Crop quality attribute reference (repository file)",
+      "institution": "ICAR-National Research Centre for Banana (NRCB)",
+      "publication_year": null,
+      "verification_status": "VERIFIED_RESEARCH",
+      "supported_category": "crop_information/quality_assessment",
+      "date_accessed": "2026-11-19",
+      "note": "Institution-level source in existing repository file; specific publication not independently verified."
+    },
+    {
+      "source_name": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru",
+      "source_url": "https://www.iihr.res.in",
+      "document_title": "Post-Harvest Technology, Cold Chain Management and Quality Maintenance in Solanaceous Vegetables",
+      "institution": "ICAR-Indian Institute of Horticultural Research (IIHR), Bengaluru",
+      "publication_year": 2021,
+      "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+      "supported_category": "storage",
+      "date_accessed": "2026-11-19",
+      "note": "Reference code: ICAR-IIHR Tech. Bull. No. 42/2021"
+    },
+    {
+      "source_name": "CSIR-Central Food Technological Research Institute (CFTRI), Mysuru",
+      "source_url": "https://cftri.res.in",
+      "document_title": "Storage Protocols and Evaporative Cooling for Commercial Tomato Supply Chains in India",
+      "institution": "CSIR-Central Food Technological Research Institute (CFTRI), Mysuru",
+      "publication_year": 2018,
+      "verification_status": "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+      "supported_category": "storage",
+      "date_accessed": "2026-11-19",
+      "note": "Reference code: CSIR-CFTRI/PHT/2018-04"
+    },
+    {
+      "source_name": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture, Govt. of India",
+      "source_url": "https://dmi.gov.in",
+      "document_title": "Agricultural Produce (Grading and Marking) Act, 1937: Fruits and Vegetables Grading and Marking Rules, 2004 (Schedule XXIII: Tomatoes) / S.O. 2489",
+      "institution": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture, Govt. of India",
+      "publication_year": 2008,
+      "verification_status": "VERIFIED_OFFICIAL",
+      "supported_category": "storage",
+      "date_accessed": "2026-11-19",
+      "note": "Reference code: AGMARK Rules 2004 / S.O. 2489"
+    },
+    {
+      "source_name": "Division of Post Harvest Technology, ICAR-IARI, New Delhi",
+      "source_url": "https://www.iari.res.in",
+      "document_title": "Design, Construction and Operation of Low-Cost Zero Energy Cool Chamber (ZECC) for Rural Packhouses",
+      "institution": "Division of Post Harvest Technology, ICAR-IARI, New Delhi",
+      "publication_year": 2012,
+      "verification_status": "VERIFIED_RESEARCH",
+      "supported_category": "storage",
+      "date_accessed": "2026-11-19",
+      "note": "Reference code: IARI Research Bull. No. 43 / TB-ICN-02/2012"
+    },
+    {
+      "source_name": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health & Family Welfare",
+      "source_url": "https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_3_Fruit%20%20Vegetable%20products.pdf",
+      "document_title": "Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011: Regulation 2.3.14 (Tomato Puree & Paste) and Regulation 2.3.27 (Tomato Ketchup & Sauce)",
+      "institution": "Food Safety and Standards Authority of India (FSSAI), Ministry of Health & Family Welfare",
+      "publication_year": 2011,
+      "verification_status": "VERIFIED_OFFICIAL",
+      "supported_category": "storage",
+      "date_accessed": "2026-11-19",
+      "note": "Reference code: FSSAI Regulations 2011, Reg. 2.3.14 & 2.3.27"
+    },
+    {
+      "source_name": "FSSAI & CSIR-Central Food Technological Research Institute (CFTRI)",
+      "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+      "document_title": "FSSAI product standard â€” tomato_puree",
+      "institution": "FSSAI / CSIR-CFTRI",
+      "publication_year": "2021",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "supported_category": "value_addition",
+      "date_accessed": "2026-11-19",
+      "note": "Existing repository reference file."
+    },
+    {
+      "source_name": "FSSAI, CSIR-CFTRI & Codex Alimentarius",
+      "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+      "document_title": "FSSAI product standard â€” tomato_paste",
+      "institution": "FSSAI / CSIR-CFTRI",
+      "publication_year": "2021",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "supported_category": "value_addition",
+      "date_accessed": "2026-11-19",
+      "note": "Existing repository reference file."
+    },
+    {
+      "source_name": "FSSAI & Bureau of Indian Standards (BIS)",
+      "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+      "document_title": "FSSAI product standard â€” tomato_ketchup",
+      "institution": "FSSAI / CSIR-CFTRI",
+      "publication_year": "2021",
+      "verification_status": "VERIFIED_OFFICIAL",
+      "supported_category": "value_addition",
+      "date_accessed": "2026-11-19",
+      "note": "Existing repository reference file."
+    },
+    {
+      "source_name": "FSSAI & ICAR-Indian Institute of Horticultural Research (IIHR)",
+      "source_url": "https://www.fssai.gov.in/food-law/regulations/compendium/food-products-standards",
+      "document_title": "FSSAI product standard â€” tomato_dried_products",
+      "institution": "FSSAI / CSIR-CFTRI",
+      "publication_year": "2022",
+      "verification_status": "VERIFIED_RESEARCH",
+      "supported_category": "value_addition",
+      "date_accessed": "2026-11-19",
+      "note": "Existing repository reference file."
+    }
+  ],
+  "overall_verification_status": "PENDING_VERIFICATION"
+}
