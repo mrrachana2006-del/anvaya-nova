@@ -219,6 +219,8 @@ class CatalogueEntry(BaseModel):
 
 class CatalogueResponse(BaseModel):
     total: int
+    page: int = 1
+    page_size: int = 20
     items: List[CatalogueEntry]
     note: Optional[str] = None
 

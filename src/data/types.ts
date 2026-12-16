@@ -5,6 +5,7 @@ export type PageId =
   | 'mandi-analysis'
   | 'decision-support'
   | 'procurement'
+  | 'negotiations'
   | 'settlement-slip'
   | 'grade-wise'
   | 'post-harvest'
@@ -148,6 +149,7 @@ export interface ActivityLogItem {
 /** Lifecycle of a farmer-declared produce listing. */
 export type ListingStatusValue =
   | 'draft'
+  | 'published'
   | 'active'
   | 'partially_available'
   | 'matched'
@@ -156,11 +158,48 @@ export type ListingStatusValue =
   | 'inactive'
   | 'expired';
 
+export interface ListingQuality {
+  analysis_id: number;
+  analysis_code: string;
+  crop_id: string;
+  status: string;
+  source: string;
+  grade: string | null;
+  freshness: string | null;
+  detected_count: number;
+  fresh_count: number;
+  rotten_count: number;
+  marketable_recovery_percentage: number | null;
+  analysis_date: string | null;
+  model_name: string | null;
+  independently_verified: boolean;
+  disclaimer: string;
+}
+
+export interface ListingEvent {
+  id: number;
+  action: string;
+  from_status: string | null;
+  to_status: string | null;
+  actor_user_id: number | null;
+  actor_role: string | null;
+  reason: string | null;
+  changes: string | null;
+  created_at: string;
+}
+
+export interface ListingHistory {
+  listing_id: number;
+  total: number;
+  events: ListingEvent[];
+}
+
 /** A farmer-declared lot of produce, as returned by the listings API. */
 export interface ProduceListing {
   id: number;
   listing_code: string;
   farmer_id: number;
+  title: string | null;
   crop_id: string;
   variety: string | null;
   /** Available quantity in normalized kilograms. */
@@ -172,12 +211,25 @@ export interface ProduceListing {
   freshness_score: number | null;
   freshness_label: string | null;
   harvest_date: string | null;
+  available_from: string | null;
+  available_until: string | null;
   state: string | null;
   district: string | null;
+  village: string | null;
+  collection_location: string | null;
   asking_price_per_kg: number | null;
+  price_original: number | null;
+  price_unit: string;
   status: ListingStatusValue;
   notes: string | null;
   quality_analysis_id: number | null;
+  quality: ListingQuality | null;
+  image_paths: string[];
+  published_at: string | null;
+  withdrawn_at: string | null;
+  expired_at: string | null;
+  version: number;
+  is_expired: boolean;
   created_at: string;
   updated_at: string;
 }

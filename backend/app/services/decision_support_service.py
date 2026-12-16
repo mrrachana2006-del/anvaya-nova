@@ -4,11 +4,12 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Optional
 
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from backend.app.database.domain.agriculture import FarmerStorageRecord, QualityAnalysis
 from backend.app.database.domain.enums import DataOrigin, VerificationStatus
-from backend.app.database.domain.identity import Industry
+from backend.app.database.domain.identity import Industry, IndustryRequirement
 from backend.app.schemas.industries import MatchRequest
 from backend.app.services.crop_knowledge_service import CropKnowledgeService
 from backend.app.services.industries_service import MatchingService
@@ -205,26 +206,43 @@ class DecisionSupportService:
 
     @staticmethod
     def industry_advisor(db: Session, crop_id: str, farmer_id: Optional[int] = None) -> dict:
-        industries = db.query(Industry).all()
-        # Only active, verified, non-demonstration facilities can produce a verified match.
-        verified = [
-            i for i in industries
-            if i.verification == VerificationStatus.VERIFIED
-            and i.is_active
-            and i.data_origin != DataOrigin.DEMONSTRATION
-        ]
-        demo = [i for i in industries if i.data_origin == DataOrigin.DEMONSTRATION]
+        # Count in SQL instead of materialising every industry and requirement row.
+        verified_query = db.query(Industry).filter(
+            Industry.verification == VerificationStatus.VERIFIED,
+            Industry.is_active.is_(True),
+            Industry.data_origin != DataOrigin.DEMONSTRATION,
+        )
+        verified_count = int(verified_query.count())
+        demo_count = int(
+            db.query(Industry)
+            .filter(Industry.data_origin == DataOrigin.DEMONSTRATION)
+            .count()
+        )
         today = date.today()
-        requirements = [
-            r for i in verified for r in (i.requirements or [])
-            if r.crop_id == crop_id
-            and getattr(r, "is_active", True)
-            and (getattr(r, "valid_from", None) is None or r.valid_from <= today)
-            and (getattr(r, "valid_to", None) is None or r.valid_to >= today)
-        ]
+        requirements_count = int(
+            db.query(func.count(IndustryRequirement.id))
+            .join(Industry, Industry.id == IndustryRequirement.industry_id)
+            .filter(
+                Industry.verification == VerificationStatus.VERIFIED,
+                Industry.is_active.is_(True),
+                Industry.data_origin != DataOrigin.DEMONSTRATION,
+                IndustryRequirement.crop_id == crop_id,
+                IndustryRequirement.is_active.is_(True),
+                or_(
+                    IndustryRequirement.valid_from.is_(None),
+                    IndustryRequirement.valid_from <= today,
+                ),
+                or_(
+                    IndustryRequirement.valid_to.is_(None),
+                    IndustryRequirement.valid_to >= today,
+                ),
+            )
+            .scalar()
+            or 0
+        )
         matches = []
         matching_failed = False
-        if verified and requirements:
+        if verified_count and requirements_count:
             try:
                 result = MatchingService.match(db, MatchRequest(crop_id=crop_id))
                 for m in result:
@@ -252,9 +270,9 @@ class DecisionSupportService:
             except Exception:
                 matching_failed = True
                 matches = []
-        if not verified:
+        if not verified_count:
             message = "No verified industries or procurement requirements are currently available."
-        elif not requirements:
+        elif not requirements_count:
             message = "Verified industries exist but have no active procurement requirements for this crop."
         elif matching_failed:
             message = "Matching could not be completed, so no procurement opportunities are shown."
@@ -267,9 +285,9 @@ class DecisionSupportService:
             )
         return {
             "crop_id": crop_id,
-            "verified_industry_count": len(verified),
-            "demonstration_industry_count": len(demo),
-            "active_requirements_count": len(requirements),
+            "verified_industry_count": verified_count,
+            "demonstration_industry_count": demo_count,
+            "active_requirements_count": requirements_count,
             "matches": matches,
             "message": message,
             "disclaimer": "A match is not a purchase. Demonstration records are never shown as verified businesses.",

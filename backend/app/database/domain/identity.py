@@ -11,6 +11,7 @@ from backend.app.database.domain.base import CROP_FK, TimestampMixin, money, utc
 from backend.app.database.domain.enums import (
     DataOrigin,
     IndustryCategory,
+    RequirementStatus,
     UserRole,
     VerificationStatus,
     enum_col,
@@ -53,6 +54,7 @@ class RefreshToken(Base):
 
     id = sa.Column(sa.Integer, primary_key=True)
     user_id = sa.Column(sa.Integer, sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    family_id = sa.Column(sa.String(64), nullable=False, index=True)
     jti = sa.Column(sa.String(64), unique=True, nullable=False, index=True)
     token_fingerprint = sa.Column(sa.String(64), nullable=False, index=True)
     issued_at = sa.Column(sa.DateTime, nullable=False, default=utcnow)
@@ -180,6 +182,12 @@ class Industry(Base, TimestampMixin):
     acceptable_defects = sa.Column(sa.String(255), nullable=True)
     processing_purpose = sa.Column(sa.String(255), nullable=True)
     pickup_available = sa.Column(sa.Boolean, nullable=True)
+    # Stage 6.1 registry fields. Business identifiers are owner/admin-only in the API.
+    business_registration_number = sa.Column(sa.String(128), nullable=True)
+    business_registration_type = sa.Column(sa.String(64), nullable=True)
+    gstin = sa.Column(sa.String(20), nullable=True)
+    supported_commodities = sa.Column(sa.Text, nullable=True)
+    processing_capacity_note = sa.Column(sa.String(255), nullable=True)
     data_origin = sa.Column(
         enum_col(DataOrigin, "industry_data_origin", 20),
         nullable=False,
@@ -191,11 +199,28 @@ class Industry(Base, TimestampMixin):
         nullable=False,
         default=VerificationStatus.PENDING,
     )
+    # Workflow detail. ``VerificationStatus`` keeps its historical four values;
+    # UNDER_REVIEW is derived from a non-null ``review_started_at`` so no enum
+    # CHECK rewrite is needed on existing databases.
+    review_started_at = sa.Column(sa.DateTime, nullable=True)
+    reviewed_at = sa.Column(sa.DateTime, nullable=True)
+    reviewed_by = sa.Column(
+        sa.Integer, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    verification_note = sa.Column(sa.Text, nullable=True)
+    suspended_at = sa.Column(sa.DateTime, nullable=True)
     is_active = sa.Column(sa.Boolean, nullable=False, default=True)
 
     buyer = relationship("BuyerProfile", back_populates="industries")
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
     requirements = relationship(
         "IndustryRequirement", back_populates="industry", cascade="all, delete-orphan"
+    )
+    verification_events = relationship(
+        "IndustryVerificationEvent",
+        back_populates="industry",
+        cascade="all, delete-orphan",
+        order_by="IndustryVerificationEvent.id",
     )
 
     @property
@@ -229,7 +254,55 @@ class IndustryRequirement(Base, TimestampMixin):
     valid_to = sa.Column(sa.Date, nullable=True)
     is_active = sa.Column(sa.Boolean, nullable=False, default=True, index=True)
 
+    # ---- Stage 6.2 lifecycle and procurement detail -------------------------
+    # ``status`` is the authoritative lifecycle state. ``is_active`` is kept in
+    # sync for historical callers and matching queries: only PUBLISHED rows are
+    # active. Drafts are private and never matchable.
+    status = sa.Column(
+        enum_col(RequirementStatus, "requirement_status", 16),
+        nullable=False,
+        default=RequirementStatus.DRAFT,
+        server_default=RequirementStatus.DRAFT.value,
+        index=True,
+    )
+    title = sa.Column(sa.String(200), nullable=True)
+    total_quantity_kg = sa.Column(money(12), nullable=True)
+    quantity_unit = sa.Column(
+        sa.String(16), nullable=False, default="kg", server_default="kg"
+    )
+    currency = sa.Column(sa.String(3), nullable=False, default="INR", server_default="INR")
+    price_unit = sa.Column(
+        sa.String(16), nullable=False, default="INR_per_kg", server_default="INR_per_kg"
+    )
+    price_type = sa.Column(
+        sa.String(16), nullable=False, default="indicative", server_default="indicative"
+    )
+    min_price_per_kg = sa.Column(money(10), nullable=True)
+    max_price_per_kg = sa.Column(money(10), nullable=True)
+    price_updated_at = sa.Column(sa.DateTime, nullable=True)
+    collection_location = sa.Column(sa.String(255), nullable=True)
+    quality_requirements = sa.Column(sa.Text, nullable=True)
+    moisture_max_pct = sa.Column(sa.Float, nullable=True)
+    published_at = sa.Column(sa.DateTime, nullable=True)
+    paused_at = sa.Column(sa.DateTime, nullable=True)
+    closed_at = sa.Column(sa.DateTime, nullable=True)
+    expired_at = sa.Column(sa.DateTime, nullable=True)
+    created_by = sa.Column(
+        sa.Integer, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    # Optimistic concurrency token: clients may send the version they read and
+    # the update is refused when another writer has already moved it forward.
+    version = sa.Column(
+        sa.Integer, nullable=False, default=1, server_default="1"
+    )
+
     industry = relationship("Industry", back_populates="requirements")
+    events = relationship(
+        "IndustryRequirementEvent",
+        back_populates="requirement",
+        cascade="all, delete-orphan",
+        order_by="IndustryRequirementEvent.id",
+    )
 
     __table_args__ = (
         sa.CheckConstraint(
@@ -245,3 +318,65 @@ class IndustryRequirement(Base, TimestampMixin):
     @property
     def grade_list(self) -> list[str]:
         return [g.strip() for g in (self.required_grades or "").split(",") if g.strip()]
+
+
+class IndustryRequirementEvent(Base):
+    """Append-only procurement requirement lifecycle history.
+
+    It records every state transition and material edit (quantity, price) with
+    the actor and reason. Ordinary users cannot edit or delete these rows.
+    """
+
+    __tablename__ = "industry_requirement_events"
+
+    id = sa.Column(sa.Integer, primary_key=True)
+    requirement_id = sa.Column(
+        sa.Integer,
+        sa.ForeignKey("industry_requirements.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    action = sa.Column(sa.String(32), nullable=False, index=True)
+    from_status = sa.Column(sa.String(16), nullable=True)
+    to_status = sa.Column(sa.String(16), nullable=True)
+    actor_user_id = sa.Column(
+        sa.Integer, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    actor_role = sa.Column(sa.String(16), nullable=True)
+    reason = sa.Column(sa.Text, nullable=True)
+    changes = sa.Column(sa.Text, nullable=True)
+    created_at = sa.Column(sa.DateTime, nullable=False, default=utcnow, index=True)
+
+    requirement = relationship("IndustryRequirement", back_populates="events")
+    actor = relationship("User", foreign_keys=[actor_user_id])
+
+
+class IndustryVerificationEvent(Base):
+    """Append-only approval/verification evidence history for an industry.
+
+    Rows are never edited or deleted by the application. They record who changed a
+    workflow state, why, and which evidence supported the decision. This is the
+    approval-history source of truth; the audit log remains the platform-wide trail.
+    """
+
+    __tablename__ = "industry_verification_events"
+
+    id = sa.Column(sa.Integer, primary_key=True)
+    industry_id = sa.Column(
+        sa.Integer, sa.ForeignKey("industries.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    action = sa.Column(sa.String(32), nullable=False, index=True)
+    from_state = sa.Column(sa.String(32), nullable=True)
+    to_state = sa.Column(sa.String(32), nullable=True)
+    actor_user_id = sa.Column(
+        sa.Integer, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    actor_role = sa.Column(sa.String(16), nullable=True)
+    reason = sa.Column(sa.Text, nullable=True)
+    evidence_type = sa.Column(sa.String(64), nullable=True)
+    evidence_reference = sa.Column(sa.String(255), nullable=True)
+    notes = sa.Column(sa.Text, nullable=True)
+    created_at = sa.Column(sa.DateTime, nullable=False, default=utcnow, index=True)
+
+    industry = relationship("Industry", back_populates="verification_events")
+    actor = relationship("User", foreign_keys=[actor_user_id])

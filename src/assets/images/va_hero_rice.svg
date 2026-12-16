@@ -1,0 +1,18 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="riceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F5E9"/>
+      <stop offset="50%" style="stop-color:#C8E6C9"/>
+      <stop offset="100%" style="stop-color:#A5D6A7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#riceGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#2E7D32" text-anchor="middle">🌾 Rice</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#388E3C" text-anchor="middle">Green paddy fields</text>
+  <ellipse cx="200" cy="380" rx="30" ry="15" fill="#4CAF50" opacity="0.7"/>
+  <ellipse cx="250" cy="370" rx="25" ry="12" fill="#4CAF50" opacity="0.7"/>
+  <ellipse cx="300" cy="380" rx="30" ry="15" fill="#4CAF50" opacity="0.7"/>
+  <ellipse cx="500" cy="375" rx="28" ry="14" fill="#4CAF50" opacity="0.7"/>
+  <ellipse cx="550" cy="365" rx="25" ry="12" fill="#4CAF50" opacity="0.7"/>
+  <ellipse cx="600" cy="375" rx="30" ry="15" fill="#4CAF50" opacity="0.7"/>
+</svg>

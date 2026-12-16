@@ -16,7 +16,8 @@ import { AVAILABLE_LOTS } from '../../data/mockData';
 import { LotInfo } from '../../data/types';
 import { getHealth, HealthResponse } from '../../services/api';
 import { useAuth } from '../../lib/auth';
-import { initials } from '../../lib/format';
+import { initials, relativeTime } from '../../lib/format';
+import { useNotifications } from '../../lib/notifications';
 import { navForRole } from '../../app/navigation';
 import { ROUTES } from '../../app/paths';
 
@@ -35,6 +36,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const {
+    items: notifications,
+    unreadCount,
+    loading: notificationsLoading,
+    error: notificationsError,
+    markRead,
+    markAllRead,
+  } = useNotifications();
 
   const [showLotDropdown, setShowLotDropdown] = useState(false);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
@@ -255,23 +264,108 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <button
             onClick={() => setShowNotifDropdown(!showNotifDropdown)}
             className="relative rounded-xl border border-[#D1E2D6] bg-white p-2 text-[#426653] transition-colors hover:bg-[#F0F7F2] hover:text-[#0C4125]"
-            title="Notifications"
+            title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             aria-expanded={showNotifDropdown}
           >
             <Bell className="h-4 w-4" aria-hidden />
+            {unreadCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-white bg-[#C92A2A] px-1 text-[9px] font-bold leading-none text-white">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
 
           {showNotifDropdown && (
-            <div className="absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-[#D5E5DA] bg-white py-2 shadow-lg">
-              <div className="border-b border-[#E7F0EA] px-4 py-2 text-xs">
-                <span className="font-bold text-[#0D3A24]">Notifications</span>
+            <div className="absolute right-0 z-50 mt-2 w-96 overflow-hidden rounded-2xl border border-[#D5E5DA] bg-white shadow-lg">
+              <div className="flex items-center justify-between border-b border-[#E7F0EA] px-4 py-2.5">
+                <span className="text-xs font-bold text-[#0D3A24]">Notifications</span>
+                <span className="text-[10.5px] font-semibold text-[#5A7A6A]">
+                  {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+                </span>
               </div>
-              <div className="px-4 py-6 text-center">
-                <p className="text-xs font-bold text-[#204836]">No notifications yet</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#64806F]">
-                  Alerts for price movements, buyer offers and settlement status will appear here
-                  once the notifications service is enabled.
+
+              {notificationsLoading && notifications.length === 0 ? (
+                <p className="px-4 py-6 text-center text-xs text-[#64806F]">
+                  Loading notifications…
                 </p>
+              ) : notificationsError ? (
+                <div className="px-4 py-5 text-center">
+                  <p className="text-xs font-bold text-[#92400E]">Notifications unavailable</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#7C5A1E]">
+                    {notificationsError}
+                  </p>
+                </div>
+              ) : notifications.length === 0 ? (
+                <div className="px-4 py-6 text-center">
+                  <p className="text-xs font-bold text-[#204836]">No notifications yet</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#64806F]">
+                    Activity on your enquiries, negotiations and agreements will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="max-h-80 divide-y divide-[#EEF5F0] overflow-y-auto">
+                  {notifications.slice(0, 5).map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        void markRead(item.id).catch(() => {});
+                        setShowNotifDropdown(false);
+                        if (item.link) navigate(item.link);
+                      }}
+                      className="flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-[#F4FAF6]"
+                    >
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                          item.is_read ? 'bg-[#C9DCCF]' : 'bg-[#10B981]'
+                        }`}
+                        aria-hidden
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span
+                            className={`truncate text-xs ${
+                              item.is_read
+                                ? 'font-semibold text-[#355845]'
+                                : 'font-bold text-[#0D3A24]'
+                            }`}
+                          >
+                            {item.title}
+                          </span>
+                          <span className="shrink-0 text-[10px] text-[#6E907E]">
+                            {relativeTime(item.created_at)}
+                          </span>
+                        </span>
+                        {item.message && (
+                          <span className="mt-0.5 block text-[11px] leading-relaxed text-[#527663]">
+                            {item.message}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between border-t border-[#E7F0EA] px-3 py-2">
+                <button
+                  onClick={() => {
+                    void markAllRead().catch(() => {});
+                  }}
+                  disabled={unreadCount === 0}
+                  className="rounded-lg px-2 py-1 text-[11px] font-bold text-[#0D6F39] transition-colors hover:bg-[#EAF6EF] disabled:cursor-not-allowed disabled:text-[#9AB3A4]"
+                >
+                  Mark all read
+                </button>
+                <button
+                  onClick={() => {
+                    setShowNotifDropdown(false);
+                    navigate(ROUTES.notifications);
+                  }}
+                  className="rounded-lg px-2 py-1 text-[11px] font-bold text-[#0D6F39] transition-colors hover:bg-[#EAF6EF]"
+                >
+                  View all notifications
+                </button>
               </div>
             </div>
           )}

@@ -16,21 +16,33 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 import backend.app.database.domain  # noqa: E402,F401  (register all tables)
+from backend.app.database.engine import (  # noqa: E402
+    create_database_engine,
+    initialize_database,
+)
 from backend.app.database.session import Base, get_db  # noqa: E402
+from backend.app.database.schema import stamp_head_after_verification  # noqa: E402
 from backend.app.database.seed.reference import seed_reference_data  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def temp_engine(tmp_path_factory):
     db_path = tmp_path_factory.mktemp("anvaya_db") / "test_platform.db"
-    engine = create_engine(
-        f"sqlite:///{db_path}", connect_args={"check_same_thread": False, "timeout": 30}
+    # Use the production SQLite setup (WAL + busy timeout) while keeping the
+    # suite's generous 30s lock wait so deliberate contention tests stay stable.
+    engine = create_database_engine(
+        f"sqlite:///{db_path}",
+        busy_timeout_ms=30_000,
     )
+    initialize_database(engine)
+    # Test-only schema creation. Production startup never calls ``create_all``;
+    # the shared test database is disposable, so it is built from metadata and
+    # then stamped at the verified Alembic head so startup readiness checks pass.
     Base.metadata.create_all(bind=engine)
+    stamp_head_after_verification(engine)
     Session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = Session()
     try:
@@ -58,7 +70,16 @@ def db(session_factory):
 
 @pytest.fixture(scope="session")
 def client(temp_engine, session_factory):
-    from backend.app.main import app
+    import backend.app.main as main_module
+    from backend.app.database.init_db import init_db
+
+    # The app lifespan calls ``init_db()`` on the global engine. Redirect that
+    # single call to the isolated test engine so the development database is
+    # never touched, while still exercising the real startup readiness path.
+    original_init_db = main_module.init_db
+    main_module.init_db = lambda: init_db(
+        engine=temp_engine, session_factory=session_factory
+    )
 
     def _override_get_db():
         session = session_factory()
@@ -67,10 +88,13 @@ def client(temp_engine, session_factory):
         finally:
             session.close()
 
-    app.dependency_overrides[get_db] = _override_get_db
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
+    main_module.app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(main_module.app) as test_client:
+            yield test_client
+    finally:
+        main_module.app.dependency_overrides.clear()
+        main_module.init_db = original_init_db
 
 
 @pytest.fixture()

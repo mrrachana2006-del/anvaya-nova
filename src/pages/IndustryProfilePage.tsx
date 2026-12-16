@@ -13,17 +13,30 @@ import {
   isVerified,
   verificationLabel,
   verificationTone,
+  workflowStateLabel,
+  workflowStateTone,
 } from '../lib/industries';
-import { getIndustry, getIndustryContact } from '../services/industriesApi';
+import {
+  getIndustry,
+  getIndustryContact,
+  reinstateIndustry,
+  submitIndustryForReview,
+  suspendIndustry,
+} from '../services/industriesApi';
 import { getCrops, CropSummary } from '../services/api';
+import { useAuth } from '../lib/auth';
+import { Modal } from '../components/common/Modal';
 import {
   Button,
   Card,
   EmptyState,
   ErrorState,
+  Field,
   LoadingState,
+  Notice,
   PageHeader,
   SectionCard,
+  Textarea,
 } from '../components/ui';
 import { ROUTES } from '../app/paths';
 
@@ -54,11 +67,16 @@ const Row: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value
 export const IndustryProfilePage: React.FC = () => {
   const { industryId } = useParams<{ industryId: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [industry, setIndustry] = useState<Industry | null>(null);
   const [contact, setContact] = useState<ContactDetails | null>(null);
   const [crops, setCrops] = useState<CropSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [acting, setActing] = useState(false);
+  const [suspendOpen, setSuspendOpen] = useState(false);
+  const [suspendReason, setSuspendReason] = useState('');
 
   const load = useCallback(async () => {
     const id = Number(industryId);
@@ -96,6 +114,55 @@ export const IndustryProfilePage: React.FC = () => {
   const cropLabel = (cropId: string) =>
     crops.find((crop) => crop.crop_id === cropId)?.common_name ?? cropId;
 
+  const runAction = async (action: () => Promise<unknown>) => {
+    setActing(true);
+    setActionError(null);
+    try {
+      await action();
+      await load();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The action could not be completed.');
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const approveAction =
+    user?.role === 'admin' && industry ? (
+      <>
+        {industry.workflow_state === 'registered' && (
+          <Button
+            variant="outline"
+            loading={acting}
+            onClick={() => void runAction(() => submitIndustryForReview(industry.id))}
+          >
+            Start review
+          </Button>
+        )}
+        {industry.workflow_state === 'verified' && (
+          <Button variant="danger" loading={acting} onClick={() => setSuspendOpen(true)}>
+            Suspend industry
+          </Button>
+        )}
+        {industry.workflow_state === 'suspended' && (
+          <Button
+            variant="outline"
+            loading={acting}
+            onClick={() =>
+              void runAction(() =>
+                reinstateIndustry(
+                  industry.id,
+                  'Suspension lifted by administrator; re-verification required.',
+                ),
+              )
+            }
+          >
+            Reinstate for review
+          </Button>
+        )}
+      </>
+    ) : null;
+
   if (loading) {
     return <LoadingState label="Loading industry profile…" />;
   }
@@ -123,18 +190,31 @@ export const IndustryProfilePage: React.FC = () => {
         icon={<Building2 className="h-6 w-6" />}
         subtitle={industry.description ?? 'This facility has not published a description.'}
         actions={
-          <Button variant="outline" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => void load()}>
-            Refresh
-          </Button>
+          <>
+            {approveAction}
+            <Button variant="outline" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => void load()}>
+              Refresh
+            </Button>
+          </>
         }
         meta={
           <>
+            <Chip tone={workflowStateTone(industry.workflow_state)}>
+              {workflowStateLabel(industry.workflow_state)}
+            </Chip>
             <Chip tone={verificationTone(industry.verification)}>{verificationLabel(industry.verification)}</Chip>
             {industry.is_demonstration && <Chip tone="warning">Demonstration record — not a real facility</Chip>}
             <Chip tone="neutral">{industry.data_origin}</Chip>
           </>
         }
       />
+
+      {actionError && <Notice tone="warning">{actionError}</Notice>}
+      {industry.verification_note && (
+        <Notice tone={industry.workflow_state === 'rejected' || industry.workflow_state === 'suspended' ? 'warning' : 'info'}>
+          Review note: {industry.verification_note}
+        </Notice>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <SectionCard
@@ -159,6 +239,15 @@ export const IndustryProfilePage: React.FC = () => {
             <Row
               label="Annual capacity"
               value={industry.annual_capacity_mt != null ? `${industry.annual_capacity_mt} MT` : 'Not published'}
+            />
+            <Row label="Capacity detail" value={industry.processing_capacity_note ?? 'Not published'} />
+            <Row
+              label="Supported commodities"
+              value={
+                industry.supported_commodities.length
+                  ? industry.supported_commodities.map(cropLabel).join(', ')
+                  : 'Not published'
+              }
             />
             <Row label="Processing purpose" value={industry.processing_purpose ?? 'Not published'} />
             <Row label="Acceptable defects" value={industry.acceptable_defects ?? 'Not published'} />
@@ -231,6 +320,47 @@ export const IndustryProfilePage: React.FC = () => {
           </div>
         )}
       </SectionCard>
+
+      <Modal
+        isOpen={suspendOpen}
+        onClose={() => setSuspendOpen(false)}
+        title="Suspend industry"
+        subtitle={industry.industry_name}
+        maxWidth="max-w-xl"
+      >
+        <div className="space-y-3 px-6 py-4">
+          <Notice tone="warning">
+            A suspended industry cannot publish new procurement requirements and is not shown as a
+            verified buyer. The suspension reason is stored in the approval history.
+          </Notice>
+          <Field label="Suspension reason" required>
+            <Textarea
+              rows={3}
+              value={suspendReason}
+              onChange={(event) => setSuspendReason(event.target.value)}
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setSuspendOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={acting}
+              disabled={!suspendReason.trim()}
+              onClick={() =>
+                void runAction(async () => {
+                  await suspendIndustry(industry.id, suspendReason.trim());
+                  setSuspendOpen(false);
+                  setSuspendReason('');
+                })
+              }
+            >
+              Suspend industry
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

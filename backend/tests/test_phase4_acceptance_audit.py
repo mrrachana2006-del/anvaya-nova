@@ -122,6 +122,7 @@ def _make_industry(db, *, name, verification, data_origin, active=True):
 
 
 def _make_requirement(db, industry, *, crop_id="crop_tomato", valid_to=None, active=True):
+    from backend.app.database.domain.enums import RequirementStatus
     from backend.app.database.domain.identity import IndustryRequirement
 
     req = IndustryRequirement(
@@ -136,6 +137,7 @@ def _make_requirement(db, industry, *, crop_id="crop_tomato", valid_to=None, act
         processing_purpose="Puree",
         valid_to=valid_to,
         is_active=active,
+        status=RequirementStatus.PUBLISHED if active else RequirementStatus.CLOSED,
     )
     db.add(req)
     db.commit()

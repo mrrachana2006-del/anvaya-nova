@@ -195,9 +195,12 @@ def test_refresh_rotates_and_revokes_old_token(client, farmer_account):
         "/api/v1/auth/refresh", json={"refresh_token": farmer_account["refresh"]}
     )
     assert reuse.status_code == 401
+    assert reuse.json()["detail"]["code"] == "refresh_replay"
 
-    still_valid = client.post("/api/v1/auth/refresh", json={"refresh_token": new_refresh})
-    assert still_valid.status_code == 200
+    # Replay revokes the whole family, so the descendant issued above is no longer usable either.
+    descendant = client.post("/api/v1/auth/refresh", json={"refresh_token": new_refresh})
+    assert descendant.status_code == 401
+    assert descendant.json()["detail"]["code"] == "refresh_replay"
 
 
 def test_logout_revokes_sessions(client):

@@ -1,0 +1,13 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wheatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5E6A0"/>
+      <stop offset="50%" style="stop-color:#E8D488"/>
+      <stop offset="100%" style="stop-color:#D4C06E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#wheatGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#8B7355" text-anchor="middle">🌾 Wheat</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#A68B5B" text-anchor="middle">Golden grain fields</text>
+  <path d="M 200 350 Q 220 300 240 350 Q 260 300 280 350 Q 300 300 320 350 Q 340 300 360 350 Q 380 300 400 350 Q 420 300 440 350 Q 460 300 480 350 Q 500 300 520 350 Q 540 300 560 350 Q 580 300 600 350" stroke="#D4C06E" stroke-width="3" fill="none" opacity="0.6"/>
+</svg>

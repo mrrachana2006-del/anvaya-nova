@@ -144,7 +144,7 @@ def test_request_does_not_change_listing_or_create_commerce_records(client, db):
     mine = client.get("/api/v1/listings/mine", headers=fh).json()
     assert any(l["id"] == lid for l in mine["items"])
     assert next(l for l in mine["items"] if l["id"] == lid)["quantity_kg"] == 10.0
-    assert next(l for l in mine["items"] if l["id"] == lid)["status"] == "active"
+    assert next(l for l in mine["items"] if l["id"] == lid)["status"] == "published"
     # this request created no contract / transaction rows
     assert db.query(Contract).count() == contracts_before
     assert db.query(Transaction).count() == transactions_before

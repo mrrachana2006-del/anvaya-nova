@@ -1,0 +1,18 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bananaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFDE7"/>
+      <stop offset="50%" style="stop-color:#FFF9C4"/>
+      <stop offset="100%" style="stop-color:#FFF59D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bananaGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#F57F17" text-anchor="middle">🍌 Banana</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#F9A825" text-anchor="middle">Ripe banana bunch</text>
+  <path d="M 200 280 Q 180 320 180 380 Q 220 420 260 400 Q 240 340 200 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 200 280 Q 220 320 220 380 Q 260 420 300 400 Q 280 340 240 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 350 280 Q 330 320 330 380 Q 370 420 410 400 Q 390 340 350 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 350 280 Q 370 320 370 380 Q 410 420 450 400 Q 430 340 390 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 500 280 Q 480 320 480 380 Q 520 420 560 400 Q 540 340 500 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 500 280 Q 520 320 520 380 Q 560 420 600 400 Q 580 340 540 280" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+</svg>

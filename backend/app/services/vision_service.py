@@ -22,6 +22,8 @@ from PIL import Image
 from torchvision import models, transforms
 from ultralytics import YOLO
 
+from backend.app.config import settings
+
 # Project root and weights paths
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 WEIGHTS_DIR = BACKEND_DIR / "app" / "models" / "weights"
@@ -37,7 +39,8 @@ GRADE_CLASSES = ("A", "B", "C")
 # Preprocessing Constants
 IMAGE_MEAN = (0.485, 0.456, 0.406)
 IMAGE_STD = (0.229, 0.224, 0.225)
-MAX_IMAGE_BYTES = 15 * 1024 * 1024  # 15 MB limit
+# Single configured upload limit, shared with the ASGI middleware and quality service.
+MAX_IMAGE_BYTES = settings.MAX_UPLOAD_BYTES
 MAX_IMAGE_PIXELS = 50_000_000       # 50 Megapixels max (DecompressionBomb guard)
 MIN_CROP_DIMENSION = 20             # Minimum crop edge length in pixels
 ALLOWED_IMAGE_FORMATS = {"JPEG", "JPG", "PNG", "WEBP"}
@@ -67,8 +70,10 @@ class VisionImageValidator:
             raise ValueError("Uploaded file is empty (0 bytes).")
 
         if len(data) > MAX_IMAGE_BYTES:
+            limit_mb = MAX_IMAGE_BYTES / (1024 * 1024)
             raise ValueError(
-                f"Image file size ({len(data) / (1024 * 1024):.2f} MB) exceeds maximum allowed limit of 15 MB."
+                f"Image file size ({len(data) / (1024 * 1024):.2f} MB) exceeds "
+                f"maximum allowed limit of {limit_mb:g} MB."
             )
 
         try:

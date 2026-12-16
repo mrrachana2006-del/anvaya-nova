@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Sparkles,
   ArrowRight,
@@ -51,6 +52,7 @@ export const FarmerDashboardPage: React.FC<FarmerDashboardProps> = ({
   const [reeferReserved, setReeferReserved] = useState(false);
   const [showReeferConfirmModal, setShowReeferConfirmModal] = useState(false);
   const { user, farmerProfile } = useAuth();
+  const navigate = useNavigate();
   const [realDashboard, setRealDashboard] = useState<any | null>(null);
   const [contracts, setContracts] = useState<ContractRecord[]>([]);
 
@@ -170,9 +172,9 @@ export const FarmerDashboardPage: React.FC<FarmerDashboardProps> = ({
             <div><span className="text-[#557866] block">Farmer code</span><strong className="text-[#0B3A22]">{realDashboard.profile?.farmer_code ?? '—'}</strong></div>
             <div><span className="text-[#557866] block">Registered crops</span><strong className="text-[#0B3A22]">{realDashboard.crops?.length ?? 0}</strong></div>
             <div><span className="text-[#557866] block">Quality scans saved</span><strong className="text-[#0B3A22]">{realDashboard.quality_analyses_count ?? 0}</strong></div>
-            <div><span className="text-[#557866] block">Produce listings</span><strong className="text-[#0B3A22]">{realDashboard.listings?.length ?? 0}</strong></div>
+            <div><span className="text-[#557866] block">Produce listings</span><strong className="text-[#0B3A22]">{realDashboard.listings_count ?? realDashboard.listings?.length ?? 0}</strong></div>
           </div>
-          {(realDashboard.listings ?? []).length > 0 && (
+          {(realDashboard.listings_count ?? realDashboard.listings?.length ?? 0) > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#527663]">
               <span className="font-bold text-[#0C3B24]">Your listing statuses:</span>
               {(['active', 'partially_available', 'inactive', 'sold', 'draft', 'withdrawn', 'expired'] as const).map((status) => (
@@ -180,17 +182,12 @@ export const FarmerDashboardPage: React.FC<FarmerDashboardProps> = ({
                   key={status}
                   className="rounded-full border border-[#DCEBE0] bg-[#F7FAF8] px-2 py-0.5 font-semibold capitalize"
                 >
-                  {status.replace(/_/g, ' ')}: {realDashboard.listings.filter((l: any) => l.status === status).length}
+                  {status.replace(/_/g, ' ')}: {realDashboard.listing_status_counts?.[status] ?? 0}
                 </span>
               ))}
               <span className="font-bold text-[#0C3B24]">Available in stock:</span>
               <strong className="text-[#0D3B23]">
-                {Number(
-                  (realDashboard.listings ?? [])
-                    .filter((l: any) => l.status === 'active' || l.status === 'partially_available')
-                    .reduce((sum: number, l: any) => sum + Number(l.quantity_kg ?? 0), 0)
-                    .toFixed(2),
-                ).toLocaleString()}{' '}
+                {Number(realDashboard.available_stock_kg ?? 0).toLocaleString()}{' '}
                 kg
               </strong>
             </div>
@@ -229,6 +226,146 @@ export const FarmerDashboardPage: React.FC<FarmerDashboardProps> = ({
                 </div>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {/* Stage 6.7 — enquiries, negotiations and agreements from persisted records */}
+      {realDashboard?.summary && (
+        <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="font-extrabold text-sm text-[#0C3B24]">
+              Enquiries, negotiations &amp; agreements
+            </h3>
+            <span className="px-2 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold border border-[#C2ECCF]">
+              REAL DATA
+            </span>
+          </div>
+          {!realDashboard.summary.has_profile ? (
+            <p className="text-xs text-[#64806F]">
+              No farmer profile is linked to this account yet.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+                {[
+                  {
+                    label: 'Enquiries',
+                    value: realDashboard.summary.counts.enquiries,
+                    hint: `${realDashboard.summary.counts.enquiries_awaiting_information} awaiting info`,
+                  },
+                  {
+                    label: 'Negotiations',
+                    value: realDashboard.summary.counts.negotiations,
+                    hint: `${realDashboard.summary.counts.active_negotiations} active`,
+                  },
+                  {
+                    label: 'Agreements',
+                    value: realDashboard.summary.counts.agreements,
+                    hint: `${realDashboard.summary.counts.active_agreements} confirmed/in progress`,
+                  },
+                  {
+                    label: 'Upcoming dates',
+                    value: realDashboard.summary.counts.upcoming_dates,
+                    hint: 'Next 14 days',
+                  },
+                  {
+                    label: 'Available stock',
+                    value: `${Number(realDashboard.summary.counts.available_stock_kg ?? 0).toLocaleString()} kg`,
+                    hint: 'Open listings',
+                  },
+                  {
+                    label: 'Unread alerts',
+                    value: realDashboard.summary.counts.unread_notifications,
+                    hint: 'In-app inbox',
+                  },
+                ].map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="rounded-xl border border-[#E7F0EA] bg-[#FAFCFB] p-3"
+                  >
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#577B68]">
+                      {metric.label}
+                    </span>
+                    <strong className="mt-1 block text-lg font-extrabold text-[#0A3820]">
+                      {metric.value}
+                    </strong>
+                    <span className="mt-0.5 block text-[10.5px] text-[#64806F]">{metric.hint}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-[#E7F0EA] p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold text-[#0C3B24]">
+                      Recent enquiries
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/industry-connect?tab=enquiries')}
+                      className="text-[10.5px] font-bold text-[#0D6F39] hover:underline"
+                    >
+                      Open enquiries
+                    </button>
+                  </div>
+                  {realDashboard.summary.recent_enquiries?.length ? (
+                    <ul className="mt-2 space-y-1.5">
+                      {realDashboard.summary.recent_enquiries.slice(0, 3).map((item: any) => (
+                        <li key={item.id} className="text-[11px] text-[#527663]">
+                          <button
+                            type="button"
+                            onClick={() => navigate(item.link || '/industry-connect?tab=enquiries')}
+                            className="font-bold text-[#0D3A24] hover:underline"
+                          >
+                            {item.enquiry_code}
+                          </button>{' '}
+                          · {item.industry_name ?? 'Industry'} ·{' '}
+                          <span className="capitalize">{String(item.status).replace(/_/g, ' ')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-[11px] text-[#64806F]">No enquiries yet.</p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-[#E7F0EA] p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold text-[#0C3B24]">
+                      Upcoming agreement dates
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/negotiations?tab=agreements')}
+                      className="text-[10.5px] font-bold text-[#0D6F39] hover:underline"
+                    >
+                      Open agreements
+                    </button>
+                  </div>
+                  {realDashboard.summary.upcoming_agreements?.length ? (
+                    <ul className="mt-2 space-y-1.5">
+                      {realDashboard.summary.upcoming_agreements.slice(0, 3).map((item: any) => (
+                        <li key={item.id} className="text-[11px] text-[#527663]">
+                          <button
+                            type="button"
+                            onClick={() => navigate(item.link || '/negotiations?tab=agreements')}
+                            className="font-bold text-[#0D3A24] hover:underline"
+                          >
+                            {item.agreement_code}
+                          </button>{' '}
+                          · {item.collection_or_delivery_date}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-[11px] text-[#64806F]">
+                      No confirmed agreement has a date in the next two weeks.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
           )}
         </div>
       )}

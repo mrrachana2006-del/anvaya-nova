@@ -6,9 +6,7 @@ import {
   FlaskConical,
   ListChecks,
   ShieldCheck,
-  Sliders,
   Sprout,
-  Store,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -76,36 +74,6 @@ export const ReportsPage: React.FC = () => (
   />
 );
 
-export const BuyerDashboardPage: React.FC = () => (
-  <PlannedModulePage
-    title="Buyer Dashboard"
-    eyebrow="Buyer workspace"
-    subtitle="Your organization’s verification state, requirements, offers and settlements."
-    phase="Phase 3"
-    icon={<Store className="h-6 w-6" />}
-    summary="Buyer procurement tools activate after administrator approval of your organization. This dashboard shows no sample demand or offers in the meantime."
-    live={[
-      {
-        label: 'Account and organization record',
-        description: 'Your registration details are stored and visible on the organization page.',
-        page: 'buyer-profile',
-      },
-      {
-        label: 'Farmer-side market context',
-        description: 'You can inspect the market intelligence layout that farmers use.',
-        page: 'mandi-analysis',
-      },
-    ]}
-    planned={[
-      'Verification status with the reason for any rejection or request for documents.',
-      'Open requirements with matched produce listings.',
-      'Offer inbox with accept/reject actions and audit trail.',
-      'Contract and settlement status by delivery.',
-    ]}
-    related={{ label: 'View organization', page: 'buyer-profile' }}
-  />
-);
-
 export const BuyerRequirementsPage: React.FC = () => (
   <PlannedModulePage
     title="Procurement Requirements"
@@ -128,36 +96,6 @@ export const BuyerRequirementsPage: React.FC = () => (
       'Full history of changes for audit.',
     ]}
     related={{ label: 'View organization', page: 'buyer-profile' }}
-  />
-);
-
-export const AdminOverviewPage: React.FC = () => (
-  <PlannedModulePage
-    title="Platform Overview"
-    eyebrow="Administration"
-    subtitle="Runtime health, registry counts, approval queues and provenance control."
-    phase="Phase 5"
-    icon={<Sliders className="h-6 w-6" />}
-    summary="Administrative write actions (user roles, buyer approval, crop editing, market ingestion) are scheduled for Phase 5. This page reports only facts the backend already exposes."
-    live={[
-      {
-        label: 'Crop registry',
-        description: 'The crops endpoint returns the seeded registry of 11 crops with category and AI capability flags.',
-        page: 'admin-crops',
-      },
-      {
-        label: 'Market source registry',
-        description: 'Source records include agency, licence and verification status; ingestion is blocked without an OGD key.',
-        page: 'admin-market',
-      },
-    ]}
-    planned={[
-      'Live health and database table inspector.',
-      'User management: activate, deactivate and change role.',
-      'Buyer approval and rejection with a recorded reason.',
-      'Ingestion run history and failure diagnostics.',
-    ]}
-    related={{ label: 'Open crop registry', page: 'admin-crops' }}
   />
 );
 
@@ -301,3 +239,7 @@ export const SettlementsLandingNote: React.FC = () => (
     from the active lot, not a financial document.
   </div>
 );
+
+// Stage 6.7 replaced the former placeholder dashboards with real, database-backed views.
+export { BuyerDashboardPage } from '../BuyerDashboardPage';
+export { AdminOverviewPage } from '../AdminOverviewPage';

@@ -1,24 +1,31 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Building2,
   Calendar,
+  History,
+  ImagePlus,
   Package,
   Pencil,
   Plus,
   RefreshCw,
+  Send,
   Sparkles,
   Store,
+  Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
-import { PageId, ProduceListing, ProcurementRequest } from '../data/types';
+import { ListingHistory, PageId, ProduceListing, ProcurementRequest } from '../data/types';
 import { api } from '../lib/apiClient';
 import { useAuth } from '../lib/auth';
 import {
   getCrops,
   getIncomingProcurementRequests,
+  getQualityAnalyses,
   declineProcurementRequest,
   CropSummary,
+  QualityAnalysisOption,
 } from '../services/api';
 import {
   Button,
@@ -41,6 +48,7 @@ interface FarmerListingsProps {
 }
 
 interface ListingFormState {
+  title: string;
   crop_id: string;
   variety: string;
   quantity: string;
@@ -48,14 +56,21 @@ interface ListingFormState {
   grade: string;
   freshness: string;
   harvest_date: string;
+  available_from: string;
+  available_until: string;
   expected_price: string;
+  price_unit: string;
   description: string;
   status: string;
   state?: string;
   district?: string;
+  village: string;
+  collection_location: string;
+  quality_analysis_id: string;
 }
 
 const EMPTY_FORM: ListingFormState = {
+  title: '',
   crop_id: '',
   variety: '',
   quantity: '',
@@ -63,17 +78,29 @@ const EMPTY_FORM: ListingFormState = {
   grade: '',
   freshness: '',
   harvest_date: '',
+  available_from: '',
+  available_until: '',
   expected_price: '',
+  price_unit: 'INR_per_kg',
   description: '',
-  status: 'active',
+  status: 'published',
   state: '',
   district: '',
+  village: '',
+  collection_location: '',
+  quality_analysis_id: '',
 };
 
 const UNITS = [
   { value: 'kg', label: 'kg (kilograms)' },
   { value: 'quintal', label: 'Quintal (100 kg)' },
   { value: 'tonne', label: 'Tonne (1000 kg)' },
+];
+
+const PRICE_UNITS = [
+  { value: 'INR_per_kg', label: '₹ per kg' },
+  { value: 'INR_per_quintal', label: '₹ per quintal' },
+  { value: 'INR_per_tonne', label: '₹ per tonne' },
 ];
 
 const FRESHNESS_OPTIONS = [
@@ -92,12 +119,13 @@ const GRADE_OPTIONS = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'active', label: 'Active now' },
-  { value: 'draft', label: 'Draft' },
+  { value: 'published', label: 'Publish now' },
+  { value: 'draft', label: 'Save as draft' },
 ];
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]' },
+  published: { label: 'Published', className: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]' },
   active: { label: 'Active', className: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]' },
   partially_available: { label: 'Partially available', className: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]' },
   sold: { label: 'Sold', className: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]' },
@@ -138,10 +166,20 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingVersion, setEditingVersion] = useState<number | null>(null);
   const [form, setForm] = useState<ListingFormState>(EMPTY_FORM);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+
+  const [qualityAnalyses, setQualityAnalyses] = useState<QualityAnalysisOption[]>([]);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const [historyFor, setHistoryFor] = useState<ProduceListing | null>(null);
+  const [history, setHistory] = useState<ListingHistory | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   const [incomingRequests, setIncomingRequests] = useState<ProcurementRequest[]>([]);
   const [incomingLoading, setIncomingLoading] = useState(false);
@@ -192,6 +230,12 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       } catch {
         /* listing form falls back to an empty crop registry */
       }
+      try {
+        const analysesRes = await getQualityAnalyses();
+        if (mounted) setQualityAnalyses(analysesRes.items ?? []);
+      } catch {
+        /* quality attachment stays optional when no saved scan exists */
+      }
       if (mounted) await loadListings();
     })();
     return () => {
@@ -201,7 +245,9 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
 
   const openCreate = () => {
     setEditingId(null);
+    setEditingVersion(null);
     setForm(EMPTY_FORM);
+    setPendingImages([]);
     setFormError(null);
     setActionMessage(null);
     setFormOpen(true);
@@ -210,7 +256,10 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
   const openEdit = (listing: ProduceListing) => {
     const factor = listing.unit === 'quintal' ? 100 : listing.unit === 'tonne' ? 1000 : 1;
     setEditingId(listing.id);
+    setEditingVersion(listing.version ?? null);
+    setPendingImages([]);
     setForm({
+      title: listing.title ?? '',
       crop_id: listing.crop_id,
       variety: listing.variety ?? '',
       quantity: listing.quantity != null ? String(listing.quantity) : String(listing.quantity_kg / factor),
@@ -218,9 +267,22 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       grade: listing.grade ?? '',
       freshness: listing.freshness_label ?? '',
       harvest_date: listing.harvest_date ?? '',
-      expected_price: listing.asking_price_per_kg != null ? String(listing.asking_price_per_kg) : '',
+      available_from: listing.available_from ?? '',
+      available_until: listing.available_until ?? '',
+      expected_price:
+        listing.price_original != null
+          ? String(listing.price_original)
+          : listing.asking_price_per_kg != null
+            ? String(listing.asking_price_per_kg)
+            : '',
+      price_unit: listing.price_unit || 'INR_per_kg',
       description: listing.notes ?? '',
-      status: listing.status ?? 'active',
+      status: listing.status ?? 'published',
+      state: listing.state ?? '',
+      district: listing.district ?? '',
+      village: listing.village ?? '',
+      collection_location: listing.collection_location ?? '',
+      quality_analysis_id: listing.quality_analysis_id != null ? String(listing.quality_analysis_id) : '',
     });
     setFormError(null);
     setActionMessage(null);
@@ -230,7 +292,9 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
   const closeForm = () => {
     setFormOpen(false);
     setEditingId(null);
+    setEditingVersion(null);
     setForm(EMPTY_FORM);
+    setPendingImages([]);
     setFormError(null);
   };
 
@@ -238,47 +302,99 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const submitCreate = async () => {
-    setSaving(true);
+  const buildPayload = (): Record<string, unknown> | null => {
     setFormError(null);
-    setActionMessage(null);
     const quantity = Number(form.quantity);
-    const expectedPrice = form.expected_price ? Number(form.expected_price) : null;
+    const price = form.expected_price ? Number(form.expected_price) : null;
     if (!form.crop_id) {
       setFormError('Please choose a crop.');
-      setSaving(false);
-      return;
+      return null;
     }
     if (!Number.isFinite(quantity) || quantity <= 0) {
       setFormError('Quantity must be greater than zero.');
-      setSaving(false);
-      return;
+      return null;
     }
-    if (expectedPrice != null && (!Number.isFinite(expectedPrice) || expectedPrice < 0)) {
-      setFormError('Expected price cannot be negative.');
-      setSaving(false);
-      return;
+    if (price != null && (!Number.isFinite(price) || price < 0)) {
+      setFormError('Price cannot be negative.');
+      return null;
     }
+    if (price != null && Math.abs(Math.round(price * 100) - price * 100) > 1e-6) {
+      setFormError('Price may have at most two decimal places (INR paise).');
+      return null;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    if (form.harvest_date && form.harvest_date > today) {
+      setFormError('Harvest date cannot be in the future.');
+      return null;
+    }
+    if (form.available_from && form.available_until && form.available_until < form.available_from) {
+      setFormError('Availability end date cannot be before the start date.');
+      return null;
+    }
+    if (form.status === 'published' && form.available_until && form.available_until < today) {
+      setFormError('A published listing cannot end availability in the past.');
+      return null;
+    }
+
+    const payload: Record<string, unknown> = {
+      title: form.title.trim() || null,
+      variety: form.variety.trim() || null,
+      quantity,
+      unit: form.unit,
+      grade: form.grade || null,
+      freshness: form.freshness || null,
+      harvest_date: form.harvest_date || null,
+      available_from: form.available_from || null,
+      available_until: form.available_until || null,
+      price_original: price,
+      price_unit: form.price_unit,
+      description: form.description.trim() || null,
+      state: (form.state || farmerProfile?.state || '').trim() || null,
+      district: (form.district || farmerProfile?.district || '').trim() || null,
+      village: form.village.trim() || null,
+      collection_location: form.collection_location.trim() || null,
+      quality_analysis_id: form.quality_analysis_id ? Number(form.quality_analysis_id) : null,
+    };
+    if (!editingId || form.status === 'draft') {
+      payload.crop_id = form.crop_id;
+    }
+    return payload;
+  };
+
+  const uploadPendingImages = async (listingId: number) => {
+    if (pendingImages.length === 0) return;
+    setUploadingImage(true);
     try {
-      const payload = {
-        crop_id: form.crop_id,
-        variety: form.variety.trim() || null,
-        quantity,
-        unit: form.unit,
-        grade: form.grade || null,
-        freshness: form.freshness || null,
-        harvest_date: form.harvest_date || null,
-        expected_price: expectedPrice,
-        description: form.description.trim() || null,
-        state: farmerProfile?.state ?? null,
-        district: farmerProfile?.district ?? null,
-        status: form.status || 'active',
-      };
-      const created = await api.post<ProduceListing>('/listings', payload);
+      for (const file of pendingImages) {
+        const data = new FormData();
+        data.append('file', file);
+        await api.upload<ProduceListing>(`/listings/mine/${listingId}/images`, data);
+      }
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const submitCreate = async () => {
+    const payload = buildPayload();
+    if (!payload) return;
+    setSaving(true);
+    setActionMessage(null);
+    try {
+      const created = await api.post<ProduceListing>('/listings', {
+        ...payload,
+        status: form.status || 'published',
+      });
+      await uploadPendingImages(created.id);
       setFormOpen(false);
       setEditingId(null);
+      setEditingVersion(null);
       setForm(EMPTY_FORM);
-      setActionMessage({ kind: 'success', text: `Listing ${created.listing_code} created.` });
+      setPendingImages([]);
+      setActionMessage({
+        kind: 'success',
+        text: `Listing ${created.listing_code} saved as ${form.status === 'draft' ? 'a draft' : 'published'}.`,
+      });
       await loadListings();
     } catch (e: any) {
       setActionMessage({ kind: 'error', text: e?.message || 'Could not create the listing.' });
@@ -289,38 +405,21 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
 
   const submitUpdate = async () => {
     if (editingId == null) return;
+    const payload = buildPayload();
+    if (!payload) return;
     setSaving(true);
-    setFormError(null);
     setActionMessage(null);
-    const quantity = Number(form.quantity);
-    const expectedPrice = form.expected_price ? Number(form.expected_price) : null;
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-      setFormError('Quantity must be greater than zero.');
-      setSaving(false);
-      return;
-    }
-    if (expectedPrice != null && (!Number.isFinite(expectedPrice) || expectedPrice < 0)) {
-      setFormError('Expected price cannot be negative.');
-      setSaving(false);
-      return;
-    }
-    const payload: Record<string, unknown> = {
-      variety: form.variety.trim() || null,
-      quantity,
-      unit: form.unit,
-      grade: form.grade || null,
-      freshness: form.freshness || null,
-      harvest_date: form.harvest_date || null,
-      expected_price: expectedPrice,
-      description: form.description.trim() || null,
-      state: form.state || farmerProfile?.state || null,
-      district: form.district || farmerProfile?.district || null,
-    };
     try {
-      const updated = await api.patch<ProduceListing>(`/listings/mine/${editingId}`, payload);
+      const updated = await api.patch<ProduceListing>(`/listings/mine/${editingId}`, {
+        ...payload,
+        version: editingVersion ?? undefined,
+      });
+      await uploadPendingImages(updated.id);
       setFormOpen(false);
       setEditingId(null);
+      setEditingVersion(null);
       setForm(EMPTY_FORM);
+      setPendingImages([]);
       setActionMessage({ kind: 'success', text: `Listing ${updated.listing_code} updated.` });
       await loadListings();
     } catch (e: any) {
@@ -330,16 +429,47 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
     }
   };
 
-  const runListingAction = async (listingId: number, path: string, successText: string) => {
+  const runListingAction = async (
+    listingId: number,
+    path: string,
+    successText: string,
+    body?: Record<string, unknown>,
+  ) => {
     setActionMessage(null);
     try {
-      const updated = await api.post<ProduceListing>(`/listings/mine/${listingId}${path}`);
+      const updated = await api.post<ProduceListing>(`/listings/mine/${listingId}${path}`, body ?? {});
       setActionMessage({ kind: 'success', text: successText });
       await loadListings();
       return updated;
     } catch (e: any) {
       setActionMessage({ kind: 'error', text: e?.message || 'The action could not be completed.' });
       return null;
+    }
+  };
+
+  const removeImage = async (listing: ProduceListing, index: number) => {
+    setActionMessage(null);
+    try {
+      await api.del<ProduceListing>(`/listings/mine/${listing.id}/images/${index}`);
+      setActionMessage({ kind: 'success', text: 'Image removed.' });
+      await loadListings();
+    } catch (e: any) {
+      setActionMessage({ kind: 'error', text: e?.message || 'Could not remove the image.' });
+    }
+  };
+
+  const openHistory = async (listing: ProduceListing) => {
+    setHistoryFor(listing);
+    setHistory(null);
+    setHistoryError(null);
+    setHistoryLoading(true);
+    try {
+      const data = await api.get<ListingHistory>(`/listings/mine/${listing.id}/history`);
+      setHistory(data);
+    } catch (e: any) {
+      setHistoryError(e?.message || 'Could not load the listing history.');
+    } finally {
+      setHistoryLoading(false);
     }
   };
 
@@ -374,6 +504,19 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
     const crop = crops.find((c) => c.crop_id === cropId);
     return crop ? crop.common_name : cropId;
   };
+
+  const qualityOptions = useMemo(() => {
+    const options = [{ value: '', label: 'No quality analysis attached' }];
+    for (const analysis of qualityAnalyses) {
+      if (form.crop_id && analysis.crop_id !== form.crop_id) continue;
+      const grade = analysis.grade_a_count + analysis.grade_b_count + analysis.grade_c_count > 0 ? 'graded' : 'ungraded';
+      options.push({
+        value: String(analysis.id),
+        label: `${analysis.analysis_code} · ${new Date(analysis.created_at).toLocaleDateString()} · ${grade}`,
+      });
+    }
+    return options;
+  }, [qualityAnalyses, form.crop_id]);
 
   return (
     <div className="space-y-6">
@@ -435,6 +578,14 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
           )}
 
           <form onSubmit={editingId ? handleUpdateSubmit : handleCreateSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field label="Listing title" className="sm:col-span-2" hint="Optional — a clear title helps buyers. One is generated from the crop if left blank.">
+              <Input
+                id="listing-title"
+                value={form.title}
+                onChange={(e) => setField('title', e.target.value)}
+                placeholder="e.g. Farm-graded Roma tomato, 200 kg"
+              />
+            </Field>
             <Field label="Crop" required>
               <Select
                 id="listing-crop"
@@ -442,6 +593,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                 onChange={(e) => setField('crop_id', e.target.value)}
                 options={crops.map((c) => ({ value: c.crop_id, label: c.common_name }))}
                 placeholder="Choose a crop"
+                disabled={Boolean(editingId) && form.status !== 'draft'}
               />
             </Field>
             <Field label="Variety" hint="Optional — only fill what matches your crop.">
@@ -496,25 +648,136 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                 onChange={(e) => setField('harvest_date', e.target.value)}
               />
             </Field>
-            <Field label="Expected price per kg" hint="Your asking price. The buyer may negotiate.">
+            <Field label="Available from">
               <Input
-                id="listing-price"
-                type="number"
-                min="0"
-                step="any"
-                value={form.expected_price}
-                onChange={(e) => setField('expected_price', e.target.value)}
-                placeholder="e.g. 28"
+                id="listing-available-from"
+                type="date"
+                value={form.available_from}
+                onChange={(e) => setField('available_from', e.target.value)}
               />
             </Field>
-            <Field label="Availability">
+            <Field label="Available until" hint="Expired listings stop appearing in discovery automatically.">
+              <Input
+                id="listing-available-until"
+                type="date"
+                value={form.available_until}
+                onChange={(e) => setField('available_until', e.target.value)}
+              />
+            </Field>
+            <Field label="Price" hint="Two decimal places. Choose the unit the price is quoted in.">
+              <div className="flex gap-2">
+                <Input
+                  id="listing-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.expected_price}
+                  onChange={(e) => setField('expected_price', e.target.value)}
+                  placeholder="e.g. 28"
+                />
+                <Select
+                  aria-label="Price unit"
+                  value={form.price_unit}
+                  onChange={(e) => setField('price_unit', e.target.value)}
+                  options={PRICE_UNITS}
+                />
+              </div>
+            </Field>
+            <Field label="Village">
+              <Input
+                id="listing-village"
+                value={form.village}
+                onChange={(e) => setField('village', e.target.value)}
+                placeholder="e.g. Vemgal"
+              />
+            </Field>
+            <Field label="Collection location" hint="Where the buyer can collect the lot.">
+              <Input
+                id="listing-collection"
+                value={form.collection_location}
+                onChange={(e) => setField('collection_location', e.target.value)}
+                placeholder="e.g. Farm gate, Vemgal village"
+              />
+            </Field>
+            <Field label="Quality analysis" className="sm:col-span-2" hint="Optional — only your completed analyses for this crop are shown. AI grades are not a laboratory certificate.">
               <Select
-                id="listing-status"
-                value={form.status}
-                onChange={(e) => setField('status', e.target.value)}
-                options={STATUS_OPTIONS}
+                id="listing-quality"
+                value={form.quality_analysis_id}
+                onChange={(e) => setField('quality_analysis_id', e.target.value)}
+                options={qualityOptions}
               />
             </Field>
+            {!editingId && (
+              <Field label="Availability status">
+                <Select
+                  id="listing-status"
+                  value={form.status}
+                  onChange={(e) => setField('status', e.target.value)}
+                  options={STATUS_OPTIONS}
+                />
+              </Field>
+            )}
+            <Field label="Produce photos" className="sm:col-span-2" hint="JPEG, PNG or WebP. Up to 8 images; uploaded after you save.">
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#CFE0D5] bg-white px-3 py-2.5 text-xs font-semibold text-[#1E4A34] hover:border-[#A9C7B7]">
+                <ImagePlus className="h-4 w-4 text-[#4F8B68]" />
+                <span>{pendingImages.length > 0 ? `${pendingImages.length} photo(s) selected` : 'Choose photos'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []).slice(0, 8);
+                    setPendingImages(files);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {pendingImages.length > 0 && (
+                <ul className="mt-2 space-y-1 text-[11px] text-[#527663]">
+                  {pendingImages.map((file, index) => (
+                    <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2">
+                      <span className="truncate">{file.name}</span>
+                      <button
+                        type="button"
+                        className="text-[#B91C1C]"
+                        onClick={() => setPendingImages((prev) => prev.filter((_, i) => i !== index))}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Field>
+            {editingId != null &&
+              (() => {
+                const current = listings.find((item) => item.id === editingId);
+                if (!current || current.image_paths.length === 0) return null;
+                return (
+                  <div className="sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#527663]">Attached photos</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {current.image_paths.map((path, index) => (
+                        <span
+                          key={`${path}-${index}`}
+                          className="flex max-w-full items-center gap-2 rounded-lg border border-[#DFEBE3] bg-white px-2.5 py-1.5 text-[11px] text-[#3D5B4B]"
+                        >
+                          <span className="max-w-[180px] truncate">{path.split(/[\\/]/).pop()}</span>
+                          <button
+                            type="button"
+                            aria-label="Remove image"
+                            className="text-[#B91C1C]"
+                            onClick={() => void removeImage(current, index)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             <Field label="Notes" className="sm:col-span-2">
               <Textarea
                 id="listing-notes"
@@ -525,8 +788,8 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
             </Field>
 
             <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
-              <Button type="submit" loading={saving}>
-                {editingId ? 'Save changes' : 'Create listing'}
+              <Button type="submit" loading={saving || uploadingImage}>
+                {editingId ? 'Save changes' : 'Save listing'}
               </Button>
               <Button type="button" variant="outline" onClick={closeForm}>
                 Cancel
@@ -579,9 +842,12 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                       {statusChip(listing.status)}
                     </div>
                     <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
-                      {cropName(listing.crop_id)}
+                      {listing.title || cropName(listing.crop_id)}
                       {listing.variety ? <span className="font-bold text-[#527663]"> · {listing.variety}</span> : null}
                     </p>
+                    {listing.title && (
+                      <p className="mt-0.5 text-[11px] text-[#527663]">{cropName(listing.crop_id)}</p>
+                    )}
                     <p className="mt-0.5 text-[11px] text-[#527663]">
                       Available: <strong className="text-[#0D3B23]">{formatQuantity(listing)}</strong>
                       {listing.harvest_date && (
@@ -592,24 +858,91 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                         </>
                       )}
                     </p>
+                    {(listing.available_from || listing.available_until) && (
+                      <p className="mt-0.5 text-[11px] text-[#527663]">
+                        Window: {listing.available_from ? formatDate(listing.available_from) : 'now'} →{' '}
+                        {listing.available_until ? formatDate(listing.available_until) : 'open ended'}
+                      </p>
+                    )}
+                    {(listing.village || listing.collection_location || listing.state) && (
+                      <p className="mt-0.5 text-[11px] text-[#527663]">
+                        {[listing.village, listing.district, listing.state].filter(Boolean).join(', ')}
+                        {listing.collection_location ? ` · Collection: ${listing.collection_location}` : ''}
+                      </p>
+                    )}
                     <p className="mt-0.5 text-[11px] text-[#527663]">
                       Grade: {listing.grade ?? 'Not graded'} · Freshness:{' '}
                       {listing.freshness_label ?? 'Not supplied'}
-                      {listing.asking_price_per_kg != null && (
+                      {(listing.price_original != null || listing.asking_price_per_kg != null) && (
                         <>
                           {' · '}
-                          Expected price: <strong className="text-[#0D3B23]">₹{listing.asking_price_per_kg} / kg</strong>
+                          Price:{' '}
+                          <strong className="text-[#0D3B23]">
+                            ₹{listing.price_original ?? listing.asking_price_per_kg}{' '}
+                            {listing.price_unit === 'INR_per_quintal'
+                              ? '/ quintal'
+                              : listing.price_unit === 'INR_per_tonne'
+                                ? '/ tonne'
+                                : '/ kg'}
+                          </strong>
+                          {listing.price_original != null && listing.asking_price_per_kg != null && (
+                            <span className="text-[#527663]"> (₹{listing.asking_price_per_kg}/kg equivalent)</span>
+                          )}
                         </>
                       )}
                     </p>
+                    {listing.quality && (
+                      <p className="mt-0.5 text-[11px] text-[#527663]">
+                        <Sparkles className="inline h-3 w-3 text-[#4F8B68]" /> AI quality scan{' '}
+                        {listing.quality.analysis_code} · {listing.quality.grade ?? 'ungraded'} ·{' '}
+                        {listing.quality.freshness ?? 'freshness unavailable'}
+                        <span className="ml-1 rounded bg-[#FEF3C7] px-1 py-0.5 text-[9px] font-bold uppercase text-[#92400E]">
+                          not lab verified
+                        </span>
+                      </p>
+                    )}
+                    {listing.image_paths.length > 0 && (
+                      <p className="mt-0.5 text-[11px] text-[#527663]">
+                        {listing.image_paths.length} photo{listing.image_paths.length === 1 ? '' : 's'} attached
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {editingId !== listing.id && (
+                    {(listing.status === 'draft' ||
+                      listing.status === 'published' ||
+                      listing.status === 'active' ||
+                      listing.status === 'partially_available') && (
                       <Button size="sm" variant="outline" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(listing)}>
                         Edit
                       </Button>
                     )}
-                    {(listing.status === 'active' || listing.status === 'partially_available') && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      icon={<History className="h-3.5 w-3.5" />}
+                      onClick={() => void openHistory(listing)}
+                    >
+                      History
+                    </Button>
+                    {listing.status === 'draft' && (
+                      <Button
+                        size="sm"
+                        icon={<Send className="h-3.5 w-3.5" />}
+                        onClick={() =>
+                          void runListingAction(
+                            listing.id,
+                            '/publish',
+                            `Listing ${listing.listing_code} published.`,
+                            { version: listing.version },
+                          )
+                        }
+                      >
+                        Publish
+                      </Button>
+                    )}
+                    {(listing.status === 'published' ||
+                      listing.status === 'active' ||
+                      listing.status === 'partially_available') && (
                       <>
                         <Button
                           size="sm"
@@ -624,6 +957,20 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                           size="sm"
                           variant="danger"
                           onClick={() =>
+                            void runListingAction(
+                              listing.id,
+                              '/withdraw',
+                              `Listing ${listing.listing_code} withdrawn.`,
+                              { version: listing.version },
+                            )
+                          }
+                        >
+                          Withdraw
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
                             void runListingAction(listing.id, '/deactivate', `Listing ${listing.listing_code} deactivated.`)
                           }
                         >
@@ -631,10 +978,11 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                         </Button>
                       </>
                     )}
-                    {['draft', 'withdrawn', 'inactive', 'expired'].includes(listing.status) && (
+                    {['withdrawn', 'inactive'].includes(listing.status) && (
                       <Button
                         size="sm"
                         variant="secondary"
+                        icon={<Undo2 className="h-3.5 w-3.5" />}
                         onClick={() =>
                           void runListingAction(listing.id, '/activate', `Listing ${listing.listing_code} reactivated.`)
                         }
@@ -717,6 +1065,42 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         onOpenContracts={() => onNavigate('contracts')}
       />
 
+      {/* Listing history modal */}
+      <Modal
+        isOpen={historyFor != null}
+        onClose={() => setHistoryFor(null)}
+        title="Listing history"
+        subtitle={historyFor ? `${historyFor.listing_code} · every lifecycle change is kept` : undefined}
+      >
+        {historyLoading ? (
+          <LoadingState />
+        ) : historyError ? (
+          <ErrorState title="Could not load history" message={historyError} />
+        ) : !history || history.events.length === 0 ? (
+          <p className="text-xs text-[#527663]">No history recorded yet.</p>
+        ) : (
+          <ol className="space-y-3">
+            {history.events.map((event) => (
+              <li key={event.id} className="rounded-xl border border-[#DFEBE3] bg-[#FAFDFB] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#0B3D23]">{event.action.replace(/_/g, ' ')}</span>
+                  <span className="text-[10px] text-[#527663]">{formatDate(event.created_at)}</span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#527663]">
+                  {event.from_status ? `${event.from_status} → ` : ''}
+                  {event.to_status ?? 'updated'}
+                  {event.actor_role ? ` · ${event.actor_role}` : ''}
+                  {event.reason ? ` · ${event.reason}` : ''}
+                </p>
+                {event.changes && (
+                  <p className="mt-1 break-words font-mono text-[10px] text-[#64806F]">{event.changes}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </Modal>
+
       {/* Decline request modal */}
       <Modal
         isOpen={declineFor != null}
@@ -744,9 +1128,10 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         <span className="flex items-start gap-2">
           <Sparkles className="mt-px h-3.5 w-3.5 shrink-0 text-[#4F8B68]" />
           <span>
-            Listings you create here are farmer-entered declarations. AI quality grades are only attached through a
-            saved quality scan, never invented for a listing. Buyer discovery shows listings that are active or
-            partially available, and hides sold, inactive or expired ones.
+            Listings you create here are farmer-entered declarations. A quality scan is only attached when you
+            explicitly select one of your own completed analyses; AI grades are not a laboratory certificate or a
+            food-safety verification. Public discovery shows only published listings whose availability window is
+            still open, and hides drafts, withdrawn, sold and expired lots.
           </span>
         </span>
       </Notice>

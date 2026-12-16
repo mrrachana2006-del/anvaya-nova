@@ -7,17 +7,19 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func, or_, update
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from backend.app.config import settings
+from backend.app.core.audit import record_audit
 from backend.app.core.security import (
     TokenError,
     create_access_token,
     create_refresh_token,
     decode_token,
     hash_password,
+    new_refresh_family_id,
     token_hash,
     verify_password,
 )
@@ -31,12 +33,14 @@ from backend.app.database.domain.identity import (
     User,
 )
 from backend.app.database.models import CropModel
+from backend.app.database.schema import is_valid_family_id
 from backend.app.schemas.auth import (
     BuyerRegisterRequest,
     FarmerRegisterRequest,
     TokenResponse,
     UserOut,
 )
+from backend.app.services.notifications_service import NotificationService
 
 logger = logging.getLogger("anvaya_nova_auth")
 
@@ -82,14 +86,28 @@ def _email_taken(db: Session, email: str) -> bool:
     return db.query(User.id).filter(func.lower(User.email) == email.lower()).first() is not None
 
 
-def _issue_tokens(db: Session, user: User, *, ip: str | None = None, agent: str | None = None) -> TokenResponse:
+def _issue_tokens(
+    db: Session,
+    user: User,
+    *,
+    family_id: str | None = None,
+    ip: str | None = None,
+    agent: str | None = None,
+) -> TokenResponse:
+    """Issue an access/refresh pair. A login starts a new family; rotation reuses the existing one.
+
+    The caller owns the surrounding transaction: this function commits the current unit of work, so
+    an atomic rotation's conditional UPDATE and replacement INSERT land in the same commit.
+    """
+    family = family_id or new_refresh_family_id()
     access = create_access_token(
         subject=str(user.id), role=user.role.value, extra={"name": user.full_name}
     )
-    refresh, jti, expires = create_refresh_token(subject=str(user.id))
+    refresh, jti, expires = create_refresh_token(subject=str(user.id), family_id=family)
     db.add(
         RefreshToken(
             user_id=user.id,
+            family_id=family,
             jti=jti,
             token_fingerprint=token_hash(refresh),
             expires_at=expires.replace(tzinfo=None),
@@ -227,6 +245,11 @@ def register_buyer(
             db.add(profile)
             db.flush()
 
+            commodities = []
+            for raw in payload.supported_commodities or []:
+                value = str(raw).strip()
+                if value and value not in commodities:
+                    commodities.append(value)
             db.add(
                 Industry(
                     buyer_id=profile.id,
@@ -237,8 +260,23 @@ def register_buyer(
                     district=payload.district,
                     pin_code=payload.pin_code,
                     annual_capacity_mt=payload.annual_capacity_mt,
+                    business_registration_number=payload.business_registration_number,
+                    business_registration_type=payload.business_registration_type,
+                    gstin=payload.gstin,
+                    supported_commodities=",".join(commodities) or None,
+                    processing_capacity_note=payload.processing_capacity_note,
                 )
             )
+            db.flush()
+            industry = (
+                db.query(Industry)
+                .filter(Industry.buyer_id == profile.id)
+                .first()
+            )
+            if industry is not None:
+                NotificationService.notify_industry_review_pending(
+                    db, industry, actor=None, source="registration"
+                )
             db.commit()
             db.refresh(user)
             logger.info("Registered buyer account %s (%s)", user.email, profile.buyer_code)
@@ -283,39 +321,208 @@ def authenticate(
     return _issue_tokens(db, user, ip=ip, agent=agent)
 
 
+_LEGACY_FAMILY_PREFIX = "legacy-"
+
+
+def _refresh_error(code: str, message: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail={"code": code, "message": message},
+    )
+
+
+def _audit_refresh(
+    db: Session,
+    *,
+    action: str,
+    user: User,
+    family_id: str,
+    outcome: str,
+    **extra: object,
+) -> None:
+    """Append a security audit row. Only opaque identifiers are recorded, never token values."""
+    metadata = {"family_id": family_id, "outcome": outcome}
+    metadata.update(extra)
+    record_audit(
+        db,
+        action=action,
+        user=user,
+        entity_type="refresh_token_family",
+        entity_id=family_id,
+        metadata=metadata,
+    )
+
+
+def _family_for_refresh(record: RefreshToken, payload: dict) -> str | None:
+    """Return the effective family ID, or None when the token cannot be trusted.
+
+    Two formats are legitimate: a ``fam_`` family minted by ``new_refresh_family_id``
+    (always accompanied by a matching ``fam`` JWT claim) and a backfilled
+    ``legacy-<user_id>-`` family whose JWT predates SEC-04 and therefore has no
+    claim. Anything else - a missing, malformed, user-mismatched or non-
+    canonical value - is rejected. This deliberately never fabricates a family
+    identifier, so an unbackfilled or corrupt row cannot create a token family
+    that would later fail the 0019 data invariant.
+    """
+    stored = record.family_id
+    claim = payload.get("fam")
+
+    if not is_valid_family_id(stored, record.user_id):
+        return None
+
+    if claim is None:
+        # Only a genuine backfilled legacy family may omit the claim.
+        return stored if stored.startswith(_LEGACY_FAMILY_PREFIX) else None
+
+    if not isinstance(claim, str) or claim != stored:
+        return None
+    return stored
+
+
+def _reject_replay(
+    db: Session, record: RefreshToken, user: User, family_id: str, now: datetime
+) -> None:
+    """Revoke every still-active token in the family, audit the event, then reject with 401."""
+    result = db.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.user_id == user.id,
+            RefreshToken.family_id == family_id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        .values(revoked_at=now)
+        .execution_options(synchronize_session=False)
+    )
+    revoked = result.rowcount or 0
+
+    _audit_refresh(
+        db,
+        action="auth.refresh.replay",
+        user=user,
+        family_id=family_id,
+        outcome="rejected",
+        revoked_tokens=revoked,
+    )
+    if revoked:
+        _audit_refresh(
+            db,
+            action="auth.refresh.family_revoked",
+            user=user,
+            family_id=family_id,
+            outcome="revoked",
+            revoked_tokens=revoked,
+        )
+    db.commit()
+    raise _refresh_error(
+        "refresh_replay", "This session has been invalidated. Please sign in again."
+    )
+
+
 def refresh_session(db: Session, refresh_token: str, *, ip: str | None = None, agent: str | None = None) -> TokenResponse:
     try:
         payload = decode_token(refresh_token, expected_type="refresh")
     except TokenError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "invalid_refresh_token", "message": str(exc)},
-        ) from exc
+        raise _refresh_error("invalid_refresh_token", str(exc)) from exc
 
-    record = db.query(RefreshToken).filter(RefreshToken.jti == payload.get("jti")).first()
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    if record is None or record.revoked_at is not None or record.expires_at <= now:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "refresh_revoked", "message": "This session is no longer valid. Please sign in again."},
+    jti = payload.get("jti")
+    record = db.query(RefreshToken).filter(RefreshToken.jti == jti).first()
+    if record is None:
+        raise _refresh_error(
+            "invalid_refresh_token", "This session is no longer valid. Please sign in again."
         )
+
+    if str(record.user_id) != str(payload.get("sub")):
+        raise _refresh_error("refresh_mismatch", "Refresh token mismatch.")
+
     if record.token_fingerprint != token_hash(refresh_token):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "refresh_mismatch", "message": "Refresh token mismatch."},
-        )
+        raise _refresh_error("refresh_mismatch", "Refresh token mismatch.")
 
     user = db.get(User, record.user_id)
     if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "account_unavailable", "message": "Account is unavailable."},
+        raise _refresh_error("account_unavailable", "Account is unavailable.")
+
+    family_id = _family_for_refresh(record, payload)
+    if family_id is None:
+        _audit_refresh(
+            db,
+            action="auth.refresh.reject",
+            user=user,
+            family_id=record.family_id or "unknown",
+            outcome="rejected",
+            reason="family_claim_mismatch",
+        )
+        db.commit()
+        raise _refresh_error(
+            "refresh_family_mismatch",
+            "This session is no longer valid. Please sign in again.",
         )
 
-    # Rotate: revoke the presented token before issuing a new pair.
-    record.revoked_at = now
-    db.commit()
-    return _issue_tokens(db, user, ip=ip, agent=agent)
+    # ``_family_for_refresh`` never returns a fabricated family, so there is
+    # nothing to lazily repair here: an unbackfilled row is rejected above.
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    if record.revoked_at is not None:
+        _reject_replay(db, record, user, family_id, now)
+
+    if record.expires_at <= now:
+        raise _refresh_error("refresh_expired", "This session has expired. Please sign in again.")
+
+    # Atomic rotation: only one concurrent request can flip revoked_at from NULL. The replacement
+    # row and audit entry are written in the same transaction/commit as this conditional update.
+    try:
+        result = db.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.id == record.id,
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > now,
+            )
+            .values(revoked_at=now)
+            .execution_options(synchronize_session=False)
+        )
+        rotated = (result.rowcount or 0) == 1
+    except OperationalError:
+        # SQLite write contention: another request holds the writer lock. Roll back so no partial
+        # replacement survives, then decide from the now-committed state.
+        db.rollback()
+        fresh = db.query(RefreshToken).filter(RefreshToken.jti == jti).first()
+        if fresh is not None and fresh.revoked_at is not None:
+            _reject_replay(db, fresh, user, fresh.family_id or family_id, now)
+        raise _refresh_error(
+            "refresh_contended",
+            "This session could not be refreshed. Please sign in again.",
+        )
+
+    if not rotated:
+        db.rollback()
+        fresh = db.query(RefreshToken).filter(RefreshToken.jti == jti).first()
+        if fresh is None:
+            raise _refresh_error(
+                "invalid_refresh_token", "This session is no longer valid. Please sign in again."
+            )
+        if fresh.revoked_at is not None:
+            _reject_replay(db, fresh, user, fresh.family_id or family_id, now)
+        if fresh.expires_at <= now:
+            raise _refresh_error(
+                "refresh_expired", "This session has expired. Please sign in again."
+            )
+        raise _refresh_error(
+            "refresh_contended",
+            "This session could not be refreshed. Please sign in again.",
+        )
+
+    _audit_refresh(
+        db,
+        action="auth.refresh.rotate",
+        user=user,
+        family_id=family_id,
+        outcome="rotated",
+    )
+    return _issue_tokens(
+        db, user, family_id=family_id, ip=ip, agent=agent
+    )
 
 
 def revoke_session(db: Session, user: User, refresh_token: str | None) -> int:

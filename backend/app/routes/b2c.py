@@ -11,7 +11,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from backend.app.core.audit import record_audit
-from backend.app.core.deps import AdminUser, DbSession, FarmerUser
+from backend.app.core.deps import AdminUser, DbSession, FarmerUser, Pagination
 from backend.app.schemas.b2c import (
     CatalogueEntry,
     CatalogueResponse,
@@ -158,8 +158,10 @@ def deactivate_reference_price(
 # Farmer: catalogue
 # --------------------------------------------------------------------------- #
 @router.get("/catalogue", response_model=CatalogueResponse)
-def list_catalogue(db: DbSession, user: FarmerUser):
-    return CatalogueService.entries(db, user.id)
+def list_catalogue(db: DbSession, user: FarmerUser, pagination: Pagination):
+    return CatalogueService.entries(
+        db, user.id, pagination.page, pagination.page_size
+    )
 
 
 @router.get("/catalogue/{listing_id}", response_model=CatalogueEntry)

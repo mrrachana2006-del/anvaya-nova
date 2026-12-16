@@ -1,0 +1,22 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ragiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#EFEBE9"/>
+      <stop offset="50%" style="stop-color:#D7CCC8"/>
+      <stop offset="100%" style="stop-color:#BCAAA4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ragiGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#5D4037" text-anchor="middle">🌾 Ragi</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#6D4C41" text-anchor="middle">Finger millet grains</text>
+  <circle cx="200" cy="350" r="8" fill="#795548" opacity="0.8"/>
+  <circle cx="220" cy="345" r="7" fill="#795548" opacity="0.8"/>
+  <circle cx="240" cy="350" r="8" fill="#795548" opacity="0.8"/>
+  <circle cx="260" cy="345" r="7" fill="#795548" opacity="0.8"/>
+  <circle cx="280" cy="350" r="8" fill="#795548" opacity="0.8"/>
+  <circle cx="500" cy="350" r="8" fill="#795548" opacity="0.8"/>
+  <circle cx="520" cy="345" r="7" fill="#795548" opacity="0.8"/>
+  <circle cx="540" cy="350" r="8" fill="#795548" opacity="0.8"/>
+  <circle cx="560" cy="345" r="7" fill="#795548" opacity="0.8"/>
+  <circle cx="580" cy="350" r="8" fill="#795548" opacity="0.8"/>
+</svg>

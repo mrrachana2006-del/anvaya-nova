@@ -17,6 +17,7 @@ from backend.app.database.domain.agriculture import (  # noqa: F401
     FarmerStorageRecord,
     PostHarvestProtocol,
     ProduceListing,
+    ProduceListingEvent,
     QualityAnalysis,
     StorageInspection,
     StorageRecommendation,
@@ -35,12 +36,25 @@ from backend.app.database.domain.commerce import (  # noqa: F401
     Settlement,
     Transaction,
 )
+from backend.app.database.domain.enquiries import (  # noqa: F401
+    IndustryEnquiry,
+    IndustryEnquiryEvent,
+)
+from backend.app.database.domain.negotiations import (  # noqa: F401
+    EnquiryNegotiation,
+    EnquiryNegotiationEvent,
+    EnquiryProposal,
+    ProcurementAgreement,
+    ProcurementAgreementEvent,
+)
 from backend.app.database.domain.identity import (  # noqa: F401
     BuyerProfile,
     FarmerCrop,
     FarmerProfile,
     Industry,
     IndustryRequirement,
+    IndustryRequirementEvent,
+    IndustryVerificationEvent,
     RefreshToken,
     User,
 )
@@ -69,6 +83,16 @@ __all__ = [
     "BuyerProfile",
     "Industry",
     "IndustryRequirement",
+    "IndustryRequirementEvent",
+    "IndustryVerificationEvent",
+    "IndustryEnquiry",
+    "IndustryEnquiryEvent",
+    # Stage 6.6 negotiation and agreements
+    "EnquiryNegotiation",
+    "EnquiryProposal",
+    "EnquiryNegotiationEvent",
+    "ProcurementAgreement",
+    "ProcurementAgreementEvent",
     # agriculture
     "CropVariety",
     "ProduceListing",

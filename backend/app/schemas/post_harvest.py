@@ -232,6 +232,13 @@ class StorageRecordOut(BaseModel):
     updated_at: datetime
 
 
+class StorageRecordListResponse(BaseModel):
+    total: int
+    page: int = 1
+    page_size: int = 20
+    items: List[StorageRecordOut]
+
+
 class StorageInspectionCreate(BaseModel):
     inspection_date: date
     observed_quality: Optional[str] = Field(default=None, max_length=255)

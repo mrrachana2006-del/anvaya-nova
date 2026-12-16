@@ -70,6 +70,10 @@ interface FormState {
   district: string;
   pin_code: string;
   annual_capacity_mt: string;
+  business_registration_number: string;
+  business_registration_type: string;
+  supported_commodities: string;
+  processing_capacity_note: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -88,6 +92,10 @@ const EMPTY_FORM: FormState = {
   district: '',
   pin_code: '',
   annual_capacity_mt: '',
+  business_registration_number: '',
+  business_registration_type: '',
+  supported_commodities: '',
+  processing_capacity_note: '',
 };
 
 function passwordChecks(password: string) {
@@ -146,6 +154,20 @@ export const RegisterBuyerPage: React.FC = () => {
       if (form.annual_capacity_mt.trim() && Number.isFinite(Number(form.annual_capacity_mt))) {
         payload.annual_capacity_mt = Number(form.annual_capacity_mt);
       }
+      if (form.business_registration_number.trim()) {
+        payload.business_registration_number = form.business_registration_number.trim();
+      }
+      if (form.business_registration_type.trim()) {
+        payload.business_registration_type = form.business_registration_type.trim();
+      }
+      if (form.processing_capacity_note.trim()) {
+        payload.processing_capacity_note = form.processing_capacity_note.trim();
+      }
+      const commodities = form.supported_commodities
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+      if (commodities.length) payload.supported_commodities = commodities;
 
       await registerBuyer(payload);
       toast.success('Buyer account created', {
@@ -258,6 +280,36 @@ export const RegisterBuyerPage: React.FC = () => {
               onChange={set('annual_capacity_mt')}
               placeholder="Optional"
               error={fieldErrors.annual_capacity_mt}
+            />
+            <Input
+              label="Business registration number"
+              value={form.business_registration_number}
+              onChange={set('business_registration_number')}
+              placeholder="CIN / Udyam / partnership registration"
+              hint="Stored for administrator verification. Never shown publicly."
+              error={fieldErrors.business_registration_number}
+            />
+            <Input
+              label="Registration type"
+              value={form.business_registration_type}
+              onChange={set('business_registration_type')}
+              placeholder="e.g. private_limited, partnership"
+              error={fieldErrors.business_registration_type}
+            />
+            <Input
+              label="Supported commodities"
+              value={form.supported_commodities}
+              onChange={set('supported_commodities')}
+              placeholder="Comma separated crop ids, e.g. crop_tomato, crop_onion"
+              hint="Use the platform crop ids your facility actually procures."
+              error={fieldErrors.supported_commodities}
+            />
+            <Input
+              label="Processing capacity detail"
+              value={form.processing_capacity_note}
+              onChange={set('processing_capacity_note')}
+              placeholder="e.g. 40 tonnes of fresh produce per day"
+              error={fieldErrors.processing_capacity_note}
             />
           </div>
         </fieldset>

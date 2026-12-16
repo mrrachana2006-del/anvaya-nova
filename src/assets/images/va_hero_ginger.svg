@@ -1,0 +1,18 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gingerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F3E5F5"/>
+      <stop offset="50%" style="stop-color:#E1BEE7"/>
+      <stop offset="100%" style="stop-color:#CE93D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#gingerGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#6A1B9A" text-anchor="middle">🫚 Ginger</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#7B1FA2" text-anchor="middle">Fresh rhizomes</text>
+  <path d="M 180 380 Q 200 340 220 380 Q 240 420 260 380 Q 280 340 300 380" stroke="#AB47BC" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M 185 375 Q 205 335 225 375 Q 245 415 265 375 Q 285 335 305 375" stroke="#BA68C8" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 380 380 Q 400 340 420 380 Q 440 420 460 380 Q 480 340 500 380" stroke="#AB47BC" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M 385 375 Q 405 335 425 375 Q 445 415 465 375 Q 485 335 505 375" stroke="#BA68C8" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 520 380 Q 540 340 560 380 Q 580 420 600 380 Q 620 340 640 380" stroke="#AB47BC" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M 525 375 Q 545 335 565 375 Q 585 415 605 375 Q 625 335 645 375" stroke="#BA68C8" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+</svg>

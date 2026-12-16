@@ -140,6 +140,9 @@ export const B2CSellingPage: React.FC = () => {
   const [entries, setEntries] = useState<CatalogueEntry[]>([]);
   const [channels, setChannels] = useState<RetailChannel[]>([]);
   const [catalogueNote, setCatalogueNote] = useState<string | null>(null);
+  const [catalogueTotal, setCatalogueTotal] = useState(0);
+  const [cataloguePage, setCataloguePage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -154,9 +157,14 @@ export const B2CSellingPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [catalogue, channelList] = await Promise.all([getCatalogue(), getChannels()]);
+      const [catalogue, channelList] = await Promise.all([
+        getCatalogue({ page: 1, page_size: 50 }),
+        getChannels(),
+      ]);
       setEntries(catalogue.items);
       setCatalogueNote(catalogue.note);
+      setCatalogueTotal(catalogue.total);
+      setCataloguePage(catalogue.page);
       setChannels(channelList.items);
       setSelectedId((current) => {
         if (current != null && catalogue.items.some((item) => item.listing_id === current)) {
@@ -172,6 +180,20 @@ export const B2CSellingPage: React.FC = () => {
       setLoading(false);
     }
   }, []);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const next = await getCatalogue({ page: cataloguePage + 1, page_size: 50 });
+      setEntries((previous) => [...previous, ...next.items]);
+      setCataloguePage(next.page);
+      setCatalogueTotal(next.total);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -332,6 +354,19 @@ export const B2CSellingPage: React.FC = () => {
                   }))}
                 />
               </Field>
+
+              {entries.length < catalogueTotal && (
+                <button
+                  type="button"
+                  onClick={() => void loadMore()}
+                  disabled={loadingMore}
+                  className="text-xs font-bold text-[#0D6F39] underline-offset-2 hover:underline disabled:opacity-50"
+                >
+                  {loadingMore
+                    ? 'Loading more lots…'
+                    : `Load more lots (${entries.length} of ${catalogueTotal})`}
+                </button>
+              )}
 
               {selected && (
                 <div className="grid gap-3 sm:grid-cols-3">

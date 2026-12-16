@@ -64,6 +64,36 @@ class ProduceListing(Base, TimestampMixin):
     )
     notes = sa.Column(sa.Text, nullable=True)
 
+    # ---- Stage 6.3 listing detail, lifecycle and concurrency ----------------
+    title = sa.Column(sa.String(200), nullable=True)
+    price_original = sa.Column(money(12), nullable=True)
+    price_unit = sa.Column(
+        sa.String(16), nullable=False, default="INR_per_kg", server_default="INR_per_kg"
+    )
+    available_from = sa.Column(sa.Date, nullable=True)
+    available_until = sa.Column(sa.Date, nullable=True, index=True)
+    village = sa.Column(sa.String(120), nullable=True)
+    collection_location = sa.Column(sa.String(255), nullable=True)
+    image_paths = sa.Column(sa.Text, nullable=True)  # JSON array of relative media paths
+    published_at = sa.Column(sa.DateTime, nullable=True)
+    withdrawn_at = sa.Column(sa.DateTime, nullable=True)
+    expired_at = sa.Column(sa.DateTime, nullable=True)
+    version = sa.Column(
+        sa.Integer, nullable=False, default=1, server_default="1"
+    )
+
+    quality_analysis = relationship(
+        "QualityAnalysis",
+        foreign_keys=[quality_analysis_id],
+        lazy="joined",
+    )
+    events = relationship(
+        "ProduceListingEvent",
+        back_populates="listing",
+        cascade="all, delete-orphan",
+        order_by="ProduceListingEvent.id",
+    )
+
     __table_args__ = (
         sa.CheckConstraint("quantity_kg >= 0", name="ck_listing_quantity_positive"),
         sa.CheckConstraint(
@@ -144,6 +174,32 @@ class AIPrediction(Base):
     __table_args__ = (
         sa.UniqueConstraint("analysis_id", "item_index", name="uq_prediction_analysis_item"),
     )
+
+
+class ProduceListingEvent(Base):
+    """Append-only produce listing lifecycle and edit history (Stage 6.3)."""
+
+    __tablename__ = "produce_listing_events"
+
+    id = sa.Column(sa.Integer, primary_key=True)
+    listing_id = sa.Column(
+        sa.Integer,
+        sa.ForeignKey("produce_listings.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    action = sa.Column(sa.String(32), nullable=False, index=True)
+    from_status = sa.Column(sa.String(24), nullable=True)
+    to_status = sa.Column(sa.String(24), nullable=True)
+    actor_user_id = sa.Column(
+        sa.Integer, sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    actor_role = sa.Column(sa.String(16), nullable=True)
+    reason = sa.Column(sa.Text, nullable=True)
+    changes = sa.Column(sa.Text, nullable=True)
+    created_at = sa.Column(sa.DateTime, nullable=False, default=utcnow, index=True)
+
+    listing = relationship("ProduceListing", back_populates="events")
 
 
 class StorageRecommendation(Base, TimestampMixin):
@@ -241,7 +297,13 @@ class FarmerStorageRecord(Base, TimestampMixin):
     listing_id = sa.Column(
         sa.Integer, sa.ForeignKey("produce_listings.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    crop_id = sa.Column(sa.String(64), sa.ForeignKey(CROP_FK), nullable=False, index=True)
+    # The deployed 0016 migration and every migrated database declare this
+    # foreign key as ON DELETE CASCADE. The metadata previously omitted the
+    # action, which made head verification demand an impossible SQLite table
+    # rebuild on otherwise-valid databases. Cascade is the historical truth.
+    crop_id = sa.Column(
+        sa.String(64), sa.ForeignKey(CROP_FK, ondelete="CASCADE"), nullable=False, index=True
+    )
     variety = sa.Column(sa.String(120), nullable=True)
     quantity_kg = sa.Column(money(12), nullable=False)
     harvest_date = sa.Column(sa.Date, nullable=True)

@@ -195,60 +195,59 @@ class SettlementService:
 
     @staticmethod
     def update(db: Session, user_id: int, code: str, payload: SettlementUpdate) -> Settlement:
+        """Update only farmer-owned bookkeeping metadata.
+
+        Deductions, totals and net payable are frozen at settlement creation:
+        they are derived from a confirmed contract/delivery and their linked
+        Transaction must never change afterwards.
+        """
         settlement = SettlementService.get_mine(db, user_id, code)
-        _session = object_session(settlement)
-        tx = _session.query(Transaction).filter(Transaction.id == settlement.transaction_id).first() if _session is not None else None
-        if payload.transport_charge is not None:
-            settlement.transport_charge = payload.transport_charge
-            tx.transport_charge = payload.transport_charge
-        if payload.processing_charge is not None:
-            settlement.processing_charge = payload.processing_charge
-            tx.processing_charge = payload.processing_charge
-        if payload.other_deductions is not None:
-            settlement.other_deductions = payload.other_deductions
-            tx.other_deductions = payload.other_deductions
+        immutable = {
+            "transport_charge": payload.transport_charge,
+            "processing_charge": payload.processing_charge,
+            "other_deductions": payload.other_deductions,
+        }
+        if any(value is not None for value in immutable.values()):
+            raise SettlementInvalidError(
+                "Deductions and payable amounts are immutable after settlement creation."
+            )
         if payload.remarks is not None:
             settlement.remarks = payload.remarks
-        # Recompute totals.
-        from decimal import Decimal, ROUND_HALF_UP
-
-        transport = Decimal(str(payload.transport_charge if payload.transport_charge is not None else settlement.transport_charge))
-        processing = Decimal(str(payload.processing_charge if payload.processing_charge is not None else settlement.processing_charge))
-        other = Decimal(str(payload.other_deductions if payload.other_deductions is not None else settlement.other_deductions))
-        # Apply overrides already set above on settlement; recompute from current settlement values.
-        transport = Decimal(str(settlement.transport_charge))
-        processing = Decimal(str(settlement.processing_charge))
-        other = Decimal(str(settlement.other_deductions))
-        deductions_total = (transport + processing + other).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        gross = Decimal(str(settlement.gross_amount))
-        net_payable = (gross - deductions_total).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        if net_payable < 0:
-            raise SettlementInvalidError("Net payable cannot be negative.")
-        settlement.deductions_total = deductions_total
-        settlement.net_payable = net_payable
-        tx.deductions_total = deductions_total
-        tx.net_payable = net_payable
         db.commit()
         db.refresh(settlement)
         return settlement
 
     @staticmethod
     def update_payment(db: Session, user_id: int, code: str, payload: SettlementPaymentUpdate) -> Settlement:
-        settlement = SettlementService.get_mine(db, user_id, code)
+        """Record payment bookkeeping for a settlement owned by the buyer."""
+        settlement = SettlementService.get_incoming(db, user_id, code)
+        if settlement.payment_verified and payload.payment_status != "paid":
+            raise SettlementInvalidError(
+                "Payment status cannot be changed after the farmer acknowledged receipt."
+            )
         settlement.payment_status = payload.payment_status
-        settlement.payment_reference = payload.payment_reference
+        settlement.payment_reference = payload.payment_reference.strip() if payload.payment_reference else None
         if payload.payment_date:
             try:
-                settlement.payment_date = datetime.fromisoformat(payload.payment_date)
-            except ValueError:
-                raise SettlementInvalidError("Invalid payment date.")
+                settlement.payment_date = datetime.fromisoformat(payload.payment_date.strip())
+            except ValueError as exc:
+                raise SettlementInvalidError("Invalid payment date.") from exc
+        else:
+            settlement.payment_date = None
         db.commit()
         db.refresh(settlement)
         return settlement
 
     @staticmethod
-    def verify_payment(db: Session, user_id: int, code: str) -> Settlement:
+    def acknowledge_receipt(db: Session, user_id: int, code: str) -> Settlement:
+        """Farmer acknowledges receipt after the buyer records payment as paid."""
         settlement = SettlementService.get_mine(db, user_id, code)
+        if settlement.payment_status != "paid":
+            raise SettlementInvalidError(
+                "Receipt can only be acknowledged after the buyer records the payment as paid."
+            )
+        if settlement.payment_verified:
+            return settlement
         settlement.payment_verified = True
         settlement.verified_at = _now()
         settlement.verified_by_user_id = user_id
@@ -355,6 +354,7 @@ class SettlementService:
             payment_date=_iso(settlement.payment_date),
             payment_verified=bool(settlement.payment_verified),
             verified_at=_iso(settlement.verified_at),
+            verified_by_user_id=settlement.verified_by_user_id,
             settlement_date=_iso(settlement.settlement_date),
             remarks=settlement.remarks,
             contract_code=contract.contract_code if contract is not None else None,

@@ -159,6 +159,8 @@ export interface CatalogueEntry {
 
 export interface CatalogueResponse {
   total: number;
+  page: number;
+  page_size: number;
   items: CatalogueEntry[];
   note: string | null;
 }

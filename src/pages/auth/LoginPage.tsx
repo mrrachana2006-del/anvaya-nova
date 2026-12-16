@@ -10,6 +10,8 @@ import { HOME_BY_ROLE, ROUTES } from '../../app/paths';
 
 interface LocationState {
   from?: string;
+  sessionExpired?: boolean;
+  reason?: string;
 }
 
 export const LoginPage: React.FC = () => {
@@ -25,7 +27,13 @@ export const LoginPage: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const from = (location.state as LocationState | null)?.from;
+  const locationState = location.state as LocationState | null;
+  const from = locationState?.from;
+  const sessionExpired = locationState?.sessionExpired === true;
+  const sessionExpiredMessage =
+    locationState?.reason === 'refresh_expired'
+      ? 'Your session expired. Please sign in again to continue.'
+      : 'Your session was ended for security reasons. Please sign in again to continue.';
 
   // A signed-in visitor who lands on /login goes straight to their home instead of seeing a form.
   useEffect(() => {
@@ -84,6 +92,14 @@ export const LoginPage: React.FC = () => {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        {sessionExpired && (
+          <div role="status" aria-live="polite">
+            <Notice tone="warning" title="Session expired">
+              {sessionExpiredMessage}
+            </Notice>
+          </div>
+        )}
+
         {formError && (
           <div role="alert">
             <Notice tone="warning" title="Could not sign in">

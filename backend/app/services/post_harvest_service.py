@@ -443,12 +443,22 @@ class PostHarvestService:
         return record
 
     @classmethod
-    def list_storage_records(cls, db, user_id):
+    def list_storage_records(cls, db, user_id, page: int = 1, page_size: int = 20):
         from backend.app.database.domain import FarmerProfile, FarmerStorageRecord
         farmer = db.query(FarmerProfile).filter(FarmerProfile.user_id == user_id).first()
         if farmer is None:
-            return []
-        return db.query(FarmerStorageRecord).filter(FarmerStorageRecord.farmer_id == farmer.id).order_by(FarmerStorageRecord.id.desc()).all()
+            return 0, []
+        query = db.query(FarmerStorageRecord).filter(
+            FarmerStorageRecord.farmer_id == farmer.id
+        )
+        total = query.count()
+        items = (
+            query.order_by(FarmerStorageRecord.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
+        return total, items
 
     @classmethod
     def get_storage_record(cls, db, user_id, record_id):

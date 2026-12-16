@@ -117,6 +117,10 @@ class BuyerRegisterRequest(BaseModel):
     district: Optional[str] = Field(default=None, max_length=64)
     pin_code: Optional[str] = None
     annual_capacity_mt: Optional[float] = Field(default=None, ge=0)
+    business_registration_number: Optional[str] = Field(default=None, max_length=128)
+    business_registration_type: Optional[str] = Field(default=None, max_length=64)
+    supported_commodities: list[str] = Field(default_factory=list, max_length=100)
+    processing_capacity_note: Optional[str] = Field(default=None, max_length=255)
 
     @field_validator("email")
     @classmethod

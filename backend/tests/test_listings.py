@@ -78,7 +78,7 @@ def test_create_and_list_mine(client, db):
     assert body["quantity_kg"] == 500.0
     assert body["grade"] == "A"
     assert body["freshness_label"] == "Fresh"
-    assert body["status"] == "active"
+    assert body["status"] == "published"
 
     r2 = client.get("/api/v1/listings/mine", headers=h)
     assert r2.status_code == 200

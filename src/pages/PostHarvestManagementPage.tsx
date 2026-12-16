@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Warehouse,
   Thermometer,
@@ -69,6 +69,8 @@ interface PostHarvestManagementPageProps {
 
 type TabId = 'storage' | 'shelf-life' | 'handling' | 'value-addition' | 'loss-reduction' | 'action-plan' | 'advisor';
 
+const STORAGE_PAGE_SIZE = 50;
+
 export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps> = ({
   currentLot,
   onNavigate,
@@ -97,6 +99,9 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
 
   // Storage monitoring state
   const [storageRecords, setStorageRecords] = useState<StorageRecordOut[]>([]);
+  const [storageTotal, setStorageTotal] = useState(0);
+  const [storagePage, setStoragePage] = useState(1);
+  const [storageLoading, setStorageLoading] = useState(false);
   const [srCrop, setSrCrop] = useState('crop_tomato');
   const [srQty, setSrQty] = useState('100');
   const [srStart, setSrStart] = useState(new Date().toISOString().slice(0, 10));
@@ -210,23 +215,47 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
     if (activeTab === 'advisor') void loadAdvisor();
   }, [activeTab, selectedCrop]);
 
-  // Load storage records
-  useEffect(() => {
-    listStorageRecords()
-      .then(setStorageRecords)
-      .catch(() => setStorageRecords([]));
+  const loadStorageRecords = useCallback(async (page: number, append = false) => {
+    setStorageLoading(true);
+    try {
+      const res = await listStorageRecords(page, STORAGE_PAGE_SIZE);
+      setStorageRecords((prev) => {
+        if (!append) return res.items;
+        // Offset pages can overlap if a record was created after the previous
+        // page was loaded. Never render the same storage record twice.
+        const seen = new Set(prev.map((record) => record.id));
+        return [...prev, ...res.items.filter((record) => !seen.has(record.id))];
+      });
+      setStorageTotal(res.total);
+      setStoragePage(res.page);
+    } catch {
+      if (!append) {
+        setStorageRecords([]);
+        setStorageTotal(0);
+      }
+    } finally {
+      setStorageLoading(false);
+    }
   }, []);
+
+  // Load the first page of storage records.
+  useEffect(() => {
+    void loadStorageRecords(1);
+  }, [loadStorageRecords]);
 
   const createStorageRec = async () => {
     setSrError(null);
     try {
-      const rec = await createStorageRecord({
+      await createStorageRecord({
         crop_id: srCrop,
         quantity_kg: Number(srQty) || 0,
         storage_start_date: srStart,
         storage_facility: srFacility || null,
       });
-      setStorageRecords((prev) => [rec, ...prev]);
+      // Re-read page 1 so the server remains the authority for both the row
+      // list and the total after the insert.
+      setStoragePage(1);
+      await loadStorageRecords(1);
     } catch (e: any) {
       setSrError(e?.message || 'Failed to create record');
     }
@@ -1801,11 +1830,26 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
         {storageRecords.length > 0 && (
           <div className="mt-3 space-y-2">
             {storageRecords.map((r) => (
-              <div key={r.id} className="border border-[#DDE8E1] rounded-xl p-3 text-xs">
+              <div key={r.id} data-testid="storage-record" data-record-id={r.id} className="border border-[#DDE8E1] rounded-xl p-3 text-xs">
                 <p className="font-medium">{r.record_code} — {r.crop_id} — {r.quantity_kg} kg — {r.status}</p>
                 <p className="text-[#4F7360]">Start: {r.storage_start_date} · Facility: {r.storage_facility || '—'}</p>
               </div>
             ))}
+            <div className="flex items-center justify-between text-[11px] text-[#4F7360]">
+              <span>
+                Showing {storageRecords.length} of {storageTotal} storage record{storageTotal === 1 ? '' : 's'}
+              </span>
+              {storageRecords.length < storageTotal && (
+                <button
+                  type="button"
+                  onClick={() => void loadStorageRecords(storagePage + 1, true)}
+                  disabled={storageLoading}
+                  className="px-3 py-1 rounded-lg border border-[#CFE3D6] text-[#0D472B] font-bold disabled:opacity-50"
+                >
+                  {storageLoading ? 'Loading…' : 'Load more'}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

@@ -7,6 +7,8 @@ batch summary statistics, and endpoint error handling.
 import io
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+
 from PIL import Image
 
 # Ensure project root is in sys.path
@@ -17,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import pytest  # type: ignore
 from fastapi import HTTPException, UploadFile  # type: ignore
 
+from backend.app.database.domain.enums import UserRole  # type: ignore
 from backend.app.services.vision_service import (
     VisionImageValidator,
     get_vision_pipeline,
@@ -28,6 +31,9 @@ from backend.app.schemas.vision import VisionInferenceResponse
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 SAMPLE_TOMATO_PATH = FIXTURES_DIR / "sample_tomato.jpg"
 MULTI_TOMATO_PATH = FIXTURES_DIR / "multi_tomato.png"
+
+# Direct invocation (outside FastAPI) still needs an authenticated farmer principal.
+FARMER_USER = SimpleNamespace(role=UserRole.FARMER, is_active=True)
 
 
 def create_synthetic_image(width: int = 300, height: int = 300, color: tuple = (240, 240, 240)) -> bytes:
@@ -75,9 +81,10 @@ def test_validator_rejects_undersized():
 
 
 def test_validator_rejects_oversized():
-    """Confirms validator rejects payloads exceeding 15MB size limit."""
+    """Confirms validator rejects payloads exceeding the configured upload limit."""
+    limit_mb = MAX_IMAGE_BYTES // (1024 * 1024)
     oversized_dummy = b"0" * (MAX_IMAGE_BYTES + 10)
-    with pytest.raises(ValueError, match="exceeds maximum allowed limit of 15 MB"):
+    with pytest.raises(ValueError, match=rf"exceeds maximum allowed limit of {limit_mb} MB"):
         VisionImageValidator.validate_and_decode(oversized_dummy)
 
 
@@ -111,7 +118,7 @@ def test_inference_endpoint_empty_file():
     """Verifies that empty file upload raises 400 Bad Request."""
     empty_upload = UploadFile(file=io.BytesIO(b""), filename="empty.jpg")
     with pytest.raises(HTTPException) as exc_info:
-        run_vision_inference(file=empty_upload)
+        run_vision_inference(user=FARMER_USER, file=empty_upload)
     assert exc_info.value.status_code == 400
     assert "empty" in exc_info.value.detail.lower()
 
@@ -120,7 +127,7 @@ def test_inference_endpoint_corrupted_file():
     """Verifies that corrupted file upload raises 400 Bad Request."""
     corrupted_upload = UploadFile(file=io.BytesIO(b"MALFORMED_BYTES"), filename="corrupt.jpg")
     with pytest.raises(HTTPException) as exc_info:
-        run_vision_inference(file=corrupted_upload)
+        run_vision_inference(user=FARMER_USER, file=corrupted_upload)
     assert exc_info.value.status_code == 400
     assert "not a valid or readable image" in exc_info.value.detail.lower()
 
@@ -130,7 +137,7 @@ def test_inference_endpoint_undersized_file():
     tiny_bytes = create_synthetic_image(120, 120)
     tiny_upload = UploadFile(file=io.BytesIO(tiny_bytes), filename="tiny.jpg")
     with pytest.raises(HTTPException) as exc_info:
-        run_vision_inference(file=tiny_upload)
+        run_vision_inference(user=FARMER_USER, file=tiny_upload)
     assert exc_info.value.status_code == 400
     assert "too low" in exc_info.value.detail.lower()
 
@@ -144,6 +151,7 @@ def test_inference_endpoint_no_detections():
     blank_upload = UploadFile(file=io.BytesIO(blank_bytes), filename="blank.jpg")
     
     result = run_vision_inference(
+        user=FARMER_USER,
         file=blank_upload,
         confidence_threshold=0.50,
     )
@@ -173,6 +181,7 @@ def test_inference_endpoint_real_tomato():
 
     sample_upload = UploadFile(file=io.BytesIO(img_bytes), filename="sample_tomato.jpg")
     result = run_vision_inference(
+        user=FARMER_USER,
         file=sample_upload,
         crop_id="crop_tomato",
         grading_standard_id="agmark_tomato_2008",
@@ -226,6 +235,7 @@ def test_inference_endpoint_multi_tomato():
 
     multi_upload = UploadFile(file=io.BytesIO(img_bytes), filename="multi_tomato.png")
     result = run_vision_inference(
+        user=FARMER_USER,
         file=multi_upload,
         confidence_threshold=0.25,
     )

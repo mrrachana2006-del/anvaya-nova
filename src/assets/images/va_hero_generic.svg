@@ -1,0 +1,21 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="genericGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F5E9"/>
+      <stop offset="50%" style="stop-color:#C8E6C9"/>
+      <stop offset="100%" style="stop-color:#A5D6A7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#genericGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#2E7D32" text-anchor="middle">🌱 Crops</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#388E3C" text-anchor="middle">Agricultural produce</text>
+  <g fill="#4CAF50" opacity="0.7">
+    <ellipse cx="150" cy="350" rx="25" ry="40"/>
+    <ellipse cx="200" cy="350" rx="30" ry="40"/>
+    <ellipse cx="250" cy="350" rx="25" ry="40"/>
+    <ellipse cx="400" cy="350" rx="30" ry="45"/>
+    <ellipse cx="550" cy="350" rx="28" ry="42"/>
+    <ellipse cx="650" cy="350" rx="25" ry="40"/>
+  </g>
+  <text x="400" y="380" font-family="system-ui, sans-serif" font-size="16" fill="#2E7D32" text-anchor="middle" opacity="0.8">Select a crop to view value-addition recommendations</text>
+</svg>

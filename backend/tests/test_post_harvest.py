@@ -109,7 +109,9 @@ def test_storage_record_create_and_list(client, farmer_account):
         "/api/v1/post-harvest/storage-records", headers=farmer_account["headers"]
     )
     assert listing.status_code == 200
-    assert any(r["id"] == rec["id"] for r in listing.json())
+    body = listing.json()
+    assert body["total"] >= 1
+    assert any(r["id"] == rec["id"] for r in body["items"])
 
 
 def test_storage_record_requires_authentication(client):

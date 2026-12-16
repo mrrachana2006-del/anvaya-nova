@@ -1,0 +1,18 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="onionGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FCE4EC"/>
+      <stop offset="50%" style="stop-color:#F8BBD0"/>
+      <stop offset="100%" style="stop-color:#F48FB1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#onionGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#AD1457" text-anchor="middle">🧅 Onion</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#C2185B" text-anchor="middle">Purple bulbs</text>
+  <ellipse cx="200" cy="340" rx="35" ry="40" fill="#E91E63" opacity="0.7" stroke="#AD1457" stroke-width="2"/>
+  <ellipse cx="200" cy="310" rx="20" ry="8" fill="#F8BBD0"/>
+  <ellipse cx="400" cy="340" rx="40" ry="45" fill="#E91E63" opacity="0.7" stroke="#AD1457" stroke-width="2"/>
+  <ellipse cx="400" cy="305" rx="22" ry="8" fill="#F8BBD0"/>
+  <ellipse cx="600" cy="340" rx="38" ry="42" fill="#E91E63" opacity="0.7" stroke="#AD1457" stroke-width="2"/>
+  <ellipse cx="600" cy="310" rx="20" ry="8" fill="#F8BBD0"/>
+</svg>

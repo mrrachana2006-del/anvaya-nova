@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.database.domain.agriculture import ProduceListing
@@ -503,42 +504,138 @@ class EstimateService:
 
 class CatalogueService:
     @staticmethod
-    def entries(db: Session, user_id: int) -> CatalogueResponse:
-        from backend.app.database.models import CropModel
-
+    def entries(
+        db: Session, user_id: int, page: int = 1, page_size: int = 20
+    ) -> CatalogueResponse:
         farmer = _farmer(db, user_id)
         if farmer is None:
-            return CatalogueResponse(total=0, items=[], note=EMPTY_REFERENCE_NOTE)
+            return CatalogueResponse(
+                total=0,
+                page=page,
+                page_size=page_size,
+                items=[],
+                note=EMPTY_REFERENCE_NOTE,
+            )
 
+        query = db.query(ProduceListing).filter(
+            ProduceListing.farmer_id == farmer.id
+        )
+        total = query.count()
         listings = (
-            db.query(ProduceListing)
-            .filter(ProduceListing.farmer_id == farmer.id)
-            .order_by(ProduceListing.created_at.desc())
+            query.order_by(ProduceListing.created_at.desc(), ProduceListing.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
             .all()
         )
+        items = CatalogueService._build_entries(db, listings)
+        note = (
+            None
+            if total
+            else "No produce listings yet. Create a listing before planning a direct sale."
+        )
+        return CatalogueResponse(
+            total=total, page=page, page_size=page_size, items=items, note=note
+        )
+
+    @staticmethod
+    def _build_entries(
+        db: Session, listings: List[ProduceListing]
+    ) -> List[CatalogueEntry]:
+        """Build catalogue entries with batched reference/plan lookups (no N+1)."""
+        from backend.app.database.models import CropModel
+
+        if not listings:
+            return []
+
         crop_ids = {listing.crop_id for listing in listings}
         crop_names = {
             row.crop_id: row.common_name
             for row in db.query(CropModel).filter(CropModel.crop_id.in_(crop_ids)).all()
-        } if crop_ids else {}
+        }
+
+        # Rank in SQL: top five per (crop, normalised grade) for the exact-grade
+        # lookup, plus the crop-level top five used as the no-grade fallback.
+        # This bounds the reference read by the number of crops/grades on the
+        # page instead of loading every active reference for each crop.
+        grade_rank = func.row_number().over(
+            partition_by=(
+                RetailPriceReference.crop_id,
+                func.upper(RetailPriceReference.grade),
+            ),
+            order_by=(
+                RetailPriceReference.observed_on.desc(),
+                RetailPriceReference.id.desc(),
+            ),
+        ).label("grade_rank")
+        crop_rank = func.row_number().over(
+            partition_by=RetailPriceReference.crop_id,
+            order_by=(
+                RetailPriceReference.observed_on.desc(),
+                RetailPriceReference.id.desc(),
+            ),
+        ).label("crop_rank")
+        ranked = (
+            db.query(
+                RetailPriceReference.id.label("id"),
+                grade_rank,
+                crop_rank,
+            )
+            .filter(
+                RetailPriceReference.is_active.is_(True),
+                RetailPriceReference.crop_id.in_(crop_ids),
+            )
+            .subquery()
+        )
+        references = (
+            db.query(RetailPriceReference)
+            .filter(
+                RetailPriceReference.id.in_(
+                    select(ranked.c.id).where(
+                        or_(
+                            ranked.c.grade_rank <= 5,
+                            ranked.c.crop_rank <= 5,
+                        )
+                    )
+                )
+            )
+            .order_by(
+                RetailPriceReference.observed_on.desc(),
+                RetailPriceReference.id.desc(),
+            )
+            .all()
+        )
+        by_crop: Dict[str, List[RetailPriceReference]] = {}
+        by_crop_grade: Dict[Tuple[str, str], List[RetailPriceReference]] = {}
+        for reference in references:
+            by_crop.setdefault(reference.crop_id, []).append(reference)
+            grade_key = (reference.crop_id, (reference.grade or "").upper())
+            by_crop_grade.setdefault(grade_key, []).append(reference)
+
+        listing_ids = [listing.id for listing in listings]
+        plans = {
+            plan.listing_id: plan
+            for plan in db.query(B2CSellingPlan)
+            .filter(B2CSellingPlan.listing_id.in_(listing_ids))
+            .all()
+        }
 
         items: List[CatalogueEntry] = []
         for listing in listings:
-            references = RetailPriceService.list_active(
-                db,
-                crop_id=listing.crop_id,
-                grade=_text(listing.grade) or None,
-                limit=5,
-            )
-            if not references:
+            grade = _text(listing.grade).upper()
+            if grade:
+                references_for_listing = by_crop_grade.get(
+                    (listing.crop_id, grade), []
+                )[:5]
+            else:
+                references_for_listing = []
+            if not references_for_listing:
                 # Fall back to crop-level references so the farmer still sees cited context.
-                references = RetailPriceService.list_active(
-                    db, crop_id=listing.crop_id, limit=5
-                )
+                references_for_listing = by_crop.get(listing.crop_id, [])[:5]
             reference_out = [
-                RetailPriceService.to_out(ref, crop_names.get(ref.crop_id)) for ref in references
+                RetailPriceService.to_out(ref, crop_names.get(ref.crop_id))
+                for ref in references_for_listing
             ]
-            plan = SellingPlanService.get(db, listing.id)
+            plan = plans.get(listing.id)
             note = None
             if not reference_out:
                 note = EMPTY_REFERENCE_NOTE
@@ -565,15 +662,12 @@ class CatalogueService:
                     note=note,
                 )
             )
-
-        note = None if items else "No produce listings yet. Create a listing before planning a direct sale."
-        return CatalogueResponse(total=len(items), items=items, note=note)
+        return items
 
     @staticmethod
     def entry(db: Session, user_id: int, listing_id: int) -> CatalogueEntry:
         listing = _owned_listing(db, user_id, listing_id)
-        response = CatalogueService.entries(db, user_id)
-        for item in response.items:
-            if item.listing_id == listing.id:
-                return item
-        raise B2CNotFoundError("Listing not found.")
+        items = CatalogueService._build_entries(db, [listing])
+        if not items:
+            raise B2CNotFoundError("Listing not found.")
+        return items[0]

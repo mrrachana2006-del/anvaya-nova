@@ -19,7 +19,13 @@ import type {
   ProcurementRequestListResponse,
 } from '../data/types';
 import type { ProvenanceMetadata } from '../lib/provenance';
-import { tokenStore, api } from '../lib/apiClient';
+import {
+  API_BASE_URL as CLIENT_API_BASE_URL,
+  ApiError as ClientApiError,
+  refreshAccessToken,
+  tokenStore,
+  api,
+} from '../lib/apiClient';
 
 /** Bearer header for authenticated endpoints; public reads simply omit it. */
 function authHeaders(): Record<string, string> {
@@ -27,7 +33,14 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string) || 'http://127.0.0.1:8000';
+const documentedApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(
+  /\/+$/,
+  '',
+);
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string) ||
+  documentedApiUrl?.replace(/\/api\/v1$/, '') ||
+  'http://127.0.0.1:8000';
 
 export type ProvenanceType =
   | 'REAL_DATA'
@@ -261,12 +274,14 @@ export async function getMarketStatus(): Promise<MarketStatusResponse> {
 export async function getMarketPrices(
   commodity?: string,
   filters?: { state?: string; district?: string; market?: string },
+  pageSize?: number,
 ): Promise<MarketPricesResponse> {
   const params = new URLSearchParams();
   if (commodity) params.set('commodity', commodity);
   if (filters?.state) params.set('state', filters.state);
   if (filters?.district) params.set('district', filters.district);
   if (filters?.market) params.set('market', filters.market);
+  if (pageSize) params.set('page_size', String(pageSize));
   const query = params.toString() ? `?${params.toString()}` : '';
   return fetchJson<MarketPricesResponse>(`/api/v1/market/prices${query}`);
 }
@@ -364,8 +379,6 @@ export async function analyzeTomatoVision(
   options?: VisionInferenceOptions
 ): Promise<VisionInferenceResponse> {
   const timeoutMs = options?.timeoutMs ?? 30000;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   const formData = new FormData();
   if (file instanceof File) {
@@ -378,48 +391,78 @@ export async function analyzeTomatoVision(
   formData.append('grading_standard_id', options?.gradingStandardId || 'agmark_tomato_2008');
   formData.append('confidence_threshold', (options?.confidenceThreshold ?? 0.40).toString());
 
-  const url = `${API_BASE_URL}/api/v1/vision/inference`;
+  // Share the application-wide VITE_API_URL base (apiClient includes the /api/v1 suffix).
+  const url = `${CLIENT_API_BASE_URL}/vision/inference`;
+
+  // Each attempt owns its timeout so a retried request gets a fresh abort window.
+  const send = async (): Promise<Response> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json',
+          ...authHeaders(),
+          // Do NOT set Content-Type header manually; browser must set multipart/form-data with boundary
+        },
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
 
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      body: formData,
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-        // Do NOT set Content-Type header manually; browser must set multipart/form-data with boundary
-      },
-    });
+    let res = await send();
 
-    clearTimeout(timeoutId);
+    // Expired access token: reuse the shared SEC-04 refresh mechanism exactly once, then retry the
+    // original request exactly once. A second 401 is surfaced as an ApiError, so no loop is possible.
+    // A rejected refresh clears credentials and emits SESSION_EXPIRED_EVENT from refreshAccessToken().
+    if (res.status === 401 && tokenStore.refresh) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        res = await send();
+      }
+    }
 
     if (!res.ok) {
-      let detail = `HTTP ${res.status} ${res.statusText}`;
+      let code = `http_${res.status}`;
+      let message = res.statusText || 'Vision inference request failed.';
+      let details: unknown;
       try {
-        const errorBody = await res.json();
-        if (errorBody && errorBody.detail) {
-          detail = typeof errorBody.detail === 'string' ? errorBody.detail : JSON.stringify(errorBody.detail);
+        const errorBody: any = await res.json();
+        const detail = errorBody?.detail ?? errorBody;
+        if (typeof detail === 'string') {
+          message = detail;
+        } else if (detail && typeof detail === 'object') {
+          code = String(detail.code ?? code);
+          message = String(detail.message ?? message);
+          details = detail.details ?? detail;
         }
       } catch {
         // non-JSON response body
       }
-      throw new ApiError(detail, res.status);
+      // ApiError contract is (status, code, message, details) — not the reversed legacy order.
+      throw new ClientApiError(res.status, code, message, details);
     }
 
     const data: VisionInferenceResponse = await res.json();
     return data;
   } catch (err: unknown) {
-    clearTimeout(timeoutId);
-    if (err instanceof ApiError) {
+    if (err instanceof ClientApiError) {
       throw err;
     }
     if ((err as Error)?.name === 'AbortError') {
-      throw new ApiError(
+      throw new ClientApiError(
+        0,
+        'request_timeout',
         `Vision inference request timed out after ${timeoutMs}ms. The CPU inference server may be processing a heavy image.`
       );
     }
     const message = (err as Error)?.message || 'Network error connecting to vision inference backend';
-    throw new ApiError(message);
+    throw new ClientApiError(0, 'network_error', message);
   }
 }
 
@@ -1187,6 +1230,34 @@ export async function getLatestQualityAnalysisId(cropId: string): Promise<number
   );
   return res.items?.[0]?.id ?? null;
 }
+
+export interface QualityAnalysisOption {
+  id: number;
+  analysis_code: string;
+  crop_id: string;
+  status: string;
+  source: string;
+  detected_count: number;
+  fresh_count: number;
+  rotten_count: number;
+  grade_a_count: number;
+  grade_b_count: number;
+  grade_c_count: number;
+  reject_count: number;
+  marketable_recovery_percentage: number;
+  model_id: string | null;
+  model_version: string | null;
+  created_at: string;
+  image_url: string | null;
+}
+
+export async function getQualityAnalyses(cropId?: string): Promise<{ total: number; items: QualityAnalysisOption[] }> {
+  const query = new URLSearchParams({ page: '1', page_size: '50' });
+  if (cropId) query.set('crop_id', cropId);
+  return fetchJson<{ total: number; items: QualityAnalysisOption[] }>(
+    `/api/v1/quality/analyses?${query.toString()}`,
+  );
+}
 export async function getValueAdditionAdvisor(cropId: string) { return fetchJson<any>(`/api/v1/decision-support/value-addition/${cropId}`); }
 export async function getIndustryAdvisor(cropId: string) { return fetchJson<any>(`/api/v1/decision-support/industries/${cropId}`); }
 export async function postProfitComparison(cropId: string, payload: ProfitComparisonRequest) {
@@ -1246,6 +1317,13 @@ export interface StorageRecordOut {
   updated_at: string;
 }
 
+export interface StorageRecordListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  items: StorageRecordOut[];
+}
+
 export interface StorageInspectionCreate {
   inspection_date: string;
   observed_quality?: string | null;
@@ -1272,8 +1350,17 @@ export async function createStorageRecord(
   return postJson<StorageRecordOut>('/api/v1/post-harvest/storage-records', request);
 }
 
-export async function listStorageRecords(): Promise<StorageRecordOut[]> {
-  return fetchJson<StorageRecordOut[]>('/api/v1/post-harvest/storage-records');
+export async function listStorageRecords(
+  page = 1,
+  pageSize = 50
+): Promise<StorageRecordListResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
+  return fetchJson<StorageRecordListResponse>(
+    `/api/v1/post-harvest/storage-records?${params.toString()}`
+  );
 }
 
 export async function addStorageInspection(

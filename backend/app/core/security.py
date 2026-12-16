@@ -104,8 +104,19 @@ def create_access_token(*, subject: str, role: str, extra: dict[str, Any] | None
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-def create_refresh_token(*, subject: str, jti: str | None = None) -> tuple[str, str, datetime]:
-    """Issue a refresh token. Returns (token, jti, expires_at)."""
+def new_refresh_family_id() -> str:
+    """Return a cryptographically random, opaque refresh-token family identifier."""
+    return f"fam_{secrets.token_hex(16)}"
+
+
+def create_refresh_token(
+    *, subject: str, family_id: str, jti: str | None = None
+) -> tuple[str, str, datetime]:
+    """Issue a refresh token. Returns (token, jti, expires_at).
+
+    ``family_id`` is bound into the signed JWT and must match the stored registry row, so a token
+    cannot be transplanted into another session family.
+    """
     issued = _now()
     token_jti = jti or uuid.uuid4().hex
     expires = issued + timedelta(days=settings.REFRESH_TOKEN_TTL_DAYS)
@@ -116,6 +127,7 @@ def create_refresh_token(*, subject: str, jti: str | None = None) -> tuple[str, 
         "exp": int(expires.timestamp()),
         "type": "refresh",
         "jti": token_jti,
+        "fam": family_id,
     }
     token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
     return token, token_jti, expires

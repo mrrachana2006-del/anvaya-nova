@@ -3,7 +3,7 @@ Post-Harvest Handling & Cold Chain Storage Router
 """
 from fastapi import APIRouter, HTTPException, status
 
-from backend.app.core.deps import FarmerUser, DbSession
+from backend.app.core.deps import FarmerUser, DbSession, Pagination
 from backend.app.schemas.post_harvest import (
     ChillingInjuryDetailResponse,
     CropStorageIndexResponse,
@@ -15,6 +15,7 @@ from backend.app.schemas.post_harvest import (
     StorageInspectionCreate,
     StorageInspectionOut,
     StorageRecordCreate,
+    StorageRecordListResponse,
     StorageRecordOut,
 )
 from backend.app.services.post_harvest_service import PostHarvestService
@@ -27,9 +28,21 @@ def list_post_harvest_crops():
     return PostHarvestService.list_supported_crops()
 
 
-@router.get("/storage-records", response_model=list[StorageRecordOut], status_code=status.HTTP_200_OK)
-def list_storage_records(db: DbSession, user: FarmerUser):
-    return PostHarvestService.list_storage_records(db, user.id)
+@router.get(
+    "/storage-records",
+    response_model=StorageRecordListResponse,
+    status_code=status.HTTP_200_OK,
+)
+def list_storage_records(db: DbSession, user: FarmerUser, pagination: Pagination):
+    total, items = PostHarvestService.list_storage_records(
+        db, user.id, pagination.page, pagination.page_size
+    )
+    return StorageRecordListResponse(
+        total=total,
+        page=pagination.page,
+        page_size=pagination.page_size,
+        items=items,
+    )
 
 
 @router.post("/storage-records", response_model=StorageRecordOut, status_code=status.HTTP_201_CREATED)

@@ -68,8 +68,18 @@ export async function deactivateReferencePrice(referenceId: number): Promise<Ret
   return api.post<RetailReference>(`${BASE}/reference-prices/${referenceId}/deactivate`, {});
 }
 
-export async function getCatalogue(): Promise<CatalogueResponse> {
-  return api.get<CatalogueResponse>(`${BASE}/catalogue`);
+export interface CatalogueQuery {
+  page?: number;
+  page_size?: number;
+}
+
+export async function getCatalogue(query: CatalogueQuery = {}): Promise<CatalogueResponse> {
+  // The backend caps a page at 100. Callers can request explicit pages; the B2C
+  // selector uses page_size=50 together with a "load more" control.
+  return api.get<CatalogueResponse>(`${BASE}/catalogue`, {
+    page: query.page,
+    page_size: query.page_size ?? 100,
+  });
 }
 
 export async function getCatalogueEntry(listingId: number): Promise<CatalogueEntry> {

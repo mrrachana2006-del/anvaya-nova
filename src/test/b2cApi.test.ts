@@ -217,13 +217,21 @@ describe('b2c api client (Phase C)', () => {
 
   it('loads the farmer catalogue and a single entry', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ total: 1, items: [], note: 'No produce listings yet.' }),
+      jsonResponse({
+        total: 1,
+        page: 1,
+        page_size: 100,
+        items: [],
+        note: 'No produce listings yet.',
+      }),
     );
     vi.stubGlobal('fetch', fetchMock);
 
     const catalogue = await getCatalogue();
     expect(catalogue.note).toMatch(/No produce listings/);
-    expect(String(fetchMock.mock.calls[0]?.[0] ?? '')).toContain('/api/v1/b2c/catalogue');
+    const url = String(fetchMock.mock.calls[0]?.[0] ?? '');
+    expect(url).toContain('/api/v1/b2c/catalogue');
+    expect(url).toContain('page_size=100');
   });
 
   it('returns null when no plan has been saved for a lot', async () => {

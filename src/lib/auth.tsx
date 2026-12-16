@@ -5,7 +5,10 @@
  * is always re-read from `/auth/me` so a stale cached role can never grant access.
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { ApiError, api, tokenStore } from './apiClient';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ApiError, SESSION_EXPIRED_EVENT, api, tokenStore } from './apiClient';
+import type { SessionExpiredDetail } from './apiClient';
+import { ROUTES } from '../app/paths';
 
 export type Role = 'farmer' | 'buyer' | 'admin';
 
@@ -86,6 +89,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [permissions, setPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const applySession = useCallback((me: MeResponse) => {
     setUser(me.user);
@@ -128,6 +133,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     void refreshMe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A rejected refresh token means the whole session is gone (replay/family revocation/expiry).
+  // Clear every credential and state field atomically, then route to login with a one-shot notice.
+  useEffect(() => {
+    const handleSessionExpired = (event: Event) => {
+      const detail = (event as CustomEvent<SessionExpiredDetail>).detail;
+      tokenStore.clear();
+      setUser(null);
+      setFarmerProfile(null);
+      setBuyerProfile(null);
+      setPermissions([]);
+      setError(null);
+      setLoading(false);
+
+      const path = location.pathname;
+      const isPublic =
+        path === ROUTES.login || path === ROUTES.register || path === ROUTES.registerBuyer;
+      navigate(ROUTES.login, {
+        replace: true,
+        state: {
+          from: isPublic ? undefined : `${path}${location.search}`,
+          sessionExpired: true,
+          reason: detail?.reason,
+        },
+      });
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, [navigate, location.pathname, location.search]);
 
   const adopt = useCallback(
     async (tokens: TokenResponse) => {

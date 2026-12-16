@@ -1,0 +1,18 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="maizeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF8E1"/>
+      <stop offset="50%" style="stop-color:#FFECB3"/>
+      <stop offset="100%" style="stop-color:#FFE082"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#maizeGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#F57F17" text-anchor="middle">🌽 Maize</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#F9A825" text-anchor="middle">Yellow corn cobs</text>
+  <path d="M 250 300 Q 250 250 280 250 Q 310 250 310 300 Q 310 350 280 350 Q 250 350 250 300" fill="#FFD600" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 255 300 Q 255 265 278 265 Q 301 265 301 300 Q 301 335 278 335 Q 255 335 255 300" fill="#FFEA00"/>
+  <path d="M 450 300 Q 450 250 480 250 Q 510 250 510 300 Q 510 350 480 350 Q 450 350 450 300" fill="#FFD600" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 455 300 Q 455 265 478 265 Q 501 265 501 300 Q 501 335 478 335 Q 455 335 455 300" fill="#FFEA00"/>
+  <path d="M 550 300 Q 550 250 580 250 Q 610 250 610 300 Q 610 350 580 350 Q 550 350 550 300" fill="#FFD600" stroke="#F57F17" stroke-width="2"/>
+  <path d="M 555 300 Q 555 265 578 265 Q 601 265 601 300 Q 601 335 578 335 Q 555 335 555 300" fill="#FFEA00"/>
+</svg>

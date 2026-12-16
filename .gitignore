@@ -27,6 +27,13 @@ backend/.dev_secret
 *.db
 *.sqlite
 *.sqlite3
+# SQLite WAL sidecar files created while a database is open in WAL mode
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
 backend/anvaya_nova.db
 backend/media/
 runs/

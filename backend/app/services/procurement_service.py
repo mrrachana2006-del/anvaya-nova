@@ -75,7 +75,8 @@ class ProcurementService:
         listing = db.query(ProduceListing).filter(ProduceListing.id == payload.listing_id).first()
         if listing is None:
             raise ProcurementNotFoundError("Listing not found.")
-        if listing.status not in ("active", "partially_available"):
+        listing_status = getattr(listing.status, "value", listing.status)
+        if listing_status not in ("published", "active", "partially_available"):
             raise ProcurementInvalidError("This listing is not open for procurement right now.")
         if listing.quantity_kg is None or float(listing.quantity_kg) <= 0:
             raise ProcurementInvalidError("This listing has no available quantity.")

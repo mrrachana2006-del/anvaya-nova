@@ -65,12 +65,15 @@ class QualityService:
             ctype = (image.content_type or "").lower()
             if ctype not in allowed:
                 raise ValueError("Unsupported image type. Use JPEG, PNG, or WebP.")
-            # size check
+            # Size check uses the same configured limit as the ASGI upload middleware. The
+            # middleware rejects oversized HTTP requests with 413 before this service runs;
+            # this check remains defense-in-depth for direct service calls.
             image.file.seek(0, 2)
             size = image.file.tell()
             image.file.seek(0)
-            if size > 10 * 1024 * 1024:
-                raise ValueError("Image exceeds 10 MB limit.")
+            if size > settings.MAX_UPLOAD_BYTES:
+                limit_mb = settings.MAX_UPLOAD_BYTES / (1024 * 1024)
+                raise ValueError(f"Image exceeds the {limit_mb:g} MB upload limit.")
             media_root = settings.MEDIA_DIR / "quality" / str(farmer.id)
             media_root.mkdir(parents=True, exist_ok=True)
             suffix = Path(image.filename).suffix or ".jpg"

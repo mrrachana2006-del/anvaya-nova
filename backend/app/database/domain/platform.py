@@ -28,7 +28,27 @@ class Notification(Base, TimestampMixin):
     link = sa.Column(sa.String(255), nullable=True)
     is_read = sa.Column(sa.Boolean, nullable=False, default=False, index=True)
 
-    __table_args__ = (sa.Index("ix_notifications_user_read", "user_id", "is_read"),)
+    # ---- Stage 6.7 event provenance ---------------------------------------
+    # ``type`` above remains the broad category for historical rows. New rows
+    # also record the precise business event, the related entity and an optional
+    # deterministic idempotency key so a retried request cannot create a second
+    # notification for the same recipient and event.
+    event_type = sa.Column(sa.String(64), nullable=True, index=True)
+    entity_type = sa.Column(sa.String(32), nullable=True, index=True)
+    entity_id = sa.Column(sa.String(64), nullable=True)
+    idempotency_key = sa.Column(sa.String(160), nullable=True)
+    read_at = sa.Column(sa.DateTime, nullable=True)
+
+    __table_args__ = (
+        sa.Index("ix_notifications_user_read", "user_id", "is_read"),
+        sa.Index("ix_notifications_user_created", "user_id", "created_at"),
+        sa.Index(
+            "uq_notifications_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+        ),
+    )
 
 
 class AuditLog(Base):

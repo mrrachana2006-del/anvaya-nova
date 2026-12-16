@@ -5,6 +5,7 @@ import json
 from datetime import datetime, timezone
 from typing import Optional
 from pathlib import Path
+from sqlalchemy import and_, case, func, or_, select, true
 from sqlalchemy.orm import Session
 from backend.app.config import settings
 from backend.app.database.models import MarketRecordModel
@@ -16,6 +17,85 @@ from backend.app.schemas.market import (
     MarketTrendPoint,
     GradeWisePriceEstimate,
 )
+
+
+def _next_prefix(value: str) -> Optional[str]:
+    """Return the smallest string greater than every string starting with ``value``.
+
+    Used to express a prefix match as an index-friendly range (``>= value AND < upper``)
+    instead of a leading-wildcard ``LIKE '%value%'`` that forces a full table scan.
+    """
+    chars = list(value)
+    while chars:
+        code = ord(chars[-1])
+        if code < 0x10FFFF:
+            chars[-1] = chr(code + 1)
+            return "".join(chars)
+        chars.pop()
+    return None
+
+
+def _prefix_condition(column, value: str):
+    """Case-sensitive prefix predicate that SQLite can satisfy from a B-tree index."""
+    value = (value or "").strip()
+    if not value:
+        return true()
+    upper = _next_prefix(value)
+    if upper is None:
+        return column >= value
+    return and_(column >= value, column < upper)
+
+
+def _prefix_match(column, value: str):
+    """Case-insensitive prefix match that still lets SQLite use a B-tree index.
+
+    A case-insensitive comparison cannot be expressed directly against a BINARY
+    index, so the predicate has two parts:
+
+    1. an index-friendly coarse range on the first character in its common casings
+       (``K``/``k``), which SQLite can satisfy from the index; and
+    2. an exact prefix range on ``lower(column)`` for the whole value.
+
+    The coarse range keeps the candidate set bounded, while the ``lower()`` range
+    makes multi-word values such as ``Kolar APMC`` match ``kolar apmc``. SQLite's
+    ``lower()`` folds ASCII letters, which covers the Agmarknet values in use.
+    """
+    value = (value or "").strip()
+    if not value:
+        return true()
+
+    first = value[0]
+    coarse = or_(*[
+        _prefix_condition(column, variant)
+        for variant in {first, first.lower(), first.upper()}
+        if variant and len(variant) == 1
+    ])
+
+    lowered = value.lower()
+    upper = _next_prefix(lowered)
+    if upper is None:
+        exact = func.lower(column) >= lowered
+    else:
+        exact = and_(func.lower(column) >= lowered, func.lower(column) < upper)
+    return and_(coarse, exact)
+
+
+def _windowed_arrival_dates(db: Session, cutoff: str) -> dict[str, str]:
+    """Map stored ``arrival_date`` values to ISO dates inside the window.
+
+    The pre-optimisation implementation parsed every row with ``parse_observed_date``.
+    Reusing it here keeps legacy DD/MM/YYYY values in the requested window and
+    preserves the accepted semantics for invalid dates (which are omitted).
+    """
+    from backend.app.services.market_ingestion_service import parse_observed_date
+
+    mapped: dict[str, str] = {}
+    for (raw,) in db.query(MarketRecordModel.arrival_date).distinct().all():
+        parsed = parse_observed_date(raw)
+        if parsed is not None and parsed >= cutoff:
+            mapped[raw] = parsed
+    return mapped
+
 
 class MarketService:
     @staticmethod
@@ -67,21 +147,33 @@ class MarketService:
         state: Optional[str] = None,
         district: Optional[str] = None,
         market: Optional[str] = None,
+        offset: int = 0,
+        limit: int = 1000,
     ) -> MarketPricesResponse:
         """
         Returns verified physical mandi price quotes.
-        Returns an empty result with an explanatory message if no verified records exist.
+
+        Filters use prefix predicates so the existing B-tree indexes are usable, and the
+        result set is bounded by ``offset``/``limit`` so a single request cannot materialise
+        the entire price history. ``total_records`` reports the full match count.
         """
         query = db.query(MarketRecordModel).filter(
-            MarketRecordModel.commodity.ilike(f"%{commodity}%")
+            _prefix_match(MarketRecordModel.commodity, commodity)
         )
         if state:
-            query = query.filter(MarketRecordModel.state.ilike(f"%{state}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.state, state))
         if district:
-            query = query.filter(MarketRecordModel.district.ilike(f"%{district}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.district, district))
         if market:
-            query = query.filter(MarketRecordModel.market.ilike(f"%{market}%"))
-        records = query.all()
+            query = query.filter(_prefix_match(MarketRecordModel.market, market))
+
+        total = query.count()
+        records = (
+            query.order_by(MarketRecordModel.id.asc())
+            .offset(max(0, offset))
+            .limit(max(1, limit))
+            .all()
+        )
 
         data_items = [
             MarketPriceItem(
@@ -103,15 +195,17 @@ class MarketService:
             for r in records
         ]
 
-        if not data_items:
+        if total == 0:
             message = f"No verified market price records found for commodity '{commodity}'. Real APMC auction telemetry has not yet been ingested."
             notice = "In adherence to ANVAYA NOVA truth-in-agriculture rules, synthetic or mock market prices are never generated. Ingestion requires an authenticated OGD India API session."
         else:
-            message = f"Retrieved {len(data_items)} verified market price records for commodity '{commodity}'."
+            message = f"Retrieved {len(data_items)} of {total} verified market price records for commodity '{commodity}'."
             notice = "All price quotes represent authenticated APMC mandi arrivals."
+            if offset + len(data_items) < total:
+                notice += " Additional matching records are available through page/page_size."
 
         return MarketPricesResponse(
-            total_records=len(data_items),
+            total_records=total,
             data=data_items,
             message=message,
             notice=notice
@@ -119,47 +213,56 @@ class MarketService:
 
     @staticmethod
     def get_market_trend(db: Session, commodity: str = "Tomato", state: Optional[str] = None, district: Optional[str] = None) -> MarketTrendResponse:
-        from collections import defaultdict
-        query = db.query(MarketRecordModel).filter(MarketRecordModel.commodity.ilike(f"%{commodity}%"))
+        query = db.query(
+            MarketRecordModel.arrival_date.label("date"),
+            func.min(MarketRecordModel.min_price).label("min_price"),
+            func.max(MarketRecordModel.max_price).label("max_price"),
+            func.avg(MarketRecordModel.modal_price).label("modal_price"),
+            func.coalesce(func.sum(MarketRecordModel.arrivals_qtl), 0.0).label("arrivals"),
+            func.count(MarketRecordModel.id).label("record_count"),
+        ).filter(_prefix_match(MarketRecordModel.commodity, commodity))
         if state:
-            query = query.filter(MarketRecordModel.state.ilike(f"%{state}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.state, state))
         if district:
-            query = query.filter(MarketRecordModel.district.ilike(f"%{district}%"))
-        records = query.all()
-        buckets: dict = defaultdict(lambda: {"min": [], "max": [], "modal": [], "arrivals": 0, "count": 0})
-        for r in records:
-            b = buckets[r.arrival_date]
-            b["min"].append(r.min_price)
-            b["max"].append(r.max_price)
-            b["modal"].append(r.modal_price)
-            b["arrivals"] += r.arrivals_qtl or 0
-            b["count"] += 1
-        points = []
-        for d in sorted(buckets.keys()):
-            b = buckets[d]
-            points.append(MarketTrendPoint(
-                date=d,
-                min_price=round(min(b["min"]), 2) if b["min"] else 0.0,
-                max_price=round(max(b["max"]), 2) if b["max"] else 0.0,
-                modal_price=round(sum(b["modal"]) / len(b["modal"]), 2) if b["modal"] else 0.0,
-                arrivals_qtl=round(b["arrivals"], 2),
-                record_count=b["count"],
-            ))
+            query = query.filter(_prefix_match(MarketRecordModel.district, district))
+        rows = (
+            query.group_by(MarketRecordModel.arrival_date)
+            .order_by(MarketRecordModel.arrival_date.asc())
+            .all()
+        )
+        points = [
+            MarketTrendPoint(
+                date=row.date,
+                min_price=round(row.min_price, 2) if row.min_price is not None else 0.0,
+                max_price=round(row.max_price, 2) if row.max_price is not None else 0.0,
+                modal_price=round(row.modal_price, 2) if row.modal_price is not None else 0.0,
+                arrivals_qtl=round(row.arrivals, 2),
+                record_count=row.record_count,
+            )
+            for row in rows
+        ]
         notice = "Trend computed from verified APMC records." if points else "No verified records available for trend computation."
         return MarketTrendResponse(commodity=commodity, state=state, district=district, points=points, notice=notice)
 
     @staticmethod
     def get_grade_wise_estimate(db: Session, commodity: str = "Tomato", grade: str = "A") -> GradeWisePriceEstimate:
-        records = db.query(MarketRecordModel).filter(MarketRecordModel.commodity.ilike(f"%{commodity}%")).all()
-        if not records:
+        commodity_filter = _prefix_match(MarketRecordModel.commodity, commodity)
+        has_records = db.query(MarketRecordModel.id).filter(commodity_filter).first() is not None
+        if not has_records:
             return GradeWisePriceEstimate(
                 commodity=commodity, grade=grade, base_modal_price=0.0,
                 grade_adjustment_factor=1.0, estimated_price=0.0,
                 source="none", verification_status="PENDING_VERIFICATION",
                 notice="No verified market records available for estimation.",
             )
-        modal_prices = [r.modal_price for r in records if r.modal_price]
-        base = sum(modal_prices) / len(modal_prices) if modal_prices else 0.0
+        # SQL AVG ignores NULLs; ``!= 0`` preserves the previous truthiness rule that
+        # treated a stored 0.0 placeholder as unavailable.
+        average = db.query(func.avg(MarketRecordModel.modal_price)).filter(
+            commodity_filter,
+            MarketRecordModel.modal_price.isnot(None),
+            MarketRecordModel.modal_price != 0,
+        ).scalar()
+        base = float(average) if average is not None else 0.0
         # Grade adjustment factors are indicative estimates, not verified market prices.
         factors = {"A": 1.15, "B": 1.0, "C": 0.85}
         factor = factors.get(grade.upper(), 1.0)
@@ -174,16 +277,19 @@ class MarketService:
     @staticmethod
     def get_market_locations(db: Session, state: Optional[str] = None, district: Optional[str] = None) -> dict:
         """Distinct states/districts/markets present in ingested records."""
-        query = db.query(MarketRecordModel)
-        if state:
-            query = query.filter(MarketRecordModel.state.ilike(f"%{state}%"))
         states = sorted({r[0] for r in db.query(MarketRecordModel.state).distinct() if r[0]})
-        district_query = query
-        districts = sorted({r[0] for r in district_query.with_entities(MarketRecordModel.district).distinct() if r[0]})
-        market_query = query
+        district_query = db.query(MarketRecordModel.district).distinct()
+        market_query = db.query(MarketRecordModel.market).distinct()
+        if state:
+            state_filter = _prefix_match(MarketRecordModel.state, state)
+            district_query = district_query.filter(state_filter)
+            market_query = market_query.filter(state_filter)
         if district:
-            market_query = market_query.filter(MarketRecordModel.district.ilike(f"%{district}%"))
-        markets = sorted({r[0] for r in market_query.with_entities(MarketRecordModel.market).distinct() if r[0]})
+            market_query = market_query.filter(
+                _prefix_match(MarketRecordModel.district, district)
+            )
+        districts = sorted({r[0] for r in district_query if r[0]})
+        markets = sorted({r[0] for r in market_query if r[0]})
         commodities = sorted({r[0] for r in db.query(MarketRecordModel.commodity).distinct() if r[0]})
         return {"states": states, "districts": districts, "markets": markets, "commodities": commodities}
 
@@ -191,20 +297,37 @@ class MarketService:
     @staticmethod
     def get_comparison(db: Session, commodity: str = "Tomato") -> dict:
         from backend.app.schemas.market import MarketComparisonOut
-        records = db.query(MarketRecordModel).filter(
-            MarketRecordModel.commodity.ilike(f"%{commodity}%")
-        ).all()
+        # Rank rows per market in SQL and keep only the latest observation per market.
+        ranked = db.query(
+            MarketRecordModel.state,
+            MarketRecordModel.district,
+            MarketRecordModel.market,
+            MarketRecordModel.arrival_date,
+            MarketRecordModel.modal_price,
+            func.row_number().over(
+                partition_by=(
+                    MarketRecordModel.state,
+                    MarketRecordModel.district,
+                    MarketRecordModel.market,
+                ),
+                order_by=(
+                    MarketRecordModel.arrival_date.desc(),
+                    MarketRecordModel.id.asc(),
+                ),
+            ).label("row_number"),
+        ).filter(
+            _prefix_match(MarketRecordModel.commodity, commodity)
+        ).subquery()
+        records = db.execute(select(ranked).where(ranked.c.row_number == 1)).all()
         if not records:
             return MarketComparisonOut(
                 commodity=commodity, market_count=0,
                 notice="No verified market observations are currently available for this crop.",
             )
-        by_market: dict = {}
-        for r in records:
-            key = (r.state, r.district, r.market)
-            current = by_market.get(key)
-            if current is None or (r.arrival_date or "") > current[0]:
-                by_market[key] = (r.arrival_date or "", r.modal_price)
+        by_market = {
+            (r.state, r.district, r.market): (r.arrival_date or "", r.modal_price)
+            for r in records
+        }
         points = [value[1] for value in by_market.values() if value[1] is not None]
         if not points:
             return MarketComparisonOut(
@@ -232,32 +355,47 @@ class MarketService:
     def get_windowed_trend(db: Session, commodity: str, days: int) -> dict:
         from backend.app.schemas.market import MarketTrendResponse, MarketTrendPoint
         from datetime import date, timedelta
-        from backend.app.services.market_ingestion_service import parse_observed_date
+
         cutoff = (date.today() - timedelta(days=days)).isoformat()
-        records = db.query(MarketRecordModel).filter(
-            MarketRecordModel.commodity.ilike(f"%{commodity}%")
-        ).all()
-        from collections import defaultdict
-        buckets: dict = defaultdict(list)
-        for r in records:
-            observed = parse_observed_date(r.arrival_date)
-            if observed is None or observed < cutoff:
-                continue
-            buckets[observed].append(r)
-        points = []
-        for day in sorted(buckets):
-            rows = buckets[day]
-            modals = [r.modal_price for r in rows if r.modal_price is not None]
-            mins = [r.min_price for r in rows if r.min_price is not None]
-            maxs = [r.max_price for r in rows if r.max_price is not None]
-            points.append(MarketTrendPoint(
-                date=day,
-                modal_price=round(sum(modals) / len(modals), 2) if modals else 0.0,
-                min_price=round(min(mins), 2) if mins else 0.0,
-                max_price=round(max(maxs), 2) if maxs else 0.0,
-                arrivals_qtl=round(sum(r.arrivals_qtl or 0 for r in rows), 2),
-                record_count=len(rows),
-            ))
+        in_window = _windowed_arrival_dates(db, cutoff)
+        if not in_window:
+            return MarketTrendResponse(
+                commodity=commodity,
+                points=[],
+                notice=f"No verified observations in the last {days} days for this crop.",
+            )
+
+        # Group by the normalised ISO date so ISO and legacy DD/MM/YYYY rows for the
+        # same day are aggregated together, while the per-day maths stays in SQLite.
+        date_expr = case(in_window, value=MarketRecordModel.arrival_date, else_=None)
+        rows = (
+            db.query(
+                date_expr.label("date"),
+                func.min(MarketRecordModel.min_price).label("min_price"),
+                func.max(MarketRecordModel.max_price).label("max_price"),
+                func.avg(MarketRecordModel.modal_price).label("modal_price"),
+                func.coalesce(func.sum(MarketRecordModel.arrivals_qtl), 0.0).label("arrivals"),
+                func.count(MarketRecordModel.id).label("record_count"),
+            )
+            .filter(
+                _prefix_match(MarketRecordModel.commodity, commodity),
+                MarketRecordModel.arrival_date.in_(list(in_window)),
+            )
+            .group_by(date_expr)
+            .order_by(date_expr.asc())
+            .all()
+        )
+        points = [
+            MarketTrendPoint(
+                date=row.date,
+                modal_price=round(row.modal_price, 2) if row.modal_price is not None else 0.0,
+                min_price=round(row.min_price, 2) if row.min_price is not None else 0.0,
+                max_price=round(row.max_price, 2) if row.max_price is not None else 0.0,
+                arrivals_qtl=round(row.arrivals, 2),
+                record_count=row.record_count,
+            )
+            for row in rows
+        ]
         if not points:
             notice = f"No verified observations in the last {days} days for this crop."
         elif len(points) < 2:
@@ -273,14 +411,23 @@ class MarketService:
         from backend.app.database.models import CropModel
 
         crops = db.query(CropModel).order_by(CropModel.common_name).all()
+        # One query for every mapped commodity instead of one query per crop/alias (N+1).
+        # Substring matching is retained here because it defines the accepted crop mapping
+        # (e.g. ``Sweet Potato`` -> crop_potato); exact/prefix matching would change KPIs.
+        all_names = sorted({name for crop in crops for name in CROP_COMMODITY_MAP.get(crop.crop_id, [])})
+        records = []
+        if all_names:
+            records = db.query(MarketRecordModel).filter(
+                or_(*[MarketRecordModel.commodity.ilike(f"%{name}%") for name in all_names])
+            ).all()
+
         summaries = []
         for crop in crops:
             names = CROP_COMMODITY_MAP.get(crop.crop_id, [])
-            rows = []
-            for name in names:
-                rows.extend(db.query(MarketRecordModel).filter(
-                    MarketRecordModel.commodity.ilike(f"%{name}%")
-                ).all())
+            rows = [
+                r for r in records
+                if any(name in (r.commodity or "").lower() for name in names)
+            ]
             if not rows:
                 summaries.append(CropMarketPriceSummary(
                     crop_id=crop.crop_id, crop_name=crop.common_name,
@@ -335,15 +482,16 @@ class MarketService:
             raise ValueError(f"No commodity mapping for crop '{crop_id}'.")
 
         query = db.query(MarketRecordModel)
-        # Match any of the mapped commodity names (e.g. rice / paddy).
-        from sqlalchemy import or_
+        # Match any of the mapped commodity names (e.g. rice / paddy). Substring matching is
+        # retained to preserve the accepted crop mapping semantics; the location filters
+        # below use index-friendly prefix predicates.
         query = query.filter(or_(*[MarketRecordModel.commodity.ilike(f"%{n}%") for n in names]))
         if state:
-            query = query.filter(MarketRecordModel.state.ilike(f"%{state}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.state, state))
         if district:
-            query = query.filter(MarketRecordModel.district.ilike(f"%{district}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.district, district))
         if market:
-            query = query.filter(MarketRecordModel.market.ilike(f"%{market}%"))
+            query = query.filter(_prefix_match(MarketRecordModel.market, market))
         rows = query.all()
 
         valid = []

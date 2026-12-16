@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { Suspense, useCallback, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
 import { PageId } from '../data/types';
 import { PAGE_PATHS, pageIdFromPath } from './paths';
 import { useLot } from './LotContext';
 import { QualitySessionProvider } from './QualitySessionContext';
+import { RouteErrorBoundary } from '../components/common/RouteErrorBoundary';
+import { RouteLoadingFallback } from '../components/common/RouteLoadingFallback';
+import { NotificationsProvider } from '../lib/notifications';
 
 /**
  * Authenticated application shell.
@@ -32,17 +35,23 @@ export const AppShell: React.FC = () => {
   }, [location.pathname]);
 
   return (
-    <AppLayout
-      currentPage={currentPage}
-      onNavigate={onNavigate}
-      currentLot={currentLot}
-      onSelectLot={selectLot}
-      showLotModal={lotModalOpen}
-      onCloseLotModal={closeLotModal}
-    >
-      <QualitySessionProvider>
-        <Outlet />
-      </QualitySessionProvider>
-    </AppLayout>
+    <NotificationsProvider>
+      <AppLayout
+        currentPage={currentPage}
+        onNavigate={onNavigate}
+        currentLot={currentLot}
+        onSelectLot={selectLot}
+        showLotModal={lotModalOpen}
+        onCloseLotModal={closeLotModal}
+      >
+        <QualitySessionProvider>
+          <RouteErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
+        </QualitySessionProvider>
+      </AppLayout>
+    </NotificationsProvider>
   );
 };

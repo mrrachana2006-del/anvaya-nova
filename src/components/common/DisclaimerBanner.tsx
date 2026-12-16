@@ -17,7 +17,7 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
       >
         <Info className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
         <p>
-          <span className="font-semibold">Demonstration Data:</span> Reported APMC market price observations from Agmarknet feeds. Prices may not represent live spot bidding.
+          <span className="font-semibold">Data notice:</span> Market prices are reported Agmarknet observations where labelled. Prices may not represent live spot bidding.
         </p>
       </div>
     );
@@ -60,11 +60,14 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
       <div className="flex items-center gap-2 text-center sm:text-left">
         <Info className="w-4 h-4 text-[#156E3B] shrink-0" />
         <span>
-          <strong className="text-[#134D2C]">Demo Data Disclaimer:</strong> All price feeds, lot weights, and computer-vision classifications shown are simulated for ANVAYA NOVA Bio-Quality AI Demonstration.
+          <strong className="text-[#134D2C]">Data & demonstration notice:</strong> Market prices are
+          official Agmarknet observations where labelled. Computer-vision classifications, processing
+          estimates and other prototype outputs are demonstration results — not laboratory tests,
+          price guarantees or financial advice.
         </span>
       </div>
       <div className="text-[11px] text-[#3E6551] font-mono shrink-0">
-        Data source: demonstration dataset
+        Sources labelled per module
       </div>
     </footer>
   );

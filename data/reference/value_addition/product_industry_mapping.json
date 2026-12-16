@@ -1,0 +1,1495 @@
+{
+  "mapping_set_id": "value_addition_product_industry_mapping_v1",
+  "version": "1.0.0",
+  "description": "Crop-specific qualitative mapping of all value-added products in data/reference/value_addition/crop_*.json to existing controlled IndustryCategory enum values. Processing industry categories, non-processing trade-channel categories, unsupported industry categories and original B2B buyer categories are kept distinct.",
+  "verification_status": "PENDING_VERIFICATION",
+  "provenance": "ESTIMATE",
+  "authoritative_catalogue_dir": "data/reference/value_addition",
+  "industry_category_enum_source": "backend/app/database/domain/enums.py::IndustryCategory",
+  "created_at": "2026-12-15",
+  "disclaimer": "Mappings are qualitative inferences from the pending-verification product catalogues and do not upgrade verification status or provenance. A category mapping identifies relevant industry types only; it does not prove that a real industry, buyer, demand, price or procurement requirement exists. Unsupported industry categories are retained for future enum review and are not forced into unrelated categories.",
+  "buyer_category_roles": {
+    "Animal feed manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": null,
+      "unsupported_category": "animal_feed"
+    },
+    "Baby food makers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Bakeries": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Beverage manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Breakfast cereal makers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Confectionery makers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Dairy farms": {
+      "role": "procurement_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": null
+    },
+    "Dehydration units": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "dehydration",
+      "unsupported_category": null
+    },
+    "Exporters": {
+      "role": "exporter",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": null
+    },
+    "Feed manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": null,
+      "unsupported_category": "animal_feed"
+    },
+    "Flour mills": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "flour_mill",
+      "unsupported_category": null
+    },
+    "Food manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Health food manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Institutional buyers": {
+      "role": "institutional_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": null
+    },
+    "Oil processors": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "oil_processing",
+      "unsupported_category": null
+    },
+    "Paper industry": {
+      "role": "industrial_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": "paper_industry"
+    },
+    "Pasta manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Pharma": {
+      "role": "industrial_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": "pharmaceutical"
+    },
+    "Restaurants": {
+      "role": "foodservice_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": null
+    },
+    "Sauce makers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Snack makers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Snack manufacturers": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": "food_processing",
+      "unsupported_category": null
+    },
+    "Spice processors": {
+      "role": "processor_or_manufacturer",
+      "is_processing_role": true,
+      "enum_equivalent": null,
+      "unsupported_category": "spice_processing"
+    },
+    "Textile": {
+      "role": "industrial_buyer",
+      "is_processing_role": false,
+      "enum_equivalent": null,
+      "unsupported_category": "textile"
+    },
+    "Wholesale distributors": {
+      "role": "wholesaler_distributor",
+      "is_processing_role": false,
+      "enum_equivalent": "wholesale_buyer",
+      "unsupported_category": null
+    }
+  },
+  "unsupported_category_registry": {
+    "spice_processing": {
+      "label": "Spice processing",
+      "status": "UNSUPPORTED_ENUM",
+      "review_status": "PENDING_FUTURE_ENUM_REVIEW",
+      "reason": "No IndustryCategory enum value represents spice processing. 'Spice processors' is preserved as a buyer category and recorded here for future enum review; it is not silently merged into an unrelated category.",
+      "catalogue_evidence": [
+        "Spice processors"
+      ]
+    },
+    "textile": {
+      "label": "Textile",
+      "status": "UNSUPPORTED_ENUM",
+      "review_status": "PENDING_FUTURE_ENUM_REVIEW",
+      "reason": "No IndustryCategory enum value represents the textile industry. 'Textile' appears as an industrial buyer of maize starch and is retained for future review without forcing it into food_processing.",
+      "catalogue_evidence": [
+        "Textile"
+      ]
+    },
+    "pharmaceutical": {
+      "label": "Pharmaceutical",
+      "status": "UNSUPPORTED_ENUM",
+      "review_status": "PENDING_FUTURE_ENUM_REVIEW",
+      "reason": "No IndustryCategory enum value represents pharmaceutical manufacturing. 'Pharma' appears as an industrial buyer of maize starch and is retained for future review without forcing it into food_processing.",
+      "catalogue_evidence": [
+        "Pharma"
+      ]
+    },
+    "animal_feed": {
+      "label": "Animal feed",
+      "status": "UNSUPPORTED_ENUM",
+      "review_status": "PENDING_FUTURE_ENUM_REVIEW",
+      "reason": "No IndustryCategory enum value represents animal-feed manufacturing. 'Feed manufacturers' and 'Animal feed manufacturers' are preserved as buyer categories and recorded here; animal feed is not forced into food_processing.",
+      "catalogue_evidence": [
+        "Animal feed manufacturers",
+        "Feed manufacturers"
+      ]
+    },
+    "paper_industry": {
+      "label": "Paper industry",
+      "status": "UNSUPPORTED_ENUM",
+      "review_status": "PENDING_FUTURE_ENUM_REVIEW",
+      "reason": "No IndustryCategory enum value represents the paper industry. 'Paper industry' appears as an industrial buyer of potato starch and is retained for future review without forcing it into food_processing.",
+      "catalogue_evidence": [
+        "Paper industry"
+      ]
+    },
+    "dairy_processing": {
+      "label": "Dairy processing",
+      "status": "INVESTIGATED_NOT_EVIDENCED",
+      "review_status": "INVESTIGATED_NO_CATALOGUE_EVIDENCE",
+      "reason": "Investigated because it was listed as a possible category gap. No catalogue product lists 'Dairy processing' as a B2B buyer category. 'Dairy farms' appears only under Maize animal feed as a feed buyer and is classified as a procurement-buyer role, not a dairy-processing industry.",
+      "catalogue_evidence": []
+    }
+  },
+  "mappings": [
+    {
+      "crop_id": "crop_wheat",
+      "crop_name": "Wheat",
+      "product_id": "wheat_flour",
+      "product_name": "Wheat flour",
+      "product_category": "Flour",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Flour mills",
+        "Bakeries",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Milling and grinding whole wheat grain into flour is a flour-mill operation. Bakeries are downstream food processors and wholesale distributors are a distribution channel; both remain in original_b2b_buyer_categories.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_wheat.json"
+    },
+    {
+      "crop_id": "crop_wheat",
+      "crop_name": "Wheat",
+      "product_id": "semolina_suji",
+      "product_name": "Semolina (suji)",
+      "product_category": "Semolina",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Pasta manufacturers",
+        "Bakeries"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Milling and purifying hard wheat into semolina is a flour-mill operation; pasta manufacturers and bakeries are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_wheat.json"
+    },
+    {
+      "crop_id": "crop_wheat",
+      "crop_name": "Wheat",
+      "product_id": "wheat_bran",
+      "product_name": "Wheat bran",
+      "product_category": "By-product",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Animal feed manufacturers",
+        "Flour mills"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "animal_feed",
+          "label": "Animal feed",
+          "evidence_buyer_categories": [
+            "Animal feed manufacturers"
+          ],
+          "reason": "No IndustryCategory enum value represents animal-feed manufacturing. 'Feed manufacturers' and 'Animal feed manufacturers' are preserved as buyer categories and recorded here; animal feed is not forced into food_processing."
+        }
+      ],
+      "mapping_reason": "Wheat bran is separated during flour milling (flour_mill). Animal feed manufacturers represent an animal-feed use with no existing IndustryCategory value and are tracked as unsupported rather than forced into food_processing.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_wheat.json"
+    },
+    {
+      "crop_id": "crop_wheat",
+      "crop_name": "Wheat",
+      "product_id": "pasta",
+      "product_name": "Pasta",
+      "product_category": "Processed food",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Mixing, kneading, extruding and drying semolina or wheat flour into pasta is food processing. Wholesale distributors are a distribution channel (wholesale_buyer), not a processor.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_wheat.json"
+    },
+    {
+      "crop_id": "crop_wheat",
+      "crop_name": "Wheat",
+      "product_id": "bakery_products",
+      "product_name": "Bakery products",
+      "product_category": "Baked goods",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Bakeries",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Mixing, fermenting, baking and packing wheat flour into bakery products is food processing. Bakeries are food processors/buyers and wholesale distributors are a distribution channel.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_wheat.json"
+    },
+    {
+      "crop_id": "crop_rice",
+      "crop_name": "Rice",
+      "product_id": "rice_flour",
+      "product_name": "Rice flour",
+      "product_category": "Flour",
+      "industry_categories": [
+        "rice_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Bakeries"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Milling rice grain into rice flour is a rice-mill operation; food manufacturers and bakeries are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_rice.json"
+    },
+    {
+      "crop_id": "crop_rice",
+      "crop_name": "Rice",
+      "product_id": "flattened_rice_poha",
+      "product_name": "Flattened rice (poha)",
+      "product_category": "Flaked cereal",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Parboiling, flaking, drying and roasting rice into poha is food processing. Wholesale distributors are a distribution channel (wholesale_buyer), not a processor.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_rice.json"
+    },
+    {
+      "crop_id": "crop_rice",
+      "crop_name": "Rice",
+      "product_id": "puffed_rice_murmura",
+      "product_name": "Puffed rice (murmura)",
+      "product_category": "Puffed cereal",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Snack manufacturers",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Puffing rice into murmura is food processing; snack manufacturers are food processors and wholesale distributors are a distribution channel.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_rice.json"
+    },
+    {
+      "crop_id": "crop_rice",
+      "crop_name": "Rice",
+      "product_id": "rice_bran_products",
+      "product_name": "Rice bran products",
+      "product_category": "By-product",
+      "industry_categories": [
+        "oil_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Oil processors",
+        "Feed manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "animal_feed",
+          "label": "Animal feed",
+          "evidence_buyer_categories": [
+            "Feed manufacturers"
+          ],
+          "reason": "No IndustryCategory enum value represents animal-feed manufacturing. 'Feed manufacturers' and 'Animal feed manufacturers' are preserved as buyer categories and recorded here; animal feed is not forced into food_processing."
+        }
+      ],
+      "mapping_reason": "Stabilisation and extraction of rice bran into bran products is an oil-processing pathway (rice bran oil). Feed manufacturers represent an animal-feed use with no enum value and are tracked as unsupported.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_rice.json"
+    },
+    {
+      "crop_id": "crop_maize",
+      "crop_name": "Maize",
+      "product_id": "corn_flour",
+      "product_name": "Corn flour",
+      "product_category": "Flour",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Bakeries"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Cleaning, drying, milling and sifting maize grain into corn flour is a flour-mill operation; food manufacturers and bakeries are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_maize.json"
+    },
+    {
+      "crop_id": "crop_maize",
+      "crop_name": "Maize",
+      "product_id": "maize_starch",
+      "product_name": "Maize starch",
+      "product_category": "Starch",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Pharma",
+        "Textile"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "industrial_buyer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "pharmaceutical",
+          "label": "Pharmaceutical",
+          "evidence_buyer_categories": [
+            "Pharma"
+          ],
+          "reason": "No IndustryCategory enum value represents pharmaceutical manufacturing. 'Pharma' appears as an industrial buyer of maize starch and is retained for future review without forcing it into food_processing."
+        },
+        {
+          "category": "textile",
+          "label": "Textile",
+          "evidence_buyer_categories": [
+            "Textile"
+          ],
+          "reason": "No IndustryCategory enum value represents the textile industry. 'Textile' appears as an industrial buyer of maize starch and is retained for future review without forcing it into food_processing."
+        }
+      ],
+      "mapping_reason": "Wet milling and separation of maize starch is food processing. Pharma and Textile are industrial buyers with no existing IndustryCategory values and are tracked as unsupported rather than forced into unrelated categories.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_maize.json"
+    },
+    {
+      "crop_id": "crop_maize",
+      "crop_name": "Maize",
+      "product_id": "corn_grits",
+      "product_name": "Corn grits",
+      "product_category": "Grits",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Breakfast cereal makers",
+        "Snack manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Dry milling and sifting maize grain into corn grits is a flour/dry-mill operation; breakfast cereal makers and snack manufacturers are downstream food processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_maize.json"
+    },
+    {
+      "crop_id": "crop_maize",
+      "crop_name": "Maize",
+      "product_id": "animal_feed",
+      "product_name": "Animal feed",
+      "product_category": "Feed",
+      "industry_categories": [],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Feed manufacturers",
+        "Dairy farms"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "procurement_buyer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "animal_feed",
+          "label": "Animal feed",
+          "evidence_buyer_categories": [
+            "Feed manufacturers"
+          ],
+          "reason": "No IndustryCategory enum value represents animal-feed manufacturing. 'Feed manufacturers' and 'Animal feed manufacturers' are preserved as buyer categories and recorded here; animal feed is not forced into food_processing."
+        }
+      ],
+      "mapping_reason": "Grinding, mixing and pelleting maize into animal feed is animal-feed manufacturing, which has no appropriate IndustryCategory enum value; it is left unmapped rather than forced into food_processing. Dairy farms are feed buyers recorded as a procurement-buyer role, not a processing category.",
+      "mapping_status": "UNMAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_maize.json"
+    },
+    {
+      "crop_id": "crop_ragi",
+      "crop_name": "Ragi (finger millet)",
+      "product_id": "ragi_flour",
+      "product_name": "Ragi flour",
+      "product_category": "Flour",
+      "industry_categories": [
+        "flour_mill"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Bakeries",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Milling ragi grain into flour is a flour-mill operation; bakeries and food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ragi.json"
+    },
+    {
+      "crop_id": "crop_ragi",
+      "crop_name": "Ragi (finger millet)",
+      "product_id": "ragi_malt",
+      "product_name": "Ragi malt",
+      "product_category": "Malt",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Health food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Soaking, germination, drying, roasting and milling ragi into malt is food processing; health food manufacturers are downstream food processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ragi.json"
+    },
+    {
+      "crop_id": "crop_ragi",
+      "crop_name": "Ragi (finger millet)",
+      "product_id": "ragi_biscuits",
+      "product_name": "Ragi biscuits",
+      "product_category": "Baked goods",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Bakeries",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Mixing, baking and packing ragi flour into biscuits is food processing; bakeries and food manufacturers are processors/buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ragi.json"
+    },
+    {
+      "crop_id": "crop_ragi",
+      "crop_name": "Ragi (finger millet)",
+      "product_id": "ready-to-cook_mixes",
+      "product_name": "Ready-to-cook mixes",
+      "product_category": "Mix",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Blending and packaging ragi flour into ready-to-cook mixes is food processing; food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ragi.json"
+    },
+    {
+      "crop_id": "crop_tomato",
+      "crop_name": "Tomato",
+      "product_id": "tomato_puree",
+      "product_name": "Tomato puree",
+      "product_category": "Puree",
+      "industry_categories": [
+        "pulp_and_puree"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Sauce makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Breaking, heating and pulping tomatoes into puree is a pulp-and-puree operation. Food manufacturers and sauce makers are processors/buyers; sauce makers do not replace the primary pulp_and_puree category.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_tomato.json"
+    },
+    {
+      "crop_id": "crop_tomato",
+      "crop_name": "Tomato",
+      "product_id": "tomato_paste",
+      "product_name": "Tomato paste",
+      "product_category": "Paste",
+      "industry_categories": [
+        "vegetable_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Institutional buyers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "institutional_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Concentrating tomato pulp by evaporation into paste is vegetable processing; food manufacturers are downstream processors and institutional buyers are procurement buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_tomato.json"
+    },
+    {
+      "crop_id": "crop_tomato",
+      "crop_name": "Tomato",
+      "product_id": "tomato_ketchup",
+      "product_name": "Tomato ketchup",
+      "product_category": "Sauce",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Formulating, cooking, filling and packaging tomato paste or puree with other ingredients into ketchup is food processing.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_tomato.json"
+    },
+    {
+      "crop_id": "crop_tomato",
+      "crop_name": "Tomato",
+      "product_id": "dried_tomato",
+      "product_name": "Dried tomato",
+      "product_category": "Dried product",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Dehydration units",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Sorting, slicing and drying tomatoes into a dried product is dehydration; dehydration units and food manufacturers are the relevant industry buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_tomato.json"
+    },
+    {
+      "crop_id": "crop_potato",
+      "crop_name": "Potato",
+      "product_id": "potato_chips",
+      "product_name": "Potato chips",
+      "product_category": "Snack",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Snack manufacturers",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing, frying, seasoning and packing potatoes into chips is food processing. Wholesale distributors are a distribution channel (wholesale_buyer), not a processor.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_potato.json"
+    },
+    {
+      "crop_id": "crop_potato",
+      "crop_name": "Potato",
+      "product_id": "potato_flakes",
+      "product_name": "Potato flakes",
+      "product_category": "Dehydrated",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Institutional buyers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "institutional_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Cooking, mashing, drying and flaking potatoes into dehydrated flakes is a dehydration pathway; food manufacturers are downstream processors and institutional buyers are procurement buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_potato.json"
+    },
+    {
+      "crop_id": "crop_potato",
+      "crop_name": "Potato",
+      "product_id": "potato_starch",
+      "product_name": "Potato starch",
+      "product_category": "Starch",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Paper industry"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "industrial_buyer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "paper_industry",
+          "label": "Paper industry",
+          "evidence_buyer_categories": [
+            "Paper industry"
+          ],
+          "reason": "No IndustryCategory enum value represents the paper industry. 'Paper industry' appears as an industrial buyer of potato starch and is retained for future review without forcing it into food_processing."
+        }
+      ],
+      "mapping_reason": "Wet extraction and drying of potato starch is food processing. Paper industry is an industrial buyer with no existing IndustryCategory value and is tracked as unsupported.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_potato.json"
+    },
+    {
+      "crop_id": "crop_potato",
+      "crop_name": "Potato",
+      "product_id": "frozen_potato_products",
+      "product_name": "Frozen potato products",
+      "product_category": "Frozen",
+      "industry_categories": [
+        "vegetable_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Institutional buyers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "institutional_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, cutting, blanching, freezing and packing potatoes is vegetable processing; no dedicated frozen-food enum value exists, so vegetable_processing is the closest existing processing category. Institutional buyers are procurement buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_potato.json"
+    },
+    {
+      "crop_id": "crop_onion",
+      "crop_name": "Onion",
+      "product_id": "onion_powder",
+      "product_name": "Onion powder",
+      "product_category": "Powder",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Spice processors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "spice_processing",
+          "label": "Spice processing",
+          "evidence_buyer_categories": [
+            "Spice processors"
+          ],
+          "reason": "No IndustryCategory enum value represents spice processing. 'Spice processors' is preserved as a buyer category and recorded here for future enum review; it is not silently merged into an unrelated category."
+        }
+      ],
+      "mapping_reason": "Peeling, slicing, drying and grinding onions into powder is a dehydration pathway. Spice processors are a spice-processing buyer with no existing IndustryCategory value and are tracked as unsupported.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_onion.json"
+    },
+    {
+      "crop_id": "crop_onion",
+      "crop_name": "Onion",
+      "product_id": "onion_flakes",
+      "product_name": "Onion flakes",
+      "product_category": "Dehydrated",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing and drying onions into flakes is dehydration; food manufacturers are downstream processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_onion.json"
+    },
+    {
+      "crop_id": "crop_onion",
+      "crop_name": "Onion",
+      "product_id": "onion_paste",
+      "product_name": "Onion paste",
+      "product_category": "Paste",
+      "industry_categories": [
+        "vegetable_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Restaurants"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "foodservice_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, grinding, pasteurising and packing onions into paste is vegetable processing; restaurants are foodservice buyers, not processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_onion.json"
+    },
+    {
+      "crop_id": "crop_onion",
+      "crop_name": "Onion",
+      "product_id": "dehydrated_onion",
+      "product_name": "Dehydrated onion",
+      "product_category": "Dehydrated",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Institutional buyers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "institutional_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing and drying onions into dehydrated onion is dehydration; institutional buyers are procurement buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_onion.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "ginger_powder",
+      "product_name": "Ginger powder",
+      "product_category": "Powder",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Spice processors",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "spice_processing",
+          "label": "Spice processing",
+          "evidence_buyer_categories": [
+            "Spice processors"
+          ],
+          "reason": "No IndustryCategory enum value represents spice processing. 'Spice processors' is preserved as a buyer category and recorded here for future enum review; it is not silently merged into an unrelated category."
+        }
+      ],
+      "mapping_reason": "Washing, peeling, slicing, drying, grinding and packing ginger into powder is a dehydration pathway, consistent with onion powder and dried ginger. Spice processors are a spice-processing buyer with no existing IndustryCategory value and are tracked as unsupported.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "ginger_paste",
+      "product_name": "Ginger paste",
+      "product_category": "Paste",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers",
+        "Restaurants"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "foodservice_buyer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, grinding, pasteurising and packing ginger into paste is food processing; restaurants are foodservice buyers, not processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "ginger_pickle",
+      "product_name": "Ginger pickle",
+      "product_category": "Pickle",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, cutting, salting, spicing and packing ginger into pickle is food processing; food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "ginger_candy",
+      "product_name": "Ginger candy",
+      "product_category": "Confectionery",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Confectionery makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Blanching, crystallising, drying and packing ginger into candy is food processing; confectionery makers are food processors/buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "dried_ginger",
+      "product_name": "Dried ginger",
+      "product_category": "Dried product",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Spice processors",
+        "Exporters"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "exporter"
+      ],
+      "unsupported_industry_categories": [
+        {
+          "category": "spice_processing",
+          "label": "Spice processing",
+          "evidence_buyer_categories": [
+            "Spice processors"
+          ],
+          "reason": "No IndustryCategory enum value represents spice processing. 'Spice processors' is preserved as a buyer category and recorded here for future enum review; it is not silently merged into an unrelated category."
+        }
+      ],
+      "mapping_reason": "Washing, peeling, slicing and drying ginger into dried ginger is dehydration. Spice processors are a spice-processing buyer with no existing IndustryCategory value and are tracked as unsupported; exporters are a trade role.",
+      "mapping_status": "PARTIALLY_MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_ginger",
+      "crop_name": "Ginger",
+      "product_id": "tea_mix",
+      "product_name": "Tea mix",
+      "product_category": "Beverage mix",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Blending and packaging dried ginger into a tea mix is food processing; beverage manufacturers are downstream processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_ginger.json"
+    },
+    {
+      "crop_id": "crop_mango",
+      "crop_name": "Mango",
+      "product_id": "mango_pulp",
+      "product_name": "Mango pulp",
+      "product_category": "Pulp",
+      "industry_categories": [
+        "pulp_and_puree"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, pulping, pasteurising and packing mango into pulp is a pulp-and-puree operation; beverage and food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_mango.json"
+    },
+    {
+      "crop_id": "crop_mango",
+      "crop_name": "Mango",
+      "product_id": "mango_juice",
+      "product_name": "Mango juice",
+      "product_category": "Beverage",
+      "industry_categories": [
+        "fruit_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Extracting, filtering, pasteurising and packing mango juice is fruit processing; beverage manufacturers are downstream processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_mango.json"
+    },
+    {
+      "crop_id": "crop_mango",
+      "crop_name": "Mango",
+      "product_id": "mango_pickle",
+      "product_name": "Mango pickle",
+      "product_category": "Pickle",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, cutting, salting, spicing and packing raw mango into pickle is food processing; food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_mango.json"
+    },
+    {
+      "crop_id": "crop_mango",
+      "crop_name": "Mango",
+      "product_id": "dried_mango",
+      "product_name": "Dried mango",
+      "product_category": "Dried product",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, slicing and drying mango into a dried product is dehydration; dehydration units and snack makers are industry buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_mango.json"
+    },
+    {
+      "crop_id": "crop_mango",
+      "crop_name": "Mango",
+      "product_id": "mango_jam",
+      "product_name": "Mango jam",
+      "product_category": "Jam",
+      "industry_categories": [
+        "fruit_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, pulping, cooking, jelling and filling mango into jam is fruit processing; food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_mango.json"
+    },
+    {
+      "crop_id": "crop_banana",
+      "crop_name": "Banana",
+      "product_id": "banana_chips",
+      "product_name": "Banana chips",
+      "product_category": "Snack",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [
+        "wholesale_buyer"
+      ],
+      "original_b2b_buyer_categories": [
+        "Snack manufacturers",
+        "Wholesale distributors"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer",
+        "wholesaler_distributor"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing, frying or drying, seasoning and packing raw banana into chips is food processing. Wholesale distributors are a distribution channel (wholesale_buyer), not a processor.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_banana.json"
+    },
+    {
+      "crop_id": "crop_banana",
+      "crop_name": "Banana",
+      "product_id": "banana_flour",
+      "product_name": "Banana flour",
+      "product_category": "Flour",
+      "industry_categories": [
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Bakeries",
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing, drying and milling raw banana into flour is food processing; no dedicated fruit-flour category exists. Bakeries and food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_banana.json"
+    },
+    {
+      "crop_id": "crop_banana",
+      "crop_name": "Banana",
+      "product_id": "banana_puree",
+      "product_name": "Banana puree",
+      "product_category": "Puree",
+      "industry_categories": [
+        "pulp_and_puree"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers",
+        "Baby food makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, pulping, pasteurising and packing ripe banana into puree is a pulp-and-puree operation; beverage manufacturers and baby food makers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_banana.json"
+    },
+    {
+      "crop_id": "crop_banana",
+      "crop_name": "Banana",
+      "product_id": "dried_banana",
+      "product_name": "Dried banana",
+      "product_category": "Dried product",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Peeling, slicing and drying banana into a dried product is dehydration; dehydration units and snack makers are industry buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_banana.json"
+    },
+    {
+      "crop_id": "crop_apple",
+      "crop_name": "Apple",
+      "product_id": "apple_juice",
+      "product_name": "Apple juice",
+      "product_category": "Beverage",
+      "industry_categories": [
+        "fruit_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, crushing, pressing, filtering, pasteurising and packing apple juice is fruit processing; beverage manufacturers are downstream processors.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_apple.json"
+    },
+    {
+      "crop_id": "crop_apple",
+      "crop_name": "Apple",
+      "product_id": "dried_apple",
+      "product_name": "Dried apple",
+      "product_category": "Dried product",
+      "industry_categories": [
+        "dehydration"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Dehydration units",
+        "Snack makers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, slicing and drying apple into a dried product is dehydration; dehydration units and snack makers are industry buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_apple.json"
+    },
+    {
+      "crop_id": "crop_apple",
+      "crop_name": "Apple",
+      "product_id": "apple_jam",
+      "product_name": "Apple jam",
+      "product_category": "Jam",
+      "industry_categories": [
+        "fruit_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Food manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, cooking, jelling and filling apple into jam is fruit processing; food manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_apple.json"
+    },
+    {
+      "crop_id": "crop_apple",
+      "crop_name": "Apple",
+      "product_id": "apple_puree",
+      "product_name": "Apple puree",
+      "product_category": "Puree",
+      "industry_categories": [
+        "pulp_and_puree"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Baby food makers",
+        "Beverage manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, peeling, pulping, pasteurising and packing apple into puree is a pulp-and-puree operation; baby food makers and beverage manufacturers are downstream buyers.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_apple.json"
+    },
+    {
+      "crop_id": "crop_apple",
+      "crop_name": "Apple",
+      "product_id": "cider_where_legally_applicable",
+      "product_name": "Cider (where legally applicable)",
+      "product_category": "Beverage",
+      "industry_categories": [
+        "fruit_processing",
+        "food_processing"
+      ],
+      "channel_industry_categories": [],
+      "original_b2b_buyer_categories": [
+        "Beverage manufacturers"
+      ],
+      "buyer_roles": [
+        "processor_or_manufacturer"
+      ],
+      "unsupported_industry_categories": [],
+      "mapping_reason": "Washing, crushing, pressing, fermenting and packing apple cider is fruit processing combined with food/beverage fermentation processing; beverage manufacturers are downstream processors. Applicability remains subject to legal restrictions noted in the catalogue.",
+      "mapping_status": "MAPPED",
+      "verification_status": "PENDING_VERIFICATION",
+      "provenance": "ESTIMATE",
+      "source_catalogue": "data/reference/value_addition/crop_apple.json"
+    }
+  ]
+}

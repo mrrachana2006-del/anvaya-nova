@@ -6,10 +6,10 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from backend.app.core.audit import record_audit
-from backend.app.core.deps import AdminUser, DbSession
+from backend.app.core.deps import AdminUser, DbSession, Pagination
 from backend.app.database.domain.enums import VerificationStatus
 from backend.app.database.domain.identity import BuyerProfile, User
 
@@ -47,6 +47,7 @@ def _buyer_view(profile: BuyerProfile, user: User) -> dict:
 def list_buyers(
     db: DbSession,
     user: AdminUser,
+    pagination: Pagination,
     status_filter: Optional[str] = Query(None, alias="status"),
 ):
     q = db.query(BuyerProfile).join(User, User.id == BuyerProfile.user_id)
@@ -56,12 +57,21 @@ def list_buyers(
         q = q.filter(BuyerProfile.is_approved.is_(True))
     elif status_filter == "rejected":
         q = q.filter(BuyerProfile.rejection_reason.isnot(None))
-    profiles = q.order_by(BuyerProfile.created_at.desc()).all()
-    result = []
-    for p in profiles:
-        u = db.get(User, p.user_id)
-        result.append(_buyer_view(p, u))
-    return {"total": len(result), "buyers": result}
+    total = q.count()
+    profiles = (
+        q.options(joinedload(BuyerProfile.user))
+        .order_by(BuyerProfile.created_at.desc(), BuyerProfile.id.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+        .all()
+    )
+    result = [_buyer_view(p, p.user) for p in profiles]
+    return {
+        "total": total,
+        "page": pagination.page,
+        "page_size": pagination.page_size,
+        "buyers": result,
+    }
 
 
 @router.get("/buyers/{buyer_id}")
@@ -113,3 +123,11 @@ def reject_buyer(buyer_id: int, payload: RejectRequest, db: DbSession, user: Adm
                  request=request, metadata={"buyer_code": profile.buyer_code, "reason": profile.rejection_reason})
     db.commit()
     return _buyer_view(profile, u)
+
+
+@router.get("/dashboard")
+def get_admin_dashboard(db: DbSession, user: AdminUser):
+    """Stage 6.7 — persisted-record metrics for the administration workspace."""
+    from backend.app.services.dashboard_service import DashboardService
+
+    return DashboardService.admin_summary(db, user.id)

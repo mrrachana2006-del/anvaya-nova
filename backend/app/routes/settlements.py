@@ -31,8 +31,41 @@ def _invalid(msg: str) -> HTTPException:
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"code": "invalid_settlement", "message": msg})
 
 
+def _forbidden(msg: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "forbidden", "message": msg})
+
+
+def _snapshot(settlement) -> dict:
+    """Server-side values of fields that SEC-02 permits to change."""
+    def _iso(value):
+        return value.isoformat() if value is not None else None
+
+    status_value = getattr(settlement.payment_status, "value", settlement.payment_status)
+    return {
+        "payment_status": str(status_value) if status_value is not None else None,
+        "payment_reference": settlement.payment_reference,
+        "payment_date": _iso(settlement.payment_date),
+        "payment_verified": bool(settlement.payment_verified),
+        "verified_at": _iso(settlement.verified_at),
+        "remarks": settlement.remarks,
+    }
+
+
+def _changes(before: dict, after: dict) -> dict:
+    changed = [key for key in before if before[key] != after[key]]
+    return {
+        "changed_fields": changed,
+        "previous_values": {key: before[key] for key in changed},
+        "new_values": {key: after[key] for key in changed},
+    }
+
+
 def _audit(db, *, action, user, settlement, http_request, extra=None):
-    metadata = {"settlement_code": settlement.settlement_code, "transaction_id": settlement.transaction_id}
+    metadata = {
+        "settlement_code": settlement.settlement_code,
+        "transaction_id": settlement.transaction_id,
+        "actor_user_id": getattr(user, "id", None),
+    }
     if extra:
         metadata.update(extra)
     record_audit(db, action=action, user=user, actor_role=user.role.value if hasattr(user.role, "value") else str(user.role or ""), entity_type="settlement", entity_id=settlement.id, request=http_request, metadata=metadata)
@@ -84,37 +117,55 @@ def get_incoming(code: str, db: DbSession, user: ApprovedBuyerUser) -> Settlemen
 @router.patch("/mine/{code}", response_model=SettlementOut)
 def update_mine(code: str, payload: SettlementUpdate, db: DbSession, user: FarmerUser, request: Request = None) -> SettlementOut:
     try:
+        existing = SettlementService.get_mine(db, user.id, code)
+        before = _snapshot(existing)
         s = SettlementService.update(db, user.id, code, payload)
     except (SettlementNotFoundError, SettlementInvalidError) as exc:
         if isinstance(exc, SettlementNotFoundError):
             raise _not_found(str(exc)) from exc
         raise _invalid(str(exc)) from exc
-    _audit(db, action="settlement_updated", user=user, settlement=s, http_request=request)
+    changes = _changes(before, _snapshot(s))
+    _audit(db, action="settlement_updated", user=user, settlement=s, http_request=request, extra=changes)
     db.commit()
     return SettlementService.to_out(s)
 
 
 @router.patch("/mine/{code}/payment", response_model=SettlementOut)
-def update_payment(code: str, payload: SettlementPaymentUpdate, db: DbSession, user: FarmerUser, request: Request = None) -> SettlementOut:
+def farmer_update_payment(code: str, payload: SettlementPaymentUpdate, db: DbSession, user: FarmerUser, request: Request = None) -> SettlementOut:
+    raise _forbidden("Only the buyer who owns this settlement can record payment details.")
+
+
+@router.patch("/incoming/{code}/payment", response_model=SettlementOut)
+def buyer_update_payment(code: str, payload: SettlementPaymentUpdate, db: DbSession, user: ApprovedBuyerUser, request: Request = None) -> SettlementOut:
     try:
+        existing = SettlementService.get_incoming(db, user.id, code)
+        before = _snapshot(existing)
         s = SettlementService.update_payment(db, user.id, code, payload)
-    except (SettlementNotFoundError, SettlementInvalidError) as exc:
-        if isinstance(exc, SettlementNotFoundError):
-            raise _not_found(str(exc)) from exc
+    except SettlementNotFoundError as exc:
+        raise _not_found(str(exc)) from exc
+    except SettlementInvalidError as exc:
         raise _invalid(str(exc)) from exc
-    _audit(db, action="settlement_payment_updated", user=user, settlement=s, http_request=request, extra={"payment_status": payload.payment_status})
-    db.commit()
+    changes = _changes(before, _snapshot(s))
+    if changes["changed_fields"]:
+        _audit(db, action="settlement_payment_recorded", user=user, settlement=s, http_request=request, extra=changes)
+        db.commit()
     return SettlementService.to_out(s)
 
 
 @router.post("/mine/{code}/verify-payment", response_model=SettlementOut)
-def verify_payment(code: str, db: DbSession, user: FarmerUser, request: Request = None) -> SettlementOut:
+def acknowledge_payment(code: str, db: DbSession, user: FarmerUser, request: Request = None) -> SettlementOut:
     try:
-        s = SettlementService.verify_payment(db, user.id, code)
+        existing = SettlementService.get_mine(db, user.id, code)
+        before = _snapshot(existing)
+        s = SettlementService.acknowledge_receipt(db, user.id, code)
     except SettlementNotFoundError as exc:
         raise _not_found(str(exc)) from exc
-    _audit(db, action="settlement_payment_verified", user=user, settlement=s, http_request=request)
-    db.commit()
+    except SettlementInvalidError as exc:
+        raise _invalid(str(exc)) from exc
+    changes = _changes(before, _snapshot(s))
+    if changes["changed_fields"]:
+        _audit(db, action="settlement_receipt_acknowledged", user=user, settlement=s, http_request=request, extra=changes)
+        db.commit()
     return SettlementService.to_out(s)
 
 

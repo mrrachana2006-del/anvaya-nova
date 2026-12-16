@@ -47,6 +47,78 @@ class VerificationStatus(StrEnum):
     SUSPENDED = "suspended"
 
 
+class RequirementStatus(StrEnum):
+    """Procurement requirement lifecycle (Stage 6.2).
+
+    ``expired`` is written by the server-side expiry pass, never chosen by a user.
+    """
+
+    DRAFT = "draft"
+    PUBLISHED = "published"
+    PAUSED = "paused"
+    CLOSED = "closed"
+    EXPIRED = "expired"
+
+
+class EnquiryStatus(StrEnum):
+    """Farmer enquiry / industry response workflow (Stage 6.5).
+
+    ``accepted``, ``rejected`` and ``withdrawn`` are terminal. An accepted
+    enquiry is still only an expression of interest, not a purchase contract.
+    """
+
+    SUBMITTED = "submitted"
+    UNDER_REVIEW = "under_review"
+    INFORMATION_REQUESTED = "information_requested"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+class NegotiationStatus(StrEnum):
+    """Stage 6.6 negotiation lifecycle.
+
+    A negotiation starts only from an accepted Stage 6.5 enquiry. Proposals are
+    immutable turns; a counterproposal creates a new record. ``agreed`` means
+    both parties accepted the same proposal, not that an agreement exists yet.
+    """
+
+    INITIATED = "initiated"
+    NEGOTIATING = "negotiating"
+    PROPOSAL_SUBMITTED = "proposal_submitted"
+    COUNTER_PROPOSED = "counter_proposed"
+    AGREED = "agreed"
+    REJECTED = "rejected"
+    CANCELLED = "cancelled"
+    EXPIRED = "expired"
+
+
+class ProposalStatus(StrEnum):
+    """One negotiation proposal's own state (terms are never edited)."""
+
+    PENDING = "pending"
+    COUNTERED = "countered"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+    EXPIRED = "expired"
+
+
+class AgreementStatus(StrEnum):
+    """Stage 6.6 procurement agreement tracking lifecycle.
+
+    A confirmed agreement is a recorded arrangement only. It is not proof of
+    payment, delivery, settlement or legal execution.
+    """
+
+    DRAFT = "draft"
+    CONFIRMED = "confirmed"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+    DISPUTED = "disputed"
+
+
 class ProvenanceStatus(StrEnum):
     """Standardised data-trust labels used across modules (Phase 1)."""
 
@@ -85,7 +157,16 @@ class QualityGrade(StrEnum):
 
 
 class ListingStatus(StrEnum):
+    """Farmer produce listing lifecycle (Stage 6.3).
+
+    ``published`` is the canonical live state. Older values (``active``,
+    ``inactive``, ``partially_available``, ``sold``) are retained so historical
+    rows and the existing procurement/offer modules keep working while they are
+    migrated or read. ``expired`` is written by the server-side expiry pass.
+    """
+
     DRAFT = "draft"
+    PUBLISHED = "published"
     ACTIVE = "active"
     MATCHED = "matched"
     SOLD = "sold"

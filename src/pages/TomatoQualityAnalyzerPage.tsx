@@ -46,6 +46,7 @@ import {
 } from '../services/api';
 import { useQualitySession, type UploadedFileItem } from '../app/QualitySessionContext';
 import { api } from '../lib/apiClient';
+import { uploadSizeError } from '../lib/uploadLimits';
 
 interface TomatoQualityAnalyzerProps {
   onNavigate: (page: PageId) => void;
@@ -236,7 +237,6 @@ export const TomatoQualityAnalyzerPage: React.FC<TomatoQualityAnalyzerProps> = (
 
   const addBatchFiles = (files: File[]) => {
     const validMimes = ['image/jpeg', 'image/png', 'image/webp'];
-    const maxBytes = 10 * 1024 * 1024; // 10MB limit
     const newItems: UploadedFileItem[] = [];
     let err = '';
 
@@ -245,8 +245,10 @@ export const TomatoQualityAnalyzerPage: React.FC<TomatoQualityAnalyzerProps> = (
         err = `File "${f.name}" has an unsupported format. Please upload JPEG, PNG, or WebP images.`;
         continue;
       }
-      if (f.size > maxBytes) {
-        err = `File "${f.name}" exceeds the 10 MB limit.`;
+      // Pre-flight UX only; the backend enforces the real limit.
+      const sizeError = uploadSizeError(f.size, f.name);
+      if (sizeError) {
+        err = sizeError;
         continue;
       }
       const previewUrl = URL.createObjectURL(f);
@@ -309,6 +311,12 @@ export const TomatoQualityAnalyzerPage: React.FC<TomatoQualityAnalyzerProps> = (
           throw new Error(`Failed to load base image from ${targetUrl}`);
         }
         fileToUpload = await resp.blob();
+      }
+
+      // Pre-flight UX only; the backend enforces the real limit.
+      const sizeError = uploadSizeError(fileToUpload.size);
+      if (sizeError) {
+        throw new Error(sizeError);
       }
 
       const response = await analyzeTomatoVision(fileToUpload, {

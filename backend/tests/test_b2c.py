@@ -4,6 +4,7 @@ from __future__ import annotations
 import uuid
 
 import pytest
+from sqlalchemy import event
 
 
 # --------------------------------------------------------------------------- #
@@ -706,3 +707,81 @@ def test_catalogue_entry_for_other_farmer_is_404(client, farmer_account):
         "/api/v1/b2c/catalogue/999999", headers=farmer_account["headers"]
     )
     assert response.status_code == 404, response.text
+
+
+def test_catalogue_ranks_top_five_references_per_crop_and_grade(
+    client, db, farmer_account
+):
+    from backend.app.services.b2c_service import CatalogueService
+
+    admin = _admin(client, db)
+    wheat_a = _listing(client, farmer_account, crop_id="crop_wheat", grade="A")
+    wheat_b = _listing(client, farmer_account, crop_id="crop_wheat", grade="B")
+    wheat_c = _listing(client, farmer_account, crop_id="crop_wheat", grade="C")
+    maize_b = _listing(client, farmer_account, crop_id="crop_maize", grade="B")
+
+    def add_references(crop_id: str, grade: str, days):
+        return [
+            _created_reference(
+                client,
+                admin,
+                crop_id=crop_id,
+                grade=grade,
+                observed_on=f"2026-11-{day:02d}",
+                price_per_kg=30 + day,
+            )
+            for day in days
+        ]
+
+    wheat_a_refs = add_references("crop_wheat", "A", range(1, 8))
+    wheat_b_refs = add_references("crop_wheat", "B", range(1, 7))
+    maize_b_refs = add_references("crop_maize", "B", range(1, 7))
+
+    response = client.get(
+        "/api/v1/b2c/catalogue?page=1&page_size=100",
+        headers=farmer_account["headers"],
+    )
+    assert response.status_code == 200, response.text
+    items = {item["listing_id"]: item for item in response.json()["items"]}
+
+    def assert_references(listing, expected):
+        references = items[listing["id"]]["references"]
+        assert len(references) == 5
+        assert [ref["id"] for ref in references] == [ref["id"] for ref in expected]
+        assert [ref["observed_on"] for ref in references] == [
+            ref["observed_on"] for ref in expected
+        ]
+        assert len({ref["id"] for ref in references}) == 5
+
+    newest_first = lambda refs: sorted(
+        refs, key=lambda ref: (ref["observed_on"], ref["id"]), reverse=True
+    )
+    assert_references(wheat_a, newest_first(wheat_a_refs)[:5])
+    assert_references(wheat_b, newest_first(wheat_b_refs)[:5])
+    # No grade-C references exist; the listing falls back to the crop-level
+    # top five across both grades, using the same date/ID ordering.
+    assert_references(wheat_c, newest_first(wheat_a_refs + wheat_b_refs)[:5])
+    assert_references(maize_b, newest_first(maize_b_refs)[:5])
+    assert all(ref["grade"] == "A" for ref in items[wheat_a["id"]]["references"])
+    assert all(ref["crop_id"] == "crop_maize" for ref in items[maize_b["id"]]["references"])
+
+    statements = []
+    engine = db.get_bind()
+
+    def capture_select(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", capture_select)
+    try:
+        catalogue = CatalogueService.entries(
+            db, farmer_account["user"]["id"], page=1, page_size=100
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", capture_select)
+
+    assert catalogue.total == 4
+    assert any("row_number" in statement.lower() for statement in statements)
+    # farmer lookup + count + listings + crops + references + plans = 6,
+    # independent of the number of crops or grades in the page.
+    assert len(statements) <= 6, statements

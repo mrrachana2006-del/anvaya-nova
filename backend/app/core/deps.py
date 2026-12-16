@@ -54,6 +54,35 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def get_optional_user(
+    db: DbSession,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)] = None,
+) -> User | None:
+    """Resolve the caller when a token is present; otherwise return ``None``.
+
+    A malformed or expired token is still rejected so a public endpoint cannot be
+    used to downgrade an explicit authentication attempt to anonymous access.
+    """
+    if credentials is None or not credentials.credentials:
+        return None
+    try:
+        payload = decode_token(credentials.credentials, expected_type="access")
+    except TokenError as exc:
+        raise _unauthorized(str(exc)) from exc
+    user = db.get(User, int(payload["sub"]))
+    if user is None:
+        raise _unauthorized("Account no longer exists.")
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "account_disabled", "message": "This account has been disabled."},
+        )
+    return user
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
+
 def require_role(*roles: UserRole | str) -> Callable[..., User]:
     """Dependency factory enforcing that the caller holds one of ``roles``."""
     allowed = {str(r.value) if isinstance(r, UserRole) else str(r) for r in roles}
@@ -144,6 +173,7 @@ __all__ = [
     "FarmerUser",
     "PageParams",
     "Pagination",
+    "OptionalUser",
     "StaffUser",
     "bearer_scheme",
     "client_ip",

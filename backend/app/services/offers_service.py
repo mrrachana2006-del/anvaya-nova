@@ -34,7 +34,7 @@ class OfferInvalidError(ValueError):
     """Offer business validation or lifecycle transition failed."""
 
 
-_OPEN_LISTING_STATUSES = ("active", "partially_available")
+_OPEN_LISTING_STATUSES = ("published", "active", "partially_available")
 
 
 def _code() -> str:

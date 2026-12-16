@@ -13,8 +13,6 @@ if str(PROJECT_ROOT) not in sys.path:
 import pytest  # type: ignore
 from fastapi import HTTPException  # type: ignore
 from backend.app.config import settings
-from backend.app.database.session import SessionLocal
-from backend.app.database.init_db import init_db
 from backend.app.database.models import ( 
     CropModel,
     GradingStandardModel,
@@ -28,10 +26,9 @@ from backend.app.routes.grading import get_grading_standards
 from backend.app.routes.market import get_market_status, get_market_prices
 
 @pytest.fixture(scope="session")
-def db_session():
-    """Initializes SQLite database tables, seeds reference catalogs, and yields session."""
-    init_db()
-    db = SessionLocal()
+def db_session(session_factory):
+    """Yields a session against the isolated test database created by conftest."""
+    db = session_factory()
     try:
         yield db
     finally:

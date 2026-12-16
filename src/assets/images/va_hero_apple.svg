@@ -1,0 +1,21 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="appleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FBE9E7"/>
+      <stop offset="50%" style="stop-color:#FFCCBC"/>
+      <stop offset="100%" style="stop-color:#FFAB91"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#appleGrad)"/>
+  <text x="400" y="200" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#BF360C" text-anchor="middle">🍎 Apple</text>
+  <text x="400" y="260" font-family="system-ui, sans-serif" font-size="24" fill="#D84315" text-anchor="middle">Crisp red apples</text>
+  <circle cx="200" cy="340" r="50" fill="#D32F2F"/>
+  <ellipse cx="185" cy="315" rx="12" ry="8" fill="#FF7043" opacity="0.7"/>
+  <path d="M 200 290 Q 210 270 200 270 Q 190 270 200 290" fill="#4E342E"/>
+  <circle cx="400" cy="340" r="55" fill="#D32F2F"/>
+  <ellipse cx="385" cy="310" rx="14" ry="8" fill="#FF7043" opacity="0.7"/>
+  <path d="M 400 285 Q 415 260 405 260 Q 395 260 400 285" fill="#4E342E"/>
+  <circle cx="600" cy="340" r="48" fill="#D32F2F"/>
+  <ellipse cx="588" cy="312" rx="11" ry="7" fill="#FF7043" opacity="0.7"/>
+  <path d="M 600 292 Q 610 272 600 272 Q 590 272 600 292" fill="#4E342E"/>
+</svg>

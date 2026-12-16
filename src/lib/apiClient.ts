@@ -16,6 +16,27 @@ export const API_BASE_URL: string =
 const ACCESS_TOKEN_KEY = 'anvaya.access_token';
 const REFRESH_TOKEN_KEY = 'anvaya.refresh_token';
 
+/**
+ * Fired once when the backend rejects a refresh token because the session was invalidated
+ * (replay detection, family revocation, expiry). `AuthProvider` listens, clears its state and
+ * sends the user to the login page with a session-expired message.
+ */
+export const SESSION_EXPIRED_EVENT = 'anvaya:session-expired';
+
+export interface SessionExpiredDetail {
+  reason?: string;
+}
+
+export function notifySessionExpired(reason?: string) {
+  try {
+    window.dispatchEvent(
+      new CustomEvent<SessionExpiredDetail>(SESSION_EXPIRED_EVENT, { detail: { reason } }),
+    );
+  } catch {
+    /* non-browser test environment */
+  }
+}
+
 export const tokenStore = {
   get access(): string | null {
     try {
@@ -99,7 +120,7 @@ export interface RequestOptions {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function refreshAccessToken(): Promise<boolean> {
+export async function refreshAccessToken(): Promise<boolean> {
   const refresh = tokenStore.refresh;
   if (!refresh) return false;
 
@@ -113,6 +134,18 @@ async function refreshAccessToken(): Promise<boolean> {
         });
         if (!response.ok) {
           tokenStore.clear();
+          if (response.status === 401) {
+            let reason: string | undefined;
+            try {
+              const errorBody = (await response.json()) as {
+                detail?: { code?: string };
+              };
+              reason = errorBody?.detail?.code;
+            } catch {
+              /* non-JSON body */
+            }
+            notifySessionExpired(reason);
+          }
           return false;
         }
         const data = (await response.json()) as {
@@ -124,9 +157,9 @@ async function refreshAccessToken(): Promise<boolean> {
       } catch {
         return false;
       } finally {
-        setTimeout(() => {
-          refreshInFlight = null;
-        }, 0);
+        // Clear immediately once this attempt settles: waiters already hold the shared promise,
+        // while later requests should start a fresh attempt instead of reusing a stale result.
+        refreshInFlight = null;
       }
     })();
   }

@@ -6,6 +6,11 @@ from typing import List
 from fastapi import APIRouter, HTTPException, status
 
 from backend.app.core.deps import FarmerUser, DbSession
+from backend.app.schemas.product_industry_mapping import (
+    CropProductIndustryMappingResponse,
+    ProductIndustryMapping,
+    ProductIndustryMappingIndexResponse,
+)
 from backend.app.schemas.value_addition import (
     ProcessingCalculationRequest,
     ProcessingCalculationResponse,
@@ -13,6 +18,7 @@ from backend.app.schemas.value_addition import (
     ValueAdditionIndexResponse,
     ValueAdditionPathwayDetailResponse,
 )
+from backend.app.services.product_industry_mapping_service import ProductIndustryMappingService
 from backend.app.services.value_addition_service import ValueAdditionService
 
 router = APIRouter(prefix="/value-addition", tags=["Value Addition & Processing"])
@@ -22,6 +28,48 @@ router = APIRouter(prefix="/value-addition", tags=["Value Addition & Processing"
 def list_value_addition_crops():
     """Lists every crop that has a value-addition catalogue entry."""
     return ValueAdditionService.list_supported_crops()
+
+
+@router.get(
+    "/industry-mappings",
+    response_model=ProductIndustryMappingIndexResponse,
+    status_code=status.HTTP_200_OK,
+)
+def list_product_industry_mappings():
+    """Returns all 49 crop-specific product-to-industry mappings (qualitative, pending verification)."""
+    return ProductIndustryMappingService.get_index()
+
+
+@router.get(
+    "/industry-mappings/{product_id}",
+    response_model=ProductIndustryMapping,
+    status_code=status.HTTP_200_OK,
+)
+def get_product_industry_mapping(product_id: str):
+    """Returns the industry-category mapping for one value-added product."""
+    mapping = ProductIndustryMappingService.get_mapping_for_product(product_id)
+    if not mapping:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No product-to-industry mapping available for product '{product_id}'.",
+        )
+    return mapping
+
+
+@router.get(
+    "/{crop_id}/industry-mappings",
+    response_model=CropProductIndustryMappingResponse,
+    status_code=status.HTTP_200_OK,
+)
+def get_crop_product_industry_mappings(crop_id: str):
+    """Returns product-to-industry mappings for one crop."""
+    mappings = ProductIndustryMappingService.get_crop_index(crop_id)
+    if not mappings:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No product-to-industry mappings available for crop '{crop_id}'.",
+        )
+    return mappings
 
 
 @router.get("/{crop_id}/index", response_model=ValueAdditionCropIndexResponse, status_code=status.HTTP_200_OK)

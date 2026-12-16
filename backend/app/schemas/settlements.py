@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class SettlementCreate(BaseModel):
@@ -27,11 +27,31 @@ class SettlementUpdate(BaseModel):
 
 
 class SettlementPaymentUpdate(BaseModel):
-    """Record payment bookkeeping (no money movement)."""
+    """Buyer-recorded payment bookkeeping (no money movement).
+
+    A payment may only be recorded as ``paid`` with a usable reference and date;
+    an incomplete record is rejected before it can change settlement state.
+    """
 
     payment_status: str = Field(pattern="^(pending|processing|paid|failed)$")
     payment_reference: Optional[str] = Field(default=None, max_length=96)
     payment_date: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_paid_record(self) -> "SettlementPaymentUpdate":
+        from datetime import datetime
+
+        if self.payment_status != "paid":
+            return self
+        if not self.payment_reference or not self.payment_reference.strip():
+            raise ValueError("payment_reference is required when recording a payment as paid.")
+        if not self.payment_date or not self.payment_date.strip():
+            raise ValueError("payment_date is required when recording a payment as paid.")
+        try:
+            datetime.fromisoformat(self.payment_date.strip())
+        except ValueError as exc:
+            raise ValueError("payment_date must be a valid ISO date or datetime.") from exc
+        return self
 
 
 class TransactionOut(BaseModel):
@@ -75,6 +95,7 @@ class SettlementOut(BaseModel):
     payment_date: Optional[str] = None
     payment_verified: bool = False
     verified_at: Optional[str] = None
+    verified_by_user_id: Optional[int] = None
     settlement_date: Optional[str] = None
     remarks: Optional[str] = None
     contract_code: Optional[str] = None

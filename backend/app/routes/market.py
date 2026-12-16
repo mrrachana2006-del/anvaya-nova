@@ -1,9 +1,9 @@
 """Market routes."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from backend.app.core.deps import AdminUser, ApprovedBuyerUser, DbSession, FarmerUser, Pagination
 from backend.app.schemas.market import (
@@ -37,8 +37,18 @@ def get_market_prices(
     state: Optional[str] = None,
     district: Optional[str] = None,
     market: Optional[str] = None,
+    page: Annotated[int, Query(ge=1, description="1-based page number")] = 1,
+    page_size: Annotated[int, Query(ge=1, le=1000, description="Rows per page (max 1000)")] = 1000,
 ):
-    return MarketService.get_market_prices(db, commodity=commodity, state=state, district=district, market=market)
+    return MarketService.get_market_prices(
+        db,
+        commodity=commodity,
+        state=state,
+        district=district,
+        market=market,
+        offset=(page - 1) * page_size,
+        limit=page_size,
+    )
 
 
 @router.get("/locations")
@@ -138,9 +148,16 @@ def trigger_ingestion(payload: IngestionRequest, db: DbSession, user: AdminUser)
 # ---- Price alerts (farmer-owned) ----
 
 @router.get("/alerts", response_model=MarketAlertListResponse)
-def list_alerts(db: DbSession, user: FarmerUser):
+def list_alerts(db: DbSession, user: FarmerUser, pagination: Pagination):
     from backend.app.database.domain.market import MarketAlert
-    rows = db.query(MarketAlert).filter(MarketAlert.user_id == user.id).order_by(MarketAlert.created_at.desc()).all()
+    query = db.query(MarketAlert).filter(MarketAlert.user_id == user.id)
+    total = query.count()
+    rows = (
+        query.order_by(MarketAlert.created_at.desc(), MarketAlert.id.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+        .all()
+    )
     from backend.app.schemas.market import MarketAlertOut
     items = [
         MarketAlertOut(
@@ -152,7 +169,12 @@ def list_alerts(db: DbSession, user: FarmerUser):
         )
         for r in rows
     ]
-    return MarketAlertListResponse(total=len(items), items=items)
+    return MarketAlertListResponse(
+        total=total,
+        page=pagination.page,
+        page_size=pagination.page_size,
+        items=items,
+    )
 
 
 @router.post("/alerts", response_model=MarketAlertOut, status_code=201)

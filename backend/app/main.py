@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 
 from backend.app.config import settings
 from backend.app.database.init_db import init_db
+from backend.app.middleware import UploadSizeLimitMiddleware
 from backend.app.routes import (
     auth,
     health,
@@ -30,10 +31,14 @@ from backend.app.routes import (
     deliveries,
     settlements,
     industries,
+    enquiries,
     b2c,
     provenance,
     crop_knowledge,
     decision_support,
+    negotiations,
+    notifications,
+    buyers,
 )
 
 # Configure standard logging without leaking secrets or payload data
@@ -49,9 +54,18 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing ANVAYA NOVA SQLite database and reference registries...")
     try:
         init_db()
-        logger.info("Database and reference tables successfully initialized.")
-    except Exception as ex:
-        logger.error(f"Error during database initialization: {ex}", exc_info=True)
+    except Exception:
+        # WAL activation, schema readiness and required reference seeding must
+        # not fail silently: starting without the intended journal mode, against
+        # a stale/uninitialised schema, or without required reference data is
+        # unsafe. Alembic migrations are explicit; startup never creates tables.
+        # Re-raise the original exception so operators see the real cause.
+        logger.exception(
+            "Database initialization failed; refusing to start with an "
+            "uninitialised, stale, or partially seeded database."
+        )
+        raise
+    logger.info("Database and reference tables successfully initialized.")
     yield
     logger.info("Shutting down ANVAYA NOVA backend application.")
 
@@ -63,6 +77,11 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+# Enforce the configured upload limit before multipart parsing. Starlette makes the most
+# recently added middleware outermost, so register this before CORS. That keeps CORS outermost
+# and ensures even a 413 rejection still carries the CORS headers the browser needs.
+app.add_middleware(UploadSizeLimitMiddleware, max_upload_bytes=settings.MAX_UPLOAD_BYTES)
 
 # Configure Cross-Origin Resource Sharing (CORS) for local frontend clients
 app.add_middleware(
@@ -133,10 +152,15 @@ app.include_router(contracts.router, prefix=settings.API_V1_STR)
 app.include_router(deliveries.router, prefix=settings.API_V1_STR)
 app.include_router(settlements.router, prefix=settings.API_V1_STR)
 app.include_router(industries.router, prefix=settings.API_V1_STR)
+app.include_router(enquiries.router, prefix=settings.API_V1_STR)
+app.include_router(negotiations.router, prefix=settings.API_V1_STR)
+app.include_router(negotiations.agreements_router, prefix=settings.API_V1_STR)
 app.include_router(b2c.router, prefix=settings.API_V1_STR)
 app.include_router(provenance.router, prefix=settings.API_V1_STR)
 app.include_router(crop_knowledge.router, prefix=settings.API_V1_STR)
 app.include_router(decision_support.router, prefix=settings.API_V1_STR)
+app.include_router(notifications.router, prefix=settings.API_V1_STR)
+app.include_router(buyers.router, prefix=settings.API_V1_STR)
 
 @app.get("/", tags=["Root"])
 def root():
