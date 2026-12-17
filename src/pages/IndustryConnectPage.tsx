@@ -240,33 +240,6 @@ const ENQUIRY_ACTION_COPY: Record<EnquiryActionMode, EnquiryActionCopy> = {
   },
 };
 
-const STATUS_CLASSES: Record<string, string> = {
-  success: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-  warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  danger: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  info: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  neutral: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-};
-
-const Chip: React.FC<{ tone: string; children: React.ReactNode; onRemove?: () => void }> = ({
-  tone,
-  children,
-  onRemove,
-}) => (
-  <span
-    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-      STATUS_CLASSES[tone] ?? STATUS_CLASSES.neutral
-    }`}
-  >
-    {children}
-    {onRemove && (
-      <button type="button" onClick={onRemove} className="ml-1 hover:opacity-70">
-        <X className="h-2.5 w-2.5" />
-      </button>
-    )}
-  </span>
-);
-
 const errorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) return error.message;
   return 'The request could not be completed.';
@@ -1264,7 +1237,7 @@ export const IndustryConnectPage: React.FC = () => {
 
             {/* Sort controls */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-[#64806F]">Sort by:</span>
+              <span className="text-[11px] text-slate-500">Sort by:</span>
               {(['name', 'state', 'category'] as const).map((key) => (
                 <button
                   key={key}
@@ -1273,7 +1246,7 @@ export const IndustryConnectPage: React.FC = () => {
                   className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
                     sortBy === key
                       ? `bg-[#0D472B] text-white ${sortDir === 'asc' ? 'ring-2 ring-[#0D472B] ring-offset-2' : ''}`
-                      : 'text-[#3E6551] hover:text-[#0D472B]'
+                      : 'text-slate-600 hover:text-[#0D472B]'
                   }`}
                 >
                   {key.charAt(0).toUpperCase() + key.slice(1)}
@@ -1301,19 +1274,23 @@ export const IndustryConnectPage: React.FC = () => {
                       <Card key={industry.id} className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate text-sm font-extrabold text-[#0B3D23]">{industry.industry_name}</h3>
-                            <p className="text-[11px] text-[#64806F]">{categoryLabel(industry.category)}</p>
+                            <h3 className="truncate text-sm font-extrabold text-slate-900">{industry.industry_name}</h3>
+                            <p className="text-[11px] text-slate-500">{categoryLabel(industry.category)}</p>
                           </div>
-                          <Chip tone={verificationTone(industry.verification)}>{verificationLabel(industry.verification)}</Chip>
+                          <StatusBadge tone={verificationTone(industry.verification)} size="xs">
+                            {verificationLabel(industry.verification)}
+                          </StatusBadge>
                         </div>
 
-                        <p className="flex items-center gap-1 text-[11px] text-[#4F7360]">
+                        <p className="flex items-center gap-1 text-[11px] text-slate-500">
                           <MapPin className="h-3 w-3" />
                           {[industry.city, industry.district, industry.state].filter(Boolean).join(', ') || 'Location not published'}
                         </p>
 
                         {industry.is_demonstration && (
-                          <Chip tone="warning">Demonstration record — not a real facility</Chip>
+                          <StatusBadge tone="warning" size="xs">
+                            Demonstration record — not a real facility
+                          </StatusBadge>
                         )}
                         <ProvenanceInfo
                           detailed={false}
@@ -1327,9 +1304,9 @@ export const IndustryConnectPage: React.FC = () => {
                           }}
                         />
 
-                        <div className="space-y-1 text-[11px] text-[#3D6450]">
+                        <div className="space-y-1 text-[11px] text-slate-600">
                           {industry.requirements.length === 0 ? (
-                            <p className="text-[#7C9588]">No active procurement requirement published.</p>
+                            <p className="text-slate-500">No active procurement requirement published.</p>
                           ) : (
                             industry.requirements.slice(0, 2).map((requirement) => (
                               <p key={requirement.id}>
@@ -1342,7 +1319,7 @@ export const IndustryConnectPage: React.FC = () => {
                         </div>
 
                         <div className="mt-auto flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-[#0D472B]">
+                          <span className="text-[11px] font-bold text-slate-700">
                             {industry.requirements.length} active requirement{industry.requirements.length === 1 ? '' : 's'}
                           </span>
                           <Button size="sm" variant="secondary" onClick={() => navigate(ROUTES.industryProfile(industry.id))}>
@@ -1356,7 +1333,7 @@ export const IndustryConnectPage: React.FC = () => {
                   {/* Pagination */}
                   {totalPages > 1 && (
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#64806F]">
+                      <span className="text-[11px] text-slate-500">
                         Page {page} of {totalPages} · {total} total
                       </span>
                       <div className="flex gap-1">
@@ -1481,22 +1458,28 @@ export const IndustryConnectPage: React.FC = () => {
                 ) : (
                   <div className="mt-4 space-y-3">
                     {visibleMatches.map((result) => (
-                      <Card key={`${result.industry_id}-${result.requirement_id}`} className="border-[#DFEBE3]">
+                      <Card key={`${result.industry_id}-${result.requirement_id}`} className="border-slate-200">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-sm font-extrabold text-[#0B3D23]">{result.industry_name}</h3>
-                              <Chip tone={matchStatusTone(result.match_status)}>{matchStatusLabel(result.match_status)}</Chip>
+                              <h3 className="text-sm font-extrabold text-slate-900">{result.industry_name}</h3>
+                              <StatusBadge tone={matchStatusTone(result.match_status)} size="xs">
+                                {matchStatusLabel(result.match_status)}
+                              </StatusBadge>
                               {result.match_score != null && (
-                                <span className="text-[11px] font-bold text-[#4F7360]">Score {result.match_score}</span>
+                                <span className="text-[11px] font-bold text-slate-500">Score {result.match_score}</span>
                               )}
-                              <Chip tone={result.eligible ? 'success' : 'neutral'}>{result.eligible ? 'Eligible' : 'Not eligible'}</Chip>
+                              <StatusBadge tone={result.eligible ? 'success' : 'neutral'} size="xs">
+                                {result.eligible ? 'Eligible' : 'Not eligible'}
+                              </StatusBadge>
                               {result.distance_km != null && (
-                                <span className="text-[11px] text-[#64806F]">{formatDistanceKm(result.distance_km)}</span>
+                                <span className="text-[11px] text-slate-500">{formatDistanceKm(result.distance_km)}</span>
                               )}
-                              <Chip tone="info">{categoryLabel(result.industry_category)}</Chip>
+                              <StatusBadge tone="info" size="xs">
+                                {categoryLabel(result.industry_category)}
+                              </StatusBadge>
                             </div>
-                            <p className="mt-1 text-[11px] text-[#64806F]">
+                            <p className="mt-1 text-[11px] text-slate-500">
                               {result.district ? `${result.district}` : ''}{result.state ? `, ${result.state}` : ''}
                             </p>
                           </div>
@@ -1513,9 +1496,9 @@ export const IndustryConnectPage: React.FC = () => {
                         </div>
 
                         {expandedMatch === result.requirement_id && (
-                          <div className="mt-4 space-y-3 border-t border-[#EEF5F0] pt-3">
-                            <p className="text-[11px] text-[#204836]">{result.explanation}</p>
-                            <div className="grid gap-2 rounded-xl bg-[#F7FBF8] p-3 text-[11px] text-[#3D6450] sm:grid-cols-2 lg:grid-cols-4">
+                          <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                            <p className="text-[11px] text-slate-700">{result.explanation}</p>
+                            <div className="grid gap-2 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
                               <p><span className="font-bold">Crop:</span> {cropLabel(result.industry_category)}</p>
                               <p><span className="font-bold">Processing:</span> {result.industry_category.replace(/_/g, ' ')}</p>
                               <p><span className="font-bold">Quantity:</span> {result.quantity_kg != null ? `${Number(result.quantity_kg).toLocaleString('en-IN')} kg` : 'Not declared'} {result.required_max_quantity_kg != null ? ` · band ${formatQuantityRange(result.required_min_quantity_kg, result.required_max_quantity_kg)}` : ''}</p>
@@ -1525,54 +1508,56 @@ export const IndustryConnectPage: React.FC = () => {
                               <p><span className="font-bold">Quality required:</span> grades {gradeList(result.required_grades).join('/') || 'any'} {result.min_freshness_pct != null ? ` · freshness ≥ ${result.min_freshness_pct}%` : ''}</p>
                               <p><span className="font-bold">Quality source:</span> {qualitySourceLabel(result.quality_source)} {result.quality_certified ? ' · independently certified' : ' · not laboratory-certified'}</p>
                             </div>
-                            {result.price_note && <p className="text-[10.5px] text-[#92400E]">{result.price_note}</p>}
+                            {result.price_note && <p className="text-[10.5px] text-amber-700">{result.price_note}</p>}
                             {result.score_breakdown.length > 0 && (
                               <div>
-                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#204836]">Score breakdown (weighted comparison, not an accuracy percentage)</p>
+                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-700">Score breakdown (weighted comparison, not an accuracy percentage)</p>
                                 <ul className="mt-1 space-y-1">
                                   {result.score_breakdown.map((factor) => (
-                                    <li key={factor.factor} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3D6450]">
+                                    <li key={factor.factor} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                                       <span><span className="font-bold">{factor.label}</span> · {factor.detail}</span>
-                                      <Chip tone={factorStatusTone(factor.status)}>{factorStatusLabel(factor.status)} ({factor.weight})</Chip>
+                                      <StatusBadge tone={factorStatusTone(factor.status)} size="xs">
+                                        {factorStatusLabel(factor.status)} ({factor.weight})
+                                      </StatusBadge>
                                     </li>
                                   ))}
                                 </ul>
                               </div>
                             )}
                             {result.unmet_requirements.length > 0 && (
-                              <p className="text-[11px] text-[#8A3B3B]">Unmet requirements: {result.unmet_requirements.join(', ')}</p>
+                              <p className="text-[11px] text-rose-700">Unmet requirements: {result.unmet_requirements.join(', ')}</p>
                             )}
                             {result.matched_criteria.length > 0 && (
                               <div>
-                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#15803D]">Matched ({result.matched_criteria.length})</p>
+                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700">Matched ({result.matched_criteria.length})</p>
                                 <ul className="mt-1 space-y-0.5">
                                   {result.matched_criteria.map((criterion) => (
-                                    <li key={criterion.criterion} className="text-[11px] text-[#3D6450]"><span className="font-bold capitalize">{criterion.criterion}</span> · {criterion.detail}</li>
+                                    <li key={criterion.criterion} className="text-[11px] text-slate-600"><span className="font-bold capitalize">{criterion.criterion}</span> · {criterion.detail}</li>
                                   ))}
                                 </ul>
                               </div>
                             )}
                             {result.unmatched_criteria.length > 0 && (
                               <div>
-                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#B91C1C]">Not satisfied ({result.unmatched_criteria.length})</p>
+                                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-red-700">Not satisfied ({result.unmatched_criteria.length})</p>
                                 <ul className="mt-1 space-y-0.5">
                                   {result.unmatched_criteria.map((criterion) => (
-                                    <li key={criterion.criterion} className="text-[11px] text-[#8A3B3B]"><span className="font-bold capitalize">{criterion.criterion}</span> · {criterion.detail}</li>
+                                    <li key={criterion.criterion} className="text-[11px] text-rose-700"><span className="font-bold capitalize">{criterion.criterion}</span> · {criterion.detail}</li>
                                   ))}
                                 </ul>
                               </div>
                             )}
                             {result.missing_information.length > 0 && (
-                              <p className="text-[11px] text-[#92400E]">Missing information: {result.missing_information.join(', ')}</p>
+                              <p className="text-[11px] text-amber-700">Missing information: {result.missing_information.join(', ')}</p>
                             )}
                             {result.contact_available && (
-                              <p className="flex flex-wrap items-center gap-3 text-[11px] text-[#204836]">
+                              <p className="flex flex-wrap items-center gap-3 text-[11px] text-slate-700">
                                 {result.contact_phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" /> {result.contact_phone}</span>}
                                 {result.contact_email && <span>{result.contact_email}</span>}
                                 {result.website && <span>{result.website}</span>}
                               </p>
                             )}
-                            <p className="text-[10.5px] italic text-[#64806F]">{result.disclaimer}</p>
+                            <p className="text-[10.5px] italic text-slate-500">{result.disclaimer}</p>
                           </div>
                         )}
                       </Card>
@@ -1602,7 +1587,9 @@ export const IndustryConnectPage: React.FC = () => {
                 icon={<Building2 className="h-5 w-5" />}
                 actions={
                   <>
-                    <Chip tone={workflowStateTone(industry.workflow_state)}>{workflowStateLabel(industry.workflow_state)}</Chip>
+                    <StatusBadge tone={workflowStateTone(industry.workflow_state)} size="sm">
+                      {workflowStateLabel(industry.workflow_state)}
+                    </StatusBadge>
                     {canSubmitForReview(industry) && (
                       <Button
                         size="sm"
@@ -1635,7 +1622,7 @@ export const IndustryConnectPage: React.FC = () => {
                   </Notice>
                 )}
 
-                <div className="grid gap-3 text-[12px] text-[#3D6450] sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 text-[12px] text-slate-600 sm:grid-cols-2 lg:grid-cols-3">
                   <p><span className="font-bold">Processing purpose:</span> {industry.processing_purpose ?? 'Not published'}</p>
                   <p><span className="font-bold">Pickup:</span> {industry.pickup_available == null ? 'Not specified' : industry.pickup_available ? 'Available' : 'Not available'}</p>
                   <p><span className="font-bold">Defect tolerance:</span> {industry.acceptable_defects ?? 'Not published'}</p>
@@ -1650,8 +1637,8 @@ export const IndustryConnectPage: React.FC = () => {
                   <p><span className="font-bold">Last review note:</span> {industry.verification_note ?? 'No review note'}</p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF5F0] pt-4">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#204836]">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
                     Procurement requirements
                   </h3>
                   <Button
@@ -1669,21 +1656,21 @@ export const IndustryConnectPage: React.FC = () => {
                 </div>
 
                 {!isVerified(industry) && (
-                  <p className="mt-2 text-[11px] text-[#92400E]">
+                  <p className="mt-2 text-[11px] text-amber-700">
                     Drafts can be saved now. An administrator must verify this facility before a
                     requirement can be published.
                   </p>
                 )}
 
                 {industry.requirements.length === 0 ? (
-                  <p className="mt-3 text-[12px] text-[#7C9588]">No requirements yet.</p>
+                  <p className="mt-3 text-[12px] text-slate-500">No requirements yet.</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {industry.requirements.map((requirement) => (
-                      <div key={requirement.id} className="rounded-xl border border-[#DFEBE3] bg-[#FAFCFB] p-3">
+                      <div key={requirement.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="text-[11.5px] text-[#3D6450]">
-                            <p className="font-bold text-[#0B3D23]">
+                          <div className="text-[11.5px] text-slate-600">
+                            <p className="font-bold text-slate-900">
                               {requirement.title || `${cropLabel(requirement.crop_id)} procurement`}
                             </p>
                             <p>
@@ -1702,14 +1689,14 @@ export const IndustryConnectPage: React.FC = () => {
                                 ({requirement.price_type ?? 'indicative'})
                               </span>
                             </p>
-                            <p className="text-[#64806F]">
+                            <p className="text-slate-500">
                               {formatValidity(requirement.valid_from, requirement.valid_to)}
                               {requirement.published_at ? ` · published ${requirement.published_at.slice(0, 10)}` : ''}
                             </p>
                             {(requirement.collection_location ||
                               requirement.quality_requirements ||
                               requirement.moisture_max_pct != null) && (
-                              <p className="text-[#64806F]">
+                              <p className="text-slate-500">
                                 {requirement.collection_location
                                   ? `Collection: ${requirement.collection_location}`
                                   : ''}
@@ -1723,12 +1710,12 @@ export const IndustryConnectPage: React.FC = () => {
                             )}
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-2">
-                            <Chip tone={requirementStatusTone(requirement.status)}>
+                            <StatusBadge tone={requirementStatusTone(requirement.status)} size="xs">
                               {requirementStatusLabel(
                                 requirement.status || (requirement.is_active ? 'published' : 'draft'),
                               )}
-                            </Chip>
-                            {requirementIsLive(requirement) && <Chip tone="success">Live</Chip>}
+                            </StatusBadge>
+                            {requirementIsLive(requirement) && <StatusBadge tone="success" size="xs">Live</StatusBadge>}
                             {canEditRequirement(requirement) && (
                               <Button
                                 size="sm"
@@ -1829,19 +1816,19 @@ export const IndustryConnectPage: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {pending.map((industry) => (
-                <div key={industry.id} className="rounded-xl border border-[#DFEBE3] bg-white p-4">
+                <Card key={industry.id} className="p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-[#0B3D23]">{industry.industry_name}</h3>
-                        <Chip tone={workflowStateTone(industry.workflow_state)}>
+                        <h3 className="text-sm font-extrabold text-slate-900">{industry.industry_name}</h3>
+                        <StatusBadge tone={workflowStateTone(industry.workflow_state)} size="sm">
                           {workflowStateLabel(industry.workflow_state)}
-                        </Chip>
+                        </StatusBadge>
                       </div>
-                      <p className="text-[11px] text-[#64806F]">
+                      <p className="text-[11px] text-slate-500">
                         {categoryLabel(industry.category)} · {[industry.district, industry.state].filter(Boolean).join(', ') || 'Location not set'}
                       </p>
-                      <div className="mt-2 grid gap-1 text-[11px] text-[#3D6450] sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="mt-2 grid gap-1 text-[11px] text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
                         <p><span className="font-bold">Business registration:</span> {industry.business_registration_number ?? 'Not recorded'}</p>
                         <p><span className="font-bold">Registration type:</span> {industry.business_registration_type ?? 'Not recorded'}</p>
                         <p><span className="font-bold">GSTIN:</span> {industry.gstin ?? 'Not recorded'}</p>
@@ -1849,7 +1836,7 @@ export const IndustryConnectPage: React.FC = () => {
                         <p><span className="font-bold">Commodities:</span> {industry.supported_commodities.length ? industry.supported_commodities.map(cropLabel).join(', ') : 'Not recorded'}</p>
                         <p><span className="font-bold">Contact:</span> {industry.contact_person ?? 'Not recorded'} · {industry.contact_phone ?? industry.contact_email ?? 'No contact'}</p>
                       </div>
-                      <p className="mt-2 text-[11px] text-[#92400E]">
+                      <p className="mt-2 text-[11px] text-amber-700">
                         Verify only against evidence you have actually checked. Nothing is attached automatically.
                       </p>
                     </div>
@@ -1888,7 +1875,7 @@ export const IndustryConnectPage: React.FC = () => {
                       </Button>
                     </div>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           )}
@@ -1943,9 +1930,9 @@ export const IndustryConnectPage: React.FC = () => {
 
           <div className="mt-4 flex flex-wrap gap-2">
             {ENQUIRY_STATUS_OPTIONS.map((option) => (
-              <Chip key={option.value} tone={enquiryStatusTone(option.value)}>
+              <StatusBadge key={option.value} tone={enquiryStatusTone(option.value)} size="sm">
                 {option.label}: {enquiryCounts[option.value] ?? 0}
-              </Chip>
+              </StatusBadge>
             ))}
           </div>
 
@@ -1972,33 +1959,35 @@ export const IndustryConnectPage: React.FC = () => {
                       ? item.industry_name ?? `Industry #${item.industry_id}`
                       : `${item.farmer_name ?? 'Farmer'}${item.farmer_code ? ` · ${item.farmer_code}` : ''}`;
                   return (
-                    <Card key={item.id} className="border-[#DFEBE3]">
+                    <Card key={item.id} className="border-slate-200">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-extrabold text-[#0B3D23]">{counterparty}</h3>
-                            <Chip tone={enquiryStatusTone(item.status)}>{enquiryStatusLabel(item.status)}</Chip>
-                            <span className="text-[11px] font-semibold text-[#4F7360]">
+                            <h3 className="text-sm font-extrabold text-slate-900">{counterparty}</h3>
+                            <StatusBadge tone={enquiryStatusTone(item.status)} size="xs">
+                              {enquiryStatusLabel(item.status)}
+                            </StatusBadge>
+                            <span className="text-[11px] font-semibold text-slate-500">
                               {item.enquiry_code}
                             </span>
                             {role === 'admin' && item.industry_name && (
-                              <span className="text-[11px] text-[#64806F]">
+                              <span className="text-[11px] text-slate-500">
                                 Industry: {item.industry_name}
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-[11px] text-[#64806F]">
+                          <p className="mt-1 text-[11px] text-slate-500">
                             Listing {item.listing_code} · {item.listing.title ?? item.crop_id}
                             {item.listing.quantity_kg != null
                               ? ` · ${Number(item.listing.quantity_kg).toLocaleString('en-IN')} ${item.listing.unit}`
                               : ''}
                           </p>
-                          <p className="text-[11px] text-[#64806F]">
+                          <p className="text-[11px] text-slate-500">
                             Requirement #{item.requirement_id}
                             {item.requirement.title ? ` · ${item.requirement.title}` : ''}
                             {item.requirement.status ? ` · ${item.requirement.status}` : ''}
                           </p>
-                          <p className="mt-1 text-[10.5px] text-[#7C9588]">
+                          <p className="mt-1 text-[10.5px] text-slate-500">
                             Submitted {item.submitted_at?.replace('T', ' ') ?? 'unknown time'}
                           </p>
                         </div>
@@ -2076,7 +2065,7 @@ export const IndustryConnectPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mt-3 space-y-2 border-t border-[#EEF5F0] pt-3 text-[11px] text-[#204836]">
+                      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-[11px] text-slate-700">
                         {item.message && (
                           <p>
                             <span className="font-bold">Farmer message:</span> {item.message}
@@ -2095,19 +2084,19 @@ export const IndustryConnectPage: React.FC = () => {
                           </p>
                         )}
                         {item.awaits_farmer_response && (
-                          <p className="text-[#92400E]">
+                          <p className="text-amber-700">
                             The industry requested more information. The enquiry is waiting for the farmer.
                           </p>
                         )}
                         {item.status === 'accepted' && <Notice tone="success">{ENQUIRY_DISCLAIMER}</Notice>}
                         {item.status === 'rejected' && isEnquiryTerminal(item) && (
-                          <p className="text-[#8A3B3B]">
+                          <p className="text-rose-700">
                             This enquiry is closed. It cannot be reopened; an eligible farmer may send a
                             new enquiry later.
                           </p>
                         )}
                         {item.status === 'withdrawn' && (
-                          <p className="text-[#64806F]">
+                          <p className="text-slate-500">
                             The farmer withdrew this enquiry. It cannot be reopened.
                           </p>
                         )}
@@ -2329,7 +2318,7 @@ export const IndustryConnectPage: React.FC = () => {
                 </Field>
               )}
             </div>
-            <p className="text-[11px] text-[#64806F]">
+            <p className="text-[11px] text-slate-500">
               Quantities are recorded in kilograms and prices in INR per kilogram. Publishing
               requires a verified, active industry and a future procurement deadline.
             </p>
@@ -2362,16 +2351,16 @@ export const IndustryConnectPage: React.FC = () => {
           {requirementHistoryLoading ? (
             <LoadingState label="Loading requirement history…" />
           ) : requirementHistory.length === 0 ? (
-            <p className="text-[12px] text-[#64806F]">No history has been recorded yet.</p>
+            <p className="text-[12px] text-slate-500">No history has been recorded yet.</p>
           ) : (
             <ol className="space-y-2">
               {requirementHistory.map((event) => (
-                <li key={event.id} className="rounded-xl border border-[#DFEBE3] bg-[#FAFCFB] p-3 text-[12px] text-[#3D6450]">
+                <li key={event.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold uppercase tracking-wide text-[#0B3D23]">
+                    <span className="font-bold uppercase tracking-wide text-slate-900">
                       {event.action.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-[11px] text-[#64806F]">
+                    <span className="text-[11px] text-slate-500">
                       {event.created_at.slice(0, 19).replace('T', ' ')}
                     </span>
                   </div>
@@ -2380,9 +2369,9 @@ export const IndustryConnectPage: React.FC = () => {
                     {event.to_status ? requirementStatusLabel(event.to_status) : '—'}
                     {event.actor_role ? ` · ${event.actor_role}` : ''}
                   </p>
-                  {event.reason && <p className="text-[#64806F]">{event.reason}</p>}
+                  {event.reason && <p className="text-slate-500">{event.reason}</p>}
                   {event.changes && (
-                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded bg-[#F3F7F4] p-2 text-[10.5px] text-[#4B6B58]">
+                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded bg-slate-100 p-2 text-[10.5px] text-slate-600">
                       {event.changes}
                     </pre>
                   )}
@@ -2482,26 +2471,26 @@ export const IndustryConnectPage: React.FC = () => {
             />
           )}
           {historyItems.map((event) => (
-            <div key={event.id} className="rounded-xl border border-[#DFEBE3] bg-[#FAFCFB] p-3">
+            <div key={event.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[12px] font-extrabold capitalize text-[#0B3D23]">
+                <p className="text-[12px] font-extrabold capitalize text-slate-900">
                   {event.action.replace(/_/g, ' ')}
                 </p>
-                <span className="text-[10.5px] text-[#64806F]">
+                <span className="text-[10.5px] text-slate-500">
                   {new Date(event.created_at).toLocaleString()}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-[#3D6450]">
+              <p className="mt-1 text-[11px] text-slate-600">
                 {event.from_state ? `${event.from_state.replace(/_/g, ' ')} → ` : ''}
                 {(event.to_state ?? 'unknown').replace(/_/g, ' ')} · actor {event.actor_role ?? 'system'}
               </p>
-              {event.reason && <p className="mt-1 text-[11px] text-[#8A3B3B]">Reason: {event.reason}</p>}
+              {event.reason && <p className="mt-1 text-[11px] text-rose-700">Reason: {event.reason}</p>}
               {event.evidence_reference && (
-                <p className="mt-1 text-[11px] text-[#204836]">
+                <p className="mt-1 text-[11px] text-slate-700">
                   Evidence: {event.evidence_type ?? 'recorded'} · {event.evidence_reference}
                 </p>
               )}
-              {event.notes && <p className="mt-1 text-[11px] text-[#64806F]">{event.notes}</p>}
+              {event.notes && <p className="mt-1 text-[11px] text-slate-500">{event.notes}</p>}
             </div>
           ))}
         </div>
@@ -2520,7 +2509,7 @@ export const IndustryConnectPage: React.FC = () => {
         maxWidth="max-w-3xl"
       >
         <div className="max-h-[75vh] space-y-4 overflow-y-auto px-6 py-4">
-          <p className="text-[11px] text-[#64806F]">
+          <p className="text-[11px] text-slate-500">
             Published listings are compared with this requirement. Farmer identity and contact
             details are never shown here. A match is not a purchase agreement.
           </p>
@@ -2622,43 +2611,43 @@ export const IndustryConnectPage: React.FC = () => {
           )}
 
           {visibleListingMatches.map((item) => (
-            <Card key={item.listing_code} className="border-[#DFEBE3]">
+            <Card key={item.listing_code} className="border-slate-200">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-extrabold text-[#0B3D23]">
+                    <h3 className="text-sm font-extrabold text-slate-900">
                       {item.title || `${cropLabel(item.crop_id)} listing`}
                     </h3>
-                    <Chip tone={matchStatusTone(item.match_status)}>
+                    <StatusBadge tone={matchStatusTone(item.match_status)} size="xs">
                       {matchStatusLabel(item.match_status)}
-                    </Chip>
+                    </StatusBadge>
                     {item.match_score != null && (
-                      <span className="text-[11px] font-bold text-[#4F7360]">
+                      <span className="text-[11px] font-bold text-slate-500">
                         Score {item.match_score}
                       </span>
                     )}
-                    <Chip tone={item.eligible ? 'success' : 'neutral'}>
+                    <StatusBadge tone={item.eligible ? 'success' : 'neutral'} size="xs">
                       {item.eligible ? 'Eligible' : 'Not eligible'}
-                    </Chip>
+                    </StatusBadge>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#64806F]">
+                  <p className="mt-1 text-[11px] text-slate-500">
                     {item.listing_code} · {cropLabel(item.crop_id)}
                     {item.variety ? ` · ${item.variety}` : ''} · grade {item.grade ?? 'ungraded'} ·{' '}
                     {Number(item.quantity_kg).toLocaleString('en-IN')} kg
                     {item.unit !== 'kg' ? ` (entered as ${item.unit})` : ''}
                   </p>
-                  <p className="text-[11px] text-[#64806F]">
+                  <p className="text-[11px] text-slate-500">
                     {item.district ?? 'District not published'}
                     {item.state ? `, ${item.state}` : ''}
                     {item.village ? ` · ${item.village}` : ''}
                     {item.collection_location ? ` · ${item.collection_location}` : ''}
                   </p>
-                  <p className="text-[11px] text-[#64806F]">
+                  <p className="text-[11px] text-slate-500">
                     Price {formatPricePerKg(item.asking_price_per_kg)} · freshness{' '}
                     {item.freshness_label ?? 'not declared'} ·{' '}
                     {formatDistanceKm(item.distance_km)}
                   </p>
-                  <p className="text-[11px] text-[#64806F]">
+                  <p className="text-[11px] text-slate-500">
                     Quality: {qualitySourceLabel(item.quality_source)}
                     {item.quality_certified ? ' · independently certified' : ' · not laboratory-certified'}
                   </p>
@@ -2677,34 +2666,34 @@ export const IndustryConnectPage: React.FC = () => {
               </div>
 
               {expandedListingMatch === item.listing_id && (
-                <div className="mt-4 space-y-3 border-t border-[#EEF5F0] pt-3">
-                  <p className="text-[11px] text-[#204836]">{item.explanation}</p>
+                <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                  <p className="text-[11px] text-slate-700">{item.explanation}</p>
                   {item.score_breakdown.length > 0 && (
                     <ul className="space-y-1">
                       {item.score_breakdown.map((factor) => (
-                        <li key={factor.factor} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3D6450]">
+                        <li key={factor.factor} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                           <span>
                             <span className="font-bold">{factor.label}</span> · {factor.detail}
                           </span>
-                          <Chip tone={factorStatusTone(factor.status)}>
+                          <StatusBadge tone={factorStatusTone(factor.status)} size="xs">
                             {factorStatusLabel(factor.status)} ({factor.weight})
-                          </Chip>
+                          </StatusBadge>
                         </li>
                       ))}
                     </ul>
                   )}
                   {item.unmet_requirements.length > 0 && (
-                    <p className="text-[11px] text-[#8A3B3B]">
+                    <p className="text-[11px] text-rose-700">
                       Unmet requirements: {item.unmet_requirements.join(', ')}
                     </p>
                   )}
                   {item.missing_information.length > 0 && (
-                    <p className="text-[11px] text-[#92400E]">
+                    <p className="text-[11px] text-amber-700">
                       Missing information: {item.missing_information.join(', ')} (treated as
                       unknown, not as a pass)
                     </p>
                   )}
-                  <p className="text-[10.5px] italic text-[#64806F]">{item.disclaimer}</p>
+                  <p className="text-[10.5px] italic text-slate-500">{item.disclaimer}</p>
                 </div>
               )}
             </Card>
@@ -2730,12 +2719,12 @@ export const IndustryConnectPage: React.FC = () => {
       >
         {enquiryAction && (
           <div className="space-y-4">
-            <p className="text-[11px] leading-relaxed text-[#3D6450]">
+            <p className="text-[11px] leading-relaxed text-slate-600">
               {ENQUIRY_ACTION_COPY[enquiryAction.mode].description}
             </p>
 
             {enquiryAction.mode === 'create' && (
-              <div className="rounded-xl bg-[#F7FBF8] p-3 text-[11px] text-[#3D6450]">
+              <div className="rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
                 <p>
                   <span className="font-bold">Listing:</span> {enquiryAction.listingCode}
                 </p>
@@ -2747,7 +2736,7 @@ export const IndustryConnectPage: React.FC = () => {
             )}
 
             {enquiryAction.enquiry && (
-              <div className="rounded-xl bg-[#F7FBF8] p-3 text-[11px] text-[#3D6450]">
+              <div className="rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
                 <p>
                   <span className="font-bold">
                     {role === 'farmer' ? 'Industry:' : 'Farmer:'}
@@ -2886,17 +2875,17 @@ export const IndustryConnectPage: React.FC = () => {
           {enquiryHistory.map((event) => (
             <div
               key={event.id}
-              className="rounded-xl border border-[#E3EDE6] bg-[#FAFDFB] p-3 text-[11px] text-[#3D6450]"
+              className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-600"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-extrabold text-[#204836]">
+                <p className="font-extrabold text-slate-700">
                   {enquiryEventLabel(event.action)}
                 </p>
-                <span className="text-[10.5px] text-[#7C9588]">
+                <span className="text-[10.5px] text-slate-500">
                   {event.created_at?.replace('T', ' ') ?? ''}
                 </span>
               </div>
-              <p className="mt-1 text-[10.5px] text-[#64806F]">
+              <p className="mt-1 text-[10.5px] text-slate-500">
                 {enquiryActorLabel(event.actor_role)}
                 {event.from_status || event.to_status
                   ? ` · ${event.from_status ?? 'new'} → ${event.to_status ?? 'unchanged'}`
