@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Construction, ListChecks, ShieldCheck } from 'lucide-react';
-import { PageHeader, SectionCard, Notice, Button } from '../components/ui';
+import { PageHeader, SectionCard, Notice, Button, ProvenanceBadge } from '../components/ui';
 import { PageId } from '../data/types';
 import { PAGE_PATHS } from '../app/paths';
 import { useNavigate } from 'react-router-dom';
@@ -67,10 +67,7 @@ export const PlannedModulePage: React.FC<PlannedModuleProps> = ({
           )
         }
         meta={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#92400E]">
-            <Construction className="h-3 w-3" aria-hidden />
-            Scheduled · {phase}
-          </span>
+          <ProvenanceBadge provenance="DEMONSTRATION" size="sm" label={`Scheduled · ${phase}`} />
         }
       />
 
@@ -85,20 +82,20 @@ export const PlannedModulePage: React.FC<PlannedModuleProps> = ({
           icon={<ShieldCheck className="h-5 w-5" />}
           flushBody
         >
-          <ul className="divide-y divide-[#EEF5F0]">
+          <ul className="divide-y divide-slate-100">
             {live.map((item) => (
               <li key={item.label} className="px-5 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-[#0D3B23]">{item.label}</p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#527663]">
+                    <p className="text-xs font-bold text-slate-900">{item.label}</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
                       {item.description}
                     </p>
                   </div>
                   {item.page && (
                     <Link
                       to={PAGE_PATHS[item.page]}
-                      className="shrink-0 rounded-lg border border-[#C6EAD3] bg-[#E7F6ED] px-2 py-1 text-[10.5px] font-bold text-[#0F6E38] hover:bg-[#D9F0E3]"
+                      className="shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10.5px] font-bold text-emerald-700 hover:bg-emerald-100"
                     >
                       Open
                     </Link>
@@ -117,8 +114,8 @@ export const PlannedModulePage: React.FC<PlannedModuleProps> = ({
         >
           <ul className="space-y-2.5 p-5">
             {planned.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-[#3D5B4B]">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" aria-hidden />
+              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden />
                 <span>{item}</span>
               </li>
             ))}

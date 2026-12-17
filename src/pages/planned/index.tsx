@@ -233,7 +233,7 @@ export const AdminAuditPage: React.FC = () => (
 export const BuyerProfilePage: React.FC = () => <BuyerProfileView />;
 
 export const SettlementsLandingNote: React.FC = () => (
-  <div className="flex items-start gap-2 rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3 text-[11px] text-[#4F7360]">
+  <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600">
     <Wallet className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
     Settlement records are created from verified deliveries. The slip below is a layout preview generated
     from the active lot, not a financial document.
