@@ -73,6 +73,7 @@ import {
 import { listIncomingEnquiries, listMyEnquiries } from '../services/enquiriesApi';
 import {
   Button,
+  Card,
   Checkbox,
   EmptyState,
   ErrorState,
@@ -80,8 +81,11 @@ import {
   LoadingState,
   Notice,
   PageHeader,
+  ProvenanceBadge,
+  SectionCard,
   Select,
   StatCard,
+  StatusBadge,
   Tabs,
   Textarea,
 } from '../components/ui';
@@ -114,22 +118,6 @@ const EMPTY_PROPOSAL: ProposalFormValues = {
   location: '',
   terms: '',
 };
-
-const TONE_CLASSES: Record<Tone, string> = {
-  success: 'border-[#C6EAD3] bg-[#E7F6ED] text-[#0A6B38]',
-  warning: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
-  danger: 'border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]',
-  info: 'border-[#BAE6FD] bg-[#F0F9FF] text-[#0C4A6E]',
-  neutral: 'border-[#DDE8E1] bg-[#F7FAF8] text-[#3D5B4B]',
-};
-
-const StatusBadge: React.FC<{ label: string; tone: Tone }> = ({ label, tone }) => (
-  <span
-    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${TONE_CLASSES[tone]}`}
-  >
-    {label}
-  </span>
-);
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
@@ -989,10 +977,10 @@ export const NegotiationWorkspacePage: React.FC = () => {
           </div>
 
           {upcoming.length > 0 && (
-            <div className="rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft">
+            <Card className="p-4">
               <div className="mb-3 flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-[#0F6E38]" aria-hidden />
-                <h2 className="text-sm font-extrabold text-[#0B3D23]">
+                <CalendarDays className="h-4 w-4 text-slate-600" aria-hidden />
+                <h2 className="text-sm font-extrabold text-slate-900">
                   Upcoming collection or delivery dates
                 </h2>
               </div>
@@ -1000,24 +988,24 @@ export const NegotiationWorkspacePage: React.FC = () => {
                 {upcoming.map((item) => (
                   <li
                     key={item.key}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E3EDE6] bg-[#FAFDFB] px-3 py-2 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-bold text-[#204836]">{item.code}</p>
-                      <p className="truncate text-[11px] text-[#64806F]">
+                      <p className="truncate font-bold text-slate-900">{item.code}</p>
+                      <p className="truncate text-[11px] text-slate-500">
                         {item.party} · {item.kind} · {item.status}
                       </p>
                     </div>
-                    <span className="shrink-0 font-extrabold text-[#0D472B]">
+                    <span className="shrink-0 font-extrabold text-slate-700">
                       {formatDate(item.date)}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[11px] text-[#64806F]">
+              <p className="mt-2 text-[11px] text-slate-500">
                 These are proposed or agreed dates, not delivery tracking or proof of collection.
               </p>
-            </div>
+            </Card>
           )}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -1031,7 +1019,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
               onChange={(event) => setNegotiationStatus(event.target.value)}
               className="sm:max-w-xs"
             />
-            <p className="text-xs text-[#64806F]">
+            <p className="text-xs text-slate-500">
               {negotiationLoading ? 'Loading…' : `${negotiations.length} shown`}
             </p>
           </div>
@@ -1070,72 +1058,78 @@ export const NegotiationWorkspacePage: React.FC = () => {
                     ? negotiation.industry_name || 'Industry'
                     : negotiation.farmer_name || 'Farmer';
                 return (
-                  <li
-                    key={negotiation.id}
-                    className="rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-extrabold text-[#0B3D23]">
-                            {negotiation.negotiation_code}
+                  <li key={negotiation.id}>
+                    <Card className="p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-extrabold text-slate-900">
+                              {negotiation.negotiation_code}
+                            </p>
+                            <StatusBadge
+                              tone={negotiationStatusTone(negotiation.status)}
+                            >
+                              {negotiationStatusLabel(negotiation.status)}
+                            </StatusBadge>
+                            {negotiation.awaiting_party && (
+                              <StatusBadge
+                                tone="warning"
+                                size="xs"
+                              >
+                                Awaiting {actorLabel(negotiation.awaiting_party)}
+                              </StatusBadge>
+                            )}
+                            {negotiation.agreement_code && (
+                              <StatusBadge
+                                tone="info"
+                                size="xs"
+                              >
+                                {negotiation.agreement_code}
+                              </StatusBadge>
+                            )}
+                          </div>
+                          <p className="text-xs font-semibold text-slate-700">
+                            {counterparty}
+                            {negotiation.listing_title
+                              ? ` · ${negotiation.listing_title}`
+                              : ` · ${negotiation.listing_code}`}
                           </p>
-                          <StatusBadge
-                            label={negotiationStatusLabel(negotiation.status)}
-                            tone={negotiationStatusTone(negotiation.status)}
-                          />
-                          {negotiation.awaiting_party && (
-                            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
-                              Awaiting {actorLabel(negotiation.awaiting_party)}
-                            </span>
+                          <p className="text-[11px] text-slate-500">
+                            Enquiry {negotiation.enquiry_code || negotiation.enquiry_id}
+                            {negotiation.requirement_title
+                              ? ` · ${negotiation.requirement_title}`
+                              : ''}
+                          </p>
+                          {latest ? (
+                            <p className="text-xs text-slate-700">
+                              <span className="font-bold">
+                                {formatQuantity(latest.quantity, latest.unit)}
+                              </span>{' '}
+                              at <span className="font-bold">{formatInr(latest.price_per_unit)}</span>{' '}
+                              per {latest.unit} · total{' '}
+                              <span className="font-bold">{formatInr(latest.total_value)}</span> ·{' '}
+                              {proposalStatusLabel(latest.status)}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-500">No proposal yet.</p>
                           )}
-                          {negotiation.agreement_code && (
-                            <span className="rounded-full bg-[#E7F6ED] px-2 py-0.5 text-[10px] font-bold text-[#0A6B38]">
-                              {negotiation.agreement_code}
-                            </span>
-                          )}
+                          <p className="text-[11px] text-slate-500">
+                            Updated {formatDateTime(negotiation.updated_at)}
+                            {negotiation.expires_at
+                              ? ` · Expires ${formatDateTime(negotiation.expires_at)}`
+                              : ''}
+                          </p>
                         </div>
-                        <p className="text-xs font-semibold text-[#204836]">
-                          {counterparty}
-                          {negotiation.listing_title
-                            ? ` · ${negotiation.listing_title}`
-                            : ` · ${negotiation.listing_code}`}
-                        </p>
-                        <p className="text-[11px] text-[#64806F]">
-                          Enquiry {negotiation.enquiry_code || negotiation.enquiry_id}
-                          {negotiation.requirement_title
-                            ? ` · ${negotiation.requirement_title}`
-                            : ''}
-                        </p>
-                        {latest ? (
-                          <p className="text-xs text-[#204836]">
-                            <span className="font-bold">
-                              {formatQuantity(latest.quantity, latest.unit)}
-                            </span>{' '}
-                            at <span className="font-bold">{formatInr(latest.price_per_unit)}</span>{' '}
-                            per {latest.unit} · total{' '}
-                            <span className="font-bold">{formatInr(latest.total_value)}</span> ·{' '}
-                            {proposalStatusLabel(latest.status)}
-                          </p>
-                        ) : (
-                          <p className="text-xs text-[#64806F]">No proposal yet.</p>
-                        )}
-                        <p className="text-[11px] text-[#64806F]">
-                          Updated {formatDateTime(negotiation.updated_at)}
-                          {negotiation.expires_at
-                            ? ` · Expires ${formatDateTime(negotiation.expires_at)}`
-                            : ''}
-                        </p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`Open negotiation ${negotiation.negotiation_code}`}
+                          onClick={() => openNegotiation(negotiation)}
+                        >
+                          Open
+                        </Button>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        aria-label={`Open negotiation ${negotiation.negotiation_code}`}
-                        onClick={() => openNegotiation(negotiation)}
-                      >
-                        Open
-                      </Button>
-                    </div>
+                    </Card>
                   </li>
                 );
               })}
@@ -1189,7 +1183,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
               onChange={(event) => setAgreementStatus(event.target.value)}
               className="sm:max-w-xs"
             />
-            <p className="text-xs text-[#64806F]">
+            <p className="text-xs text-slate-500">
               {agreementLoading ? 'Loading…' : `${agreements.length} shown`}
             </p>
           </div>
@@ -1216,53 +1210,56 @@ export const NegotiationWorkspacePage: React.FC = () => {
                     ? agreement.industry_name || 'Industry'
                     : agreement.farmer_name || 'Farmer';
                 return (
-                  <li
-                    key={agreement.id}
-                    className="rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-extrabold text-[#0B3D23]">
-                            {agreement.agreement_code}
+                  <li key={agreement.id}>
+                    <Card className="p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-extrabold text-slate-900">
+                              {agreement.agreement_code}
+                            </p>
+                            <StatusBadge
+                              tone={agreementStatusTone(agreement.status)}
+                            >
+                              {agreementStatusLabel(agreement.status)}
+                            </StatusBadge>
+                            {agreement.negotiation_code && (
+                              <StatusBadge
+                                tone="info"
+                                size="xs"
+                              >
+                                {agreement.negotiation_code}
+                              </StatusBadge>
+                            )}
+                          </div>
+                          <p className="text-xs font-semibold text-slate-700">
+                            {counterparty} · {agreement.listing_code}
                           </p>
-                          <StatusBadge
-                            label={agreementStatusLabel(agreement.status)}
-                            tone={agreementStatusTone(agreement.status)}
-                          />
-                          {agreement.negotiation_code && (
-                            <span className="rounded-full bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-bold text-[#0C4A6E]">
-                              {agreement.negotiation_code}
-                            </span>
-                          )}
+                          <p className="text-xs text-slate-700">
+                            <span className="font-bold">
+                              {formatQuantity(agreement.quantity, agreement.unit)}
+                            </span>{' '}
+                            at <span className="font-bold">{formatInr(agreement.price_per_unit)}</span>{' '}
+                            per {agreement.unit} · total{' '}
+                            <span className="font-bold">{formatInr(agreement.total_value)}</span>
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {agreement.collection_or_delivery_date
+                              ? `Agreed date ${formatDate(agreement.collection_or_delivery_date)}`
+                              : 'No collection or delivery date recorded'}
+                            {' · '}Updated {formatDateTime(agreement.updated_at)}
+                          </p>
                         </div>
-                        <p className="text-xs font-semibold text-[#204836]">
-                          {counterparty} · {agreement.listing_code}
-                        </p>
-                        <p className="text-xs text-[#204836]">
-                          <span className="font-bold">
-                            {formatQuantity(agreement.quantity, agreement.unit)}
-                          </span>{' '}
-                          at <span className="font-bold">{formatInr(agreement.price_per_unit)}</span>{' '}
-                          per {agreement.unit} · total{' '}
-                          <span className="font-bold">{formatInr(agreement.total_value)}</span>
-                        </p>
-                        <p className="text-[11px] text-[#64806F]">
-                          {agreement.collection_or_delivery_date
-                            ? `Agreed date ${formatDate(agreement.collection_or_delivery_date)}`
-                            : 'No collection or delivery date recorded'}
-                          {' · '}Updated {formatDateTime(agreement.updated_at)}
-                        </p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`Open agreement ${agreement.agreement_code}`}
+                          onClick={() => openAgreement(agreement)}
+                        >
+                          Open
+                        </Button>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        aria-label={`Open agreement ${agreement.agreement_code}`}
-                        onClick={() => openAgreement(agreement)}
-                      >
-                        Open
-                      </Button>
-                    </div>
+                    </Card>
                   </li>
                 );
               })}
@@ -1332,9 +1329,9 @@ export const NegotiationWorkspacePage: React.FC = () => {
           />
 
           {startFormError && (
-            <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]" role="alert">
+            <Notice tone="warning" title="Could not start negotiation">
               {startFormError}
-            </p>
+            </Notice>
           )}
 
           <div className="flex justify-end gap-2">
@@ -1378,20 +1375,21 @@ export const NegotiationWorkspacePage: React.FC = () => {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge
-                label={negotiationStatusLabel(selectedNegotiation.status)}
                 tone={negotiationStatusTone(selectedNegotiation.status)}
-              />
+              >
+                {negotiationStatusLabel(selectedNegotiation.status)}
+              </StatusBadge>
               {selectedNegotiation.awaiting_party && (
-                <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
+                <StatusBadge tone="warning" size="xs">
                   Awaiting {actorLabel(selectedNegotiation.awaiting_party)}
-                </span>
+                </StatusBadge>
               )}
               {selectedNegotiation.agreement_code && (
-                <span className="rounded-full bg-[#E7F6ED] px-2 py-0.5 text-[10px] font-bold text-[#0A6B38]">
+                <StatusBadge tone="info" size="xs">
                   Agreement {selectedNegotiation.agreement_code}
-                </span>
+                </StatusBadge>
               )}
-              <span className="text-[11px] text-[#64806F]">
+              <span className="text-[11px] text-slate-500">
                 Version {selectedNegotiation.version}
               </span>
             </div>
@@ -1400,8 +1398,8 @@ export const NegotiationWorkspacePage: React.FC = () => {
 
             <dl className="grid gap-3 text-xs sm:grid-cols-2">
               <div>
-                <dt className="font-bold text-[#64806F]">Farmer</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Farmer</dt>
+                <dd className="text-slate-700">
                   {selectedNegotiation.farmer_name || 'Farmer'}{' '}
                   {selectedNegotiation.farmer_code
                     ? `(${selectedNegotiation.farmer_code})`
@@ -1409,33 +1407,33 @@ export const NegotiationWorkspacePage: React.FC = () => {
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Industry</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Industry</dt>
+                <dd className="text-slate-700">
                   {selectedNegotiation.industry_name || 'Industry'}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Enquiry</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Enquiry</dt>
+                <dd className="text-slate-700">
                   {selectedNegotiation.enquiry_code || selectedNegotiation.enquiry_id}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Listing</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Listing</dt>
+                <dd className="text-slate-700">
                   {selectedNegotiation.listing_title || selectedNegotiation.listing_code} ·{' '}
                   {selectedNegotiation.listing_code}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Created</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Created</dt>
+                <dd className="text-slate-700">
                   {formatDateTime(selectedNegotiation.created_at)}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Expiry</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Expiry</dt>
+                <dd className="text-slate-700">
                   {selectedNegotiation.expires_at
                     ? formatDateTime(selectedNegotiation.expires_at)
                     : 'No expiry recorded'}
@@ -1445,13 +1443,13 @@ export const NegotiationWorkspacePage: React.FC = () => {
 
             <section>
               <div className="mb-2 flex items-center gap-2">
-                <History className="h-4 w-4 text-[#0F6E38]" aria-hidden />
-                <h4 className="text-sm font-extrabold text-[#0B3D23]">
+                <History className="h-4 w-4 text-slate-600" aria-hidden />
+                <h4 className="text-sm font-extrabold text-slate-900">
                   Proposals ({selectedNegotiation.proposals.length})
                 </h4>
               </div>
               {selectedNegotiation.proposals.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#CFE0D5] bg-[#FAFDFB] px-3 py-4 text-xs text-[#64806F]">
+                <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-xs text-slate-500">
                   No proposal has been submitted yet.
                 </p>
               ) : (
@@ -1464,46 +1462,47 @@ export const NegotiationWorkspacePage: React.FC = () => {
                         key={proposal.id}
                         className={`rounded-xl border p-3 ${
                           isLatest
-                            ? 'border-[#B9D3C3] bg-[#F7FBF8]'
-                            : 'border-[#E3EDE6] bg-white'
+                            ? 'border-slate-300 bg-slate-50'
+                            : 'border-slate-200 bg-white'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-extrabold text-[#204836]">
+                            <span className="text-xs font-extrabold text-slate-900">
                               {actorLabel(proposal.actor_role)} proposal
                             </span>
                             <StatusBadge
-                              label={proposalStatusLabel(proposal.status)}
                               tone={proposalStatusTone(proposal.status)}
-                            />
+                            >
+                              {proposalStatusLabel(proposal.status)}
+                            </StatusBadge>
                             {isLatest && (
-                              <span className="text-[10px] font-bold text-[#0F6E38]">
+                              <StatusBadge tone="success" size="xs">
                                 Latest
-                              </span>
+                              </StatusBadge>
                             )}
                           </div>
-                          <span className="text-[11px] text-[#64806F]">
+                          <span className="text-[11px] text-slate-500">
                             {formatDateTime(proposal.created_at)}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-xs font-semibold text-[#0B3D23]">
+                        <p className="mt-1.5 text-xs font-semibold text-slate-900">
                           {formatQuantity(proposal.quantity, proposal.unit)} at{' '}
                           {formatInr(proposal.price_per_unit)} per {proposal.unit}
                         </p>
-                        <p className="text-[11px] text-[#4F7360]">
+                        <p className="text-[11px] text-slate-600">
                           {formatNumber(proposal.quantity_kg)} kg ·{' '}
                           {formatInr(proposal.price_per_kg)} per kg · total{' '}
                           {formatInr(proposal.total_value)} · {proposal.currency}
                         </p>
-                        <p className="mt-1 text-[11px] text-[#4F7360]">
+                        <p className="mt-1 text-[11px] text-slate-600">
                           {proposal.collection_or_delivery_date
                             ? `Date ${formatDate(proposal.collection_or_delivery_date)}`
                             : 'No collection or delivery date'}
                           {proposal.location ? ` · ${proposal.location}` : ''}
                         </p>
                         {proposal.terms && (
-                          <p className="mt-1 rounded-lg bg-[#F7FAF8] px-2 py-1.5 text-[11px] leading-relaxed text-[#3D5B4B]">
+                          <p className="mt-1 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-700">
                             {proposal.terms}
                           </p>
                         )}
@@ -1581,7 +1580,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
             </section>
 
             <section>
-              <h4 className="mb-2 text-sm font-extrabold text-[#0B3D23]">History</h4>
+              <h4 className="mb-2 text-sm font-extrabold text-slate-900">History</h4>
               {negotiationHistoryError ? (
                 <ErrorState
                   title="Could not load history"
@@ -1593,23 +1592,23 @@ export const NegotiationWorkspacePage: React.FC = () => {
               ) : negotiationHistoryLoading ? (
                 <LoadingState label="Loading negotiation history." skeleton rows={3} />
               ) : negotiationHistory.length === 0 ? (
-                <p className="text-xs text-[#64806F]">No history recorded yet.</p>
+                <p className="text-xs text-slate-500">No history recorded yet.</p>
               ) : (
                 <ol className="space-y-2">
                   {negotiationHistory.map((event) => (
                     <li
                       key={event.id}
-                      className="rounded-xl border border-[#E3EDE6] bg-white px-3 py-2 text-xs"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold text-[#204836]">
+                        <span className="font-bold text-slate-900">
                           {negotiationEventLabel(event.action)}
                         </span>
-                        <span className="text-[11px] text-[#64806F]">
+                        <span className="text-[11px] text-slate-500">
                           {formatDateTime(event.created_at)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64806F]">
+                      <p className="text-[11px] text-slate-500">
                         {actorLabel(event.actor_role)}
                         {event.reason ? ` · ${event.reason}` : ''}
                         {event.message ? ` · ${event.message}` : ''}
@@ -1620,7 +1619,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
               )}
             </section>
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-[#E3EDE6] pt-4">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
               {selectedNegotiation.agreement_id && (
                 <Button
                   size="sm"
@@ -1675,16 +1674,17 @@ export const NegotiationWorkspacePage: React.FC = () => {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge
-                label={agreementStatusLabel(selectedAgreement.status)}
                 tone={agreementStatusTone(selectedAgreement.status)}
-              />
-              <span className="text-[11px] text-[#64806F]">
+              >
+                {agreementStatusLabel(selectedAgreement.status)}
+              </StatusBadge>
+              <span className="text-[11px] text-slate-500">
                 Version {selectedAgreement.version}
               </span>
               {selectedAgreement.negotiation_code && (
-                <span className="rounded-full bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-bold text-[#0C4A6E]">
+                <StatusBadge tone="info" size="xs">
                   {selectedAgreement.negotiation_code}
-                </span>
+                </StatusBadge>
               )}
             </div>
 
@@ -1692,8 +1692,8 @@ export const NegotiationWorkspacePage: React.FC = () => {
 
             <dl className="grid gap-3 text-xs sm:grid-cols-2">
               <div>
-                <dt className="font-bold text-[#64806F]">Farmer</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Farmer</dt>
+                <dd className="text-slate-700">
                   {selectedAgreement.farmer_name || 'Farmer'}{' '}
                   {selectedAgreement.farmer_code
                     ? `(${selectedAgreement.farmer_code})`
@@ -1701,35 +1701,35 @@ export const NegotiationWorkspacePage: React.FC = () => {
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Industry</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Industry</dt>
+                <dd className="text-slate-700">
                   {selectedAgreement.industry_name || 'Industry'}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Terms</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Terms</dt>
+                <dd className="text-slate-700">
                   {formatQuantity(selectedAgreement.quantity, selectedAgreement.unit)} at{' '}
                   {formatInr(selectedAgreement.price_per_unit)} per unit
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Total value</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Total value</dt>
+                <dd className="text-slate-700">
                   {formatInr(selectedAgreement.total_value)} ({selectedAgreement.currency})
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Agreed date</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Agreed date</dt>
+                <dd className="text-slate-700">
                   {selectedAgreement.collection_or_delivery_date
                     ? formatDate(selectedAgreement.collection_or_delivery_date)
                     : 'Not recorded'}
                 </dd>
               </div>
               <div>
-                <dt className="font-bold text-[#64806F]">Location</dt>
-                <dd className="text-[#204836]">
+                <dt className="font-bold text-slate-500">Location</dt>
+                <dd className="text-slate-700">
                   {selectedAgreement.location || 'Not recorded'}
                 </dd>
               </div>
@@ -1737,8 +1737,8 @@ export const NegotiationWorkspacePage: React.FC = () => {
 
             {selectedAgreement.terms && (
               <div>
-                <h4 className="text-xs font-bold text-[#64806F]">Recorded terms</h4>
-                <p className="mt-1 rounded-xl bg-[#F7FAF8] px-3 py-2 text-xs leading-relaxed text-[#3D5B4B]">
+                <h4 className="text-xs font-bold text-slate-500">Recorded terms</h4>
+                <p className="mt-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
                   {selectedAgreement.terms}
                 </p>
               </div>
@@ -1756,7 +1756,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
             )}
 
             <section>
-              <h4 className="mb-2 text-sm font-extrabold text-[#0B3D23]">History</h4>
+              <h4 className="mb-2 text-sm font-extrabold text-slate-900">History</h4>
               {agreementHistoryError ? (
                 <ErrorState
                   title="Could not load history"
@@ -1766,23 +1766,23 @@ export const NegotiationWorkspacePage: React.FC = () => {
               ) : agreementHistoryLoading ? (
                 <LoadingState label="Loading agreement history." skeleton rows={3} />
               ) : agreementHistory.length === 0 ? (
-                <p className="text-xs text-[#64806F]">No history recorded yet.</p>
+                <p className="text-xs text-slate-500">No history recorded yet.</p>
               ) : (
                 <ol className="space-y-2">
                   {agreementHistory.map((event) => (
                     <li
                       key={event.id}
-                      className="rounded-xl border border-[#E3EDE6] bg-white px-3 py-2 text-xs"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold text-[#204836]">
+                        <span className="font-bold text-slate-900">
                           {agreementEventLabel(event.action)}
                         </span>
-                        <span className="text-[11px] text-[#64806F]">
+                        <span className="text-[11px] text-slate-500">
                           {formatDateTime(event.created_at)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64806F]">
+                      <p className="text-[11px] text-slate-500">
                         {actorLabel(event.actor_role)}
                         {event.reason ? ` · ${event.reason}` : ''}
                         {event.message ? ` · ${event.message}` : ''}
@@ -1794,7 +1794,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
             </section>
 
             {canUpdateAgreement(selectedAgreement, role) ? (
-              <div className="flex flex-wrap gap-2 border-t border-[#E3EDE6] pt-4">
+              <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4">
                 {nextAgreementStatuses(selectedAgreement.status).map((status) => (
                   <Button
                     key={status}
@@ -1957,7 +1957,7 @@ export const NegotiationWorkspacePage: React.FC = () => {
 
             {action.kind === 'agreement-status' && (
               <>
-                <p className="text-xs text-[#4F7360]">
+                <p className="text-xs text-slate-600">
                   {action.targetStatus
                     ? `Change ${actionTargetAgreement?.agreement_code ?? 'agreement'} to ${agreementStatusLabel(
                         action.targetStatus,
@@ -1995,12 +1995,9 @@ export const NegotiationWorkspacePage: React.FC = () => {
             )}
 
             {actionFormError && (
-              <p
-                className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
-                role="alert"
-              >
+              <Notice tone="warning" title="Action could not be completed">
                 {actionFormError}
-              </p>
+              </Notice>
             )}
 
             <div className="flex justify-end gap-2">
