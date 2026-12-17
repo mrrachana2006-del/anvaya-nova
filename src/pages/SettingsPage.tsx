@@ -11,7 +11,14 @@ import {
   LogOut,
   ShieldCheck,
 } from 'lucide-react';
-import { Button, Input, Notice, PageHeader, SectionCard, Select } from '../components/ui';
+import {
+  Button,
+  Input,
+  Notice,
+  PageHeader,
+  SectionCard,
+  Select,
+} from '../components/ui';
 import { ApiError, api } from '../lib/apiClient';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
@@ -164,12 +171,12 @@ export const SettingsPage: React.FC = () => {
           icon={<LockKeyhole className="h-5 w-5" />}
         >
           <form onSubmit={handlePasswordSubmit} className="space-y-4" noValidate>
-            <div className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
                 Signed in as
               </p>
-              <p className="mt-0.5 text-xs font-bold text-[#0D3B23]">{user?.email}</p>
-              <p className="text-[11px] text-[#64806F]">{humanize(user?.role)} account</p>
+              <p className="mt-0.5 text-xs font-bold text-slate-900">{user?.email}</p>
+              <p className="text-[11px] text-slate-500">{humanize(user?.role)} account</p>
             </div>
 
             {passwordError && (
@@ -193,7 +200,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPasswords((value) => !value)}
-                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-[#64806F] transition-colors hover:bg-[#F0F7F2] hover:text-[#0D472B]"
+                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-700"
                 aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
               >
                 {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -253,22 +260,22 @@ export const SettingsPage: React.FC = () => {
               {toggles.map((toggle) => (
                 <label
                   key={toggle.key}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-2.5 hover:bg-[#F7FAF8]"
+                  className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-2.5 hover:bg-slate-50"
                 >
                   <input
                     type="checkbox"
                     checked={Boolean(prefs[toggle.key])}
                     onChange={(event) => updatePrefs({ [toggle.key]: event.target.checked } as Partial<Preferences>)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#B9D3C3] accent-[#0D472B]"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500"
                   />
                   <span>
-                    <span className="block text-xs font-bold text-[#204836]">{toggle.label}</span>
-                    <span className="mt-0.5 block text-[11px] text-[#64806F]">{toggle.hint}</span>
+                    <span className="block text-xs font-bold text-slate-900">{toggle.label}</span>
+                    <span className="mt-0.5 block text-[11px] text-slate-500">{toggle.hint}</span>
                   </span>
                 </label>
               ))}
             </div>
-            <p className="mt-2 border-t border-[#EEF5F0] pt-2 text-[10.5px] leading-relaxed text-[#7C9588]">
+            <p className="mt-2 border-t border-slate-100 pt-2 text-[10.5px] leading-relaxed text-slate-500">
               These switches are saved locally. Delivery by the notifications service is scheduled for
               Phase 3; no email or SMS is sent today.
             </p>
@@ -282,7 +289,7 @@ export const SettingsPage: React.FC = () => {
         icon={<Globe2 className="h-5 w-5" />}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-[#4F7360]">
+          <p className="text-xs leading-relaxed text-slate-500">
             Signing out revokes the refresh token stored in this browser. Server-side session history
             remains in the audit log.
           </p>
