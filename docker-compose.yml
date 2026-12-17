@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: anvaya-db
+    environment:
+      POSTGRES_USER: anvaya
+      POSTGRES_PASSWORD: anvaya
+      POSTGRES_DB: anvaya_nova
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anvaya -d anvaya_nova"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: anvaya-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://anvaya:anvaya@db:5432/anvaya_nova
+      DEBUG: "false"
+      SECRET_KEY: ${SECRET_KEY:-}  # Must be set in .env for production
+      OGD_API_KEY: ${OGD_API_KEY:-}
+      ALLOW_DEMO_DATA: "false"
+      CORS_ORIGINS: http://localhost,http://localhost:3000,http://localhost:5173
+      SQLITE_BUSY_TIMEOUT_MS: "5000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Run migrations on startup (handled in Dockerfile CMD)
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: /api/v1
+    container_name: anvaya-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
