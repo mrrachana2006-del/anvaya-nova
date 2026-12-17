@@ -51,6 +51,7 @@ import {
   Select,
   SourceLine,
   StatCard,
+  StatusBadge,
   Textarea,
 } from '../components/ui';
 
@@ -360,7 +361,7 @@ export const B2CSellingPage: React.FC = () => {
                   type="button"
                   onClick={() => void loadMore()}
                   disabled={loadingMore}
-                  className="text-xs font-bold text-[#0D6F39] underline-offset-2 hover:underline disabled:opacity-50"
+                  className="text-xs font-bold text-indigo-700 underline-offset-2 hover:underline disabled:opacity-50"
                 >
                   {loadingMore
                     ? 'Loading more lots…'
@@ -370,33 +371,33 @@ export const B2CSellingPage: React.FC = () => {
 
               {selected && (
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B7C6B]">
+                  <Card className="p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Quantity on listing
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
                       {formatKg(selected.quantity_kg)}
                     </p>
-                  </div>
-                  <div className="rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B7C6B]">
+                  </Card>
+                  <Card className="p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Freshness
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
                       {selected.freshness_label ??
                         (selected.freshness_score != null
                           ? `${selected.freshness_score}%`
                           : 'Not measured')}
                     </p>
-                  </div>
-                  <div className="rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B7C6B]">
+                  </Card>
+                  <Card className="p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Your asking price
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
                       {formatPricePerKg(selected.asking_price_per_kg)}
                     </p>
-                  </div>
+                  </Card>
                 </div>
               )}
 
@@ -432,8 +433,7 @@ export const B2CSellingPage: React.FC = () => {
                       ...previous,
                       referenceId: event.target.value,
                       manualPrice: event.target.value ? '' : previous.manualPrice,
-                    }))
-                  }
+                    }))}
                   options={[
                     { value: '', label: 'No verified reference — I will enter my own price' },
                     ...references.map((reference) => ({
@@ -451,17 +451,15 @@ export const B2CSellingPage: React.FC = () => {
                   {references.map((reference) => (
                     <li
                       key={reference.id}
-                      className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#E4EFE8] bg-white p-3"
+                      className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-extrabold text-[#0B3D23]">
+                          <span className="text-sm font-extrabold text-slate-900">
                             {formatPricePerKg(reference.price_per_kg, reference.currency)}
                           </span>
                           <ProvenanceBadge provenance="VERIFIED" label="Cited reference" />
-                          <span className="text-[10.5px] font-bold text-[#5B7C6B]">
-                            {channelLabel(reference.channel)}
-                          </span>
+                          <StatusBadge tone="info" size="xs">{channelLabel(reference.channel)}</StatusBadge>
                         </div>
                         <SourceLine source={referenceLine(reference)} />
                       </div>
@@ -472,8 +470,7 @@ export const B2CSellingPage: React.FC = () => {
                             ...previous,
                             referenceId: String(reference.id),
                             manualPrice: '',
-                          }))
-                        }
+                          }))}
                       >
                         Use this price
                       </Button>
@@ -509,21 +506,20 @@ export const B2CSellingPage: React.FC = () => {
                         ...previous,
                         manualPrice: event.target.value,
                         referenceId: event.target.value ? '' : previous.referenceId,
-                      }))
-                    }
+                      }))}
                   />
                 </Field>
                 <div className="flex items-end">
-                  <div className="w-full rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B7C6B]">
+                  <div className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Price source
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
                       {hasReference
                         ? 'Verified reference (cited source and date)'
                         : hasManualPrice
-                          ? 'Your own input (not platform-verified)'
-                          : 'Not selected'}
+                        ? 'Your own input (not platform-verified)'
+                        : 'Not selected'}
                     </p>
                   </div>
                 </div>
@@ -565,10 +561,10 @@ export const B2CSellingPage: React.FC = () => {
               </div>
 
               {selectedChannel && (
-                <p className="rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3 text-[11.5px] leading-relaxed text-[#4E7360]">
-                  <strong className="text-[#204836]">{selectedChannel.label}:</strong>{' '}
+                <Notice tone="info" className="p-3">
+                  <strong className="text-slate-900">{selectedChannel.label}:</strong>{' '}
                   {selectedChannel.description} Typical buyer: {selectedChannel.typical_buyer}.
-                </p>
+                </Notice>
               )}
 
               <div className="grid gap-4 sm:grid-cols-3">
@@ -711,7 +707,7 @@ export const B2CSellingPage: React.FC = () => {
                   <Calculator className="h-4 w-4" aria-hidden />
                   {saving ? 'Calculating…' : 'Save inputs and calculate estimate'}
                 </Button>
-                <p className="text-[11px] text-[#64806F]">
+                <p className="text-[11px] text-slate-500">
                   Inputs are stored for this lot. The breakdown is recomputed each time.
                 </p>
               </div>
@@ -724,50 +720,50 @@ export const B2CSellingPage: React.FC = () => {
             <>
               <Card>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-extrabold text-[#0B3D23]">Estimate breakdown</h2>
+                  <h2 className="text-sm font-extrabold text-slate-900">Estimate breakdown</h2>
                   <ProvenanceBadge provenance="ESTIMATE" />
                 </div>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-[#527663]">
+                <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
                   {result.channel_label} · {formatKg(result.sellable_quantity_kg)} sellable from{' '}
                   {formatKg(result.quantity_kg)}
                 </p>
 
                 <div className="mt-4 space-y-2.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-[#527663]">Gross revenue</span>
-                    <span className="text-sm font-extrabold text-[#0B3D23]">
+                    <span className="text-xs text-slate-500">Gross revenue</span>
+                    <span className="text-sm font-extrabold text-slate-900">
                       {formatMoney(result.gross_revenue)}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-[#527663]">Packaging</span>
-                    <span className="text-sm font-semibold text-[#0B3D23]">
+                    <span className="text-xs text-slate-500">Packaging</span>
+                    <span className="text-sm font-semibold text-slate-900">
                       −{formatMoney(result.packaging_cost)}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-[#527663]">Commission</span>
-                    <span className="text-sm font-semibold text-[#0B3D23]">
+                    <span className="text-xs text-slate-500">Commission</span>
+                    <span className="text-sm font-semibold text-slate-900">
                       −{formatMoney(result.commission_amount)}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-[#527663]">Other fixed costs</span>
-                    <span className="text-sm font-semibold text-[#0B3D23]">
+                    <span className="text-xs text-slate-500">Other fixed costs</span>
+                    <span className="text-sm font-semibold text-slate-900">
                       −{formatMoney(result.fixed_costs)}
                     </span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3 border-t border-[#EEF5F0] pt-2.5">
-                    <span className="text-xs font-bold text-[#204836]">Total expenses</span>
-                    <span className="text-sm font-extrabold text-[#0B3D23]">
+                  <div className="flex items-baseline justify-between gap-3 border-t border-slate-100 pt-2.5">
+                    <span className="text-xs font-bold text-slate-700">Total expenses</span>
+                    <span className="text-sm font-extrabold text-slate-900">
                       {formatMoney(result.total_expenses)}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs font-bold text-[#204836]">Net return</span>
+                    <span className="text-xs font-bold text-slate-700">Net return</span>
                     <span
                       className={`text-base font-extrabold ${
-                        result.net_return < 0 ? 'text-[#B91C1C]' : 'text-[#0F8A4C]'
+                        result.net_return < 0 ? 'text-rose-600' : 'text-emerald-700'
                       }`}
                     >
                       {netReturnLabel(result.net_return)}
@@ -775,11 +771,11 @@ export const B2CSellingPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-1 rounded-xl border border-[#E4EFE8] bg-[#F7FAF8] p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B7C6B]">
+                <div className="mt-4 space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Price used
                   </p>
-                  <p className="text-sm font-extrabold text-[#0B3D23]">
+                  <p className="text-sm font-extrabold text-slate-900">
                     {formatPricePerKg(result.retail_price_per_kg)} ·{' '}
                     {usesVerifiedReference(result) ? 'Verified reference' : 'Your own input'}
                   </p>
@@ -793,7 +789,7 @@ export const B2CSellingPage: React.FC = () => {
                   />
                 </div>
 
-                <p className="mt-3 text-[10.5px] leading-relaxed text-[#6B8577]">{result.disclaimer}</p>
+                <p className="mt-3 text-[10.5px] leading-relaxed text-slate-500">{result.disclaimer}</p>
               </Card>
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -833,9 +829,9 @@ export const B2CSellingPage: React.FC = () => {
                   {result.assumptions.map((assumption) => (
                     <li
                       key={assumption}
-                      className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[#4E7360]"
+                      className="flex items-start gap-2 text-[11.5px] leading-relaxed text-slate-500"
                     >
-                      <ReceiptText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4F8B68]" aria-hidden />
+                      <ReceiptText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden />
                       <span>{assumption}</span>
                     </li>
                   ))}
@@ -848,7 +844,7 @@ export const B2CSellingPage: React.FC = () => {
               subtitle="Fill the price and cost inputs, then calculate."
               icon={<Calculator className="h-5 w-5" aria-hidden />}
             >
-              <ul className="space-y-2.5 text-[11.5px] leading-relaxed text-[#4E7360]">
+              <ul className="space-y-2.5 text-[11.5px] leading-relaxed text-slate-500">
                 <li>1. Pick a produce lot from your own listings.</li>
                 <li>2. Choose a cited retail reference, or type your own observed price.</li>
                 <li>3. Enter only the costs you actually expect to pay.</li>

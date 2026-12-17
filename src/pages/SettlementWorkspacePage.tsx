@@ -10,7 +10,7 @@ import { CheckCircle2, CreditCard, FileText, RefreshCw, Wallet } from 'lucide-re
 import { PageId } from '../data/types';
 import { useAuth } from '../lib/auth';
 import { ApiError } from '../lib/apiClient';
-import { Button, ErrorState, LoadingState, Notice, PageHeader, SectionCard, Select } from '../components/ui';
+import { Button, ErrorState, LoadingState, Notice, PageHeader, SectionCard, Select, StatusBadge } from '../components/ui';
 import {
   settlementApi,
   SettlementRecord,
@@ -43,6 +43,16 @@ const errorMessage = (error: unknown, fallback: string) => {
     return details?.message || fallback;
   }
   return error instanceof Error ? error.message : fallback;
+};
+
+const paymentStatusChip = (status: string) => {
+  const toneMap: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
+    pending: 'warning',
+    processing: 'info',
+    paid: 'success',
+    failed: 'danger',
+  };
+  return <StatusBadge tone={toneMap[status] ?? 'neutral'} size="sm">{status.toUpperCase()}</StatusBadge>;
 };
 
 export const SettlementWorkspacePage: React.FC<Props> = () => {
@@ -137,7 +147,7 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={role === 'buyer' ? 'Buyer workspace' : 'Sell my produce'}
+        eyebrow={role === 'buyer' ? 'Buyer workspace' : 'Farmer workspace'}
         title="Settlements"
         subtitle="Payment bookkeeping is recorded by the buyer and acknowledged by the farmer. No money is moved by this application."
         icon={<Wallet className="h-6 w-6" aria-hidden />}
@@ -163,11 +173,11 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
           icon={<CreditCard className="h-5 w-5" aria-hidden />}
         >
           {items.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#527663]">No settlements found.</p>
+            <p className="py-8 text-center text-xs text-slate-500">No settlements found.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F3F8F5] text-[#476B58] font-bold">
+                <thead className="bg-slate-50 text-slate-500 font-bold">
                   <tr>
                     <th className="py-2.5 px-3">Settlement</th>
                     <th className="py-2.5 px-3">Net payable</th>
@@ -176,30 +186,30 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
                     <th className="py-2.5 px-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAF2EC]">
+                <tbody className="divide-y divide-slate-100">
                   {items.map((item) => (
                     <React.Fragment key={item.id}>
                       <tr>
                         <td className="py-2.5 px-3">
-                          <div className="font-bold text-[#0B3A22]">{item.crop_name || 'Produce'} · {money(item.net_payable)}</div>
-                          <div className="text-[10px] text-[#6E907E] font-mono">{item.settlement_code} · {item.delivery_code || '—'}</div>
+                          <div className="font-bold text-slate-900">{item.crop_name || 'Produce'} · {money(item.net_payable)}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">{item.settlement_code} · {item.delivery_code || '—'}</div>
                         </td>
                         <td className="py-2.5 px-3">{money(item.net_payable)}</td>
                         <td className="py-2.5 px-3">
-                          <div className={`font-bold ${item.payment_status === 'paid' ? 'text-[#15803D]' : 'text-[#92400E]'}`}>
-                            {String(item.payment_status).toUpperCase()}
+                          <div className={`font-bold ${item.payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                            {paymentStatusChip(item.payment_status)}
                           </div>
-                          <div className="text-[10px] text-[#6E907E]">
+                          <div className="text-[10px] text-slate-500">
                             {item.payment_reference || 'No reference'} · {displayDate(item.payment_date)}
                           </div>
                         </td>
                         <td className="py-2.5 px-3">
                           {item.payment_verified ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Acknowledged {displayDate(item.verified_at)}
                             </span>
                           ) : (
-                            <span className="text-[#92400E]">Not acknowledged</span>
+                            <span className="text-amber-700">Not acknowledged</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3">
@@ -224,10 +234,10 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
                       </tr>
                       {editingCode === item.settlement_code && role === 'buyer' && (
                         <tr>
-                          <td colSpan={5} className="bg-[#F7FAF8] px-3 py-3">
+                          <td colSpan={5} className="bg-slate-50 px-3 py-3">
                             <div className="flex flex-wrap items-end gap-3">
                               <div className="min-w-[140px]">
-                                <label className="mb-1 block text-[10px] font-bold text-[#476B58]">Payment status</label>
+                                <label className="mb-1 block text-[10px] font-bold text-slate-500">Payment status</label>
                                 <Select
                                   aria-label="Payment status"
                                   options={PAYMENT_OPTIONS}
@@ -236,21 +246,21 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
                                 />
                               </div>
                               <div className="min-w-[200px] flex-1">
-                                <label className="mb-1 block text-[10px] font-bold text-[#476B58]">Reference / transaction ID</label>
+                                <label className="mb-1 block text-[10px] font-bold text-slate-500">Reference / transaction ID</label>
                                 <input
                                   aria-label="Payment reference"
-                                  className="w-full rounded-xl border border-[#DCEBE0] bg-white px-3 py-2 text-xs"
+                                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                                   value={form.reference}
                                   maxLength={96}
                                   onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))}
                                 />
                               </div>
                               <div className="min-w-[150px]">
-                                <label className="mb-1 block text-[10px] font-bold text-[#476B58]">Payment date</label>
+                                <label className="mb-1 block text-[10px] font-bold text-slate-500">Payment date</label>
                                 <input
                                   type="date"
                                   aria-label="Payment date"
-                                  className="w-full rounded-xl border border-[#DCEBE0] bg-white px-3 py-2 text-xs"
+                                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                                   value={form.date}
                                   onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
                                 />
@@ -258,7 +268,7 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
                               <Button size="sm" loading={busyCode === item.settlement_code} onClick={() => void savePayment(item)}>Save</Button>
                               <Button size="sm" variant="ghost" onClick={() => setEditingCode(null)}>Cancel</Button>
                             </div>
-                            <p className="mt-2 text-[10px] text-[#6E907E]">
+                            <p className="mt-2 text-[10px] text-slate-500">
                               Marking a payment as paid requires a reference and a date. The farmer acknowledges receipt separately.
                             </p>
                           </td>

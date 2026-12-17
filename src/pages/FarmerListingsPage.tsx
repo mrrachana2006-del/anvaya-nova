@@ -37,7 +37,10 @@ import {
   LoadingState,
   Notice,
   PageHeader,
+  ProvenanceBadge,
   Select,
+  StatCard,
+  StatusBadge,
   Textarea,
 } from '../components/ui';
 import { Modal } from '../components/common/Modal';
@@ -123,24 +126,15 @@ const STATUS_OPTIONS = [
   { value: 'draft', label: 'Save as draft' },
 ];
 
-const STATUS_META: Record<string, { label: string; className: string }> = {
-  draft: { label: 'Draft', className: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]' },
-  published: { label: 'Published', className: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]' },
-  active: { label: 'Active', className: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]' },
-  partially_available: { label: 'Partially available', className: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]' },
-  sold: { label: 'Sold', className: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]' },
-  withdrawn: { label: 'Withdrawn', className: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]' },
-  inactive: { label: 'Inactive', className: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]' },
-  expired: { label: 'Expired', className: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]' },
-};
-
-const statusChip = (status: string) => {
-  const meta = STATUS_META[status] ?? { label: status, className: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]' };
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.className}`}>
-      {meta.label}
-    </span>
-  );
+const STATUS_META: Record<string, { label: string; tone: 'success' | 'warning' | 'info' | 'danger' | 'neutral' }> = {
+  draft: { label: 'Draft', tone: 'warning' },
+  published: { label: 'Published', tone: 'success' },
+  active: { label: 'Active', tone: 'success' },
+  partially_available: { label: 'Partially available', tone: 'info' },
+  sold: { label: 'Sold', tone: 'danger' },
+  withdrawn: { label: 'Withdrawn', tone: 'neutral' },
+  inactive: { label: 'Inactive', tone: 'neutral' },
+  expired: { label: 'Expired', tone: 'neutral' },
 };
 
 const formatQuantity = (listing: ProduceListing): string => {
@@ -526,6 +520,11 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
     return options;
   }, [qualityAnalyses, form.crop_id]);
 
+  const statusChip = (status: string) => {
+    const meta = STATUS_META[status] ?? { label: status, tone: 'neutral' };
+    return <StatusBadge tone={meta.tone} size="sm">{meta.label}</StatusBadge>;
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -561,10 +560,10 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-[#0B3D23]">
+              <h2 className="text-sm font-extrabold text-slate-900">
                 {editingId ? 'Edit produce listing' : 'Create a produce listing'}
               </h2>
-              <p className="mt-0.5 text-[11px] text-[#527663]">
+              <p className="mt-0.5 text-[11px] text-slate-500">
                 Grades and freshness come from your own observation or a saved quality scan. They are never
                 invented here.
               </p>
@@ -572,7 +571,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-lg p-1.5 text-[#527663] hover:bg-[#F0F7F2]"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
               aria-label="Close form"
             >
               <X className="h-4 w-4" />
@@ -580,9 +579,9 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
           </div>
 
           {formError && (
-            <div className="mt-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#991B1B]">
+            <Notice tone="warning" className="mt-3">
               {formError}
-            </div>
+            </Notice>
           )}
 
           <form onSubmit={editingId ? handleUpdateSubmit : handleCreateSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -726,8 +725,8 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
               </Field>
             )}
             <Field label="Produce photos" className="sm:col-span-2" hint="JPEG, PNG or WebP. Up to 8 images; uploaded after you save.">
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#CFE0D5] bg-white px-3 py-2.5 text-xs font-semibold text-[#1E4A34] hover:border-[#A9C7B7]">
-                <ImagePlus className="h-4 w-4 text-[#4F8B68]" />
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 hover:border-slate-300">
+                <ImagePlus className="h-4 w-4 text-slate-500" />
                 <span>{pendingImages.length > 0 ? `${pendingImages.length} photo(s) selected` : 'Choose photos'}</span>
                 <input
                   type="file"
@@ -742,13 +741,13 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                 />
               </label>
               {pendingImages.length > 0 && (
-                <ul className="mt-2 space-y-1 text-[11px] text-[#527663]">
+                <ul className="mt-2 space-y-1 text-[11px] text-slate-500">
                   {pendingImages.map((file, index) => (
                     <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2">
                       <span className="truncate">{file.name}</span>
                       <button
                         type="button"
-                        className="text-[#B91C1C]"
+                        className="text-rose-600"
                         onClick={() => setPendingImages((prev) => prev.filter((_, i) => i !== index))}
                       >
                         Remove
@@ -764,18 +763,18 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                 if (!current || current.image_paths.length === 0) return null;
                 return (
                   <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#527663]">Attached photos</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Attached photos</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {current.image_paths.map((path, index) => (
                         <span
                           key={`${path}-${index}`}
-                          className="flex max-w-full items-center gap-2 rounded-lg border border-[#DFEBE3] bg-white px-2.5 py-1.5 text-[11px] text-[#3D5B4B]"
+                          className="flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600"
                         >
                           <span className="max-w-[180px] truncate">{path.split(/[\\/]/).pop()}</span>
                           <button
                             type="button"
                             aria-label="Remove image"
-                            className="text-[#B91C1C]"
+                            className="text-rose-600"
                             onClick={() => void removeImage(current, index)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -808,237 +807,244 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       )}
 
       {/* Listings list */}
-      <Card>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-extrabold text-[#0B3D23]">Your listings</h2>
-            <p className="mt-0.5 text-[11px] text-[#527663]">
-              Active listings are visible to approved buyers. Deactivate or mark sold when the lot leaves your
-              farm.
-            </p>
-          </div>
-          <Button variant="outline" size="sm" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => void loadListings()}>
-            Refresh
-          </Button>
-        </div>
-
-        {error && <ErrorState title="Could not load listings" message={error} onRetry={() => void loadListings()} />}
-
-        {!error && loading ? (
-          <LoadingState />
-        ) : !error && listings.length === 0 ? (
-          <EmptyState
-            title="No produce listings yet"
-            message="Create your first listing and an approved buyer may discover it."
-            action={
-              <Button size="sm" icon={<Plus className="h-3.5 w-3.5" />} onClick={openCreate}>
-                Create listing
-              </Button>
-            }
-          />
-        ) : (
-          <div>
-            <div className="mt-4 space-y-3">
-              {listings.map((listing) => (
-              <div
-                key={listing.id}
-                className="rounded-2xl border border-[#DFEBE3] bg-[#FAFDFB] p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[#527663]">{listing.listing_code}</span>
-                      {statusChip(listing.status)}
-                    </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
-                      {listing.title || cropName(listing.crop_id)}
-                      {listing.variety ? <span className="font-bold text-[#527663]"> · {listing.variety}</span> : null}
-                    </p>
-                    {listing.title && (
-                      <p className="mt-0.5 text-[11px] text-[#527663]">{cropName(listing.crop_id)}</p>
-                    )}
-                    <p className="mt-0.5 text-[11px] text-[#527663]">
-                      Available: <strong className="text-[#0D3B23]">{formatQuantity(listing)}</strong>
-                      {listing.harvest_date && (
-                        <>
-                          {' · '}
-                          <Calendar className="inline h-3 w-3" /> Harvested{' '}
-                          {formatDate(listing.harvest_date)}
-                        </>
-                      )}
-                    </p>
-                    {(listing.available_from || listing.available_until) && (
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        Window: {listing.available_from ? formatDate(listing.available_from) : 'now'} →{' '}
-                        {listing.available_until ? formatDate(listing.available_until) : 'open ended'}
-                      </p>
-                    )}
-                    {(listing.village || listing.collection_location || listing.state) && (
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        {[listing.village, listing.district, listing.state].filter(Boolean).join(', ')}
-                        {listing.collection_location ? ` · Collection: ${listing.collection_location}` : ''}
-                      </p>
-                    )}
-                    <p className="mt-0.5 text-[11px] text-[#527663]">
-                      Grade: {listing.grade ?? 'Not graded'} · Freshness:{' '}
-                      {listing.freshness_label ?? 'Not supplied'}
-                      {(listing.price_original != null || listing.asking_price_per_kg != null) && (
-                        <>
-                          {' · '}
-                          Price:{' '}
-                          <strong className="text-[#0D3B23]">
-                            ₹{listing.price_original ?? listing.asking_price_per_kg}{' '}
-                            {listing.price_unit === 'INR_per_quintal'
-                              ? '/ quintal'
-                              : listing.price_unit === 'INR_per_tonne'
-                                ? '/ tonne'
-                                : '/ kg'}
-                          </strong>
-                          {listing.price_original != null && listing.asking_price_per_kg != null && (
-                            <span className="text-[#527663]"> (₹{listing.asking_price_per_kg}/kg equivalent)</span>
+      {(() => {
+        let listingsContent: React.ReactNode;
+        if (error) {
+          listingsContent = <ErrorState title="Could not load listings" message={error} onRetry={() => void loadListings()} />;
+        } else if (loading) {
+          listingsContent = <LoadingState />;
+        } else if (listings.length === 0) {
+          listingsContent = (
+            <EmptyState
+              title="No produce listings yet"
+              message="Create your first listing and an approved buyer may discover it."
+              action={
+                <Button size="sm" icon={<Plus className="h-3.5 h-3.5" />} onClick={openCreate}>
+                  Create listing
+                </Button>
+              }
+            />
+          );
+        } else {
+          listingsContent = (
+            <div>
+              <div className="mt-4 space-y-3">
+                {listings.map((listing) => (
+                  <div
+                    key={listing.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50/50 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-bold text-slate-600">{listing.listing_code}</span>
+                          {statusChip(listing.status)}
+                        </div>
+                        <p className="mt-1 text-sm font-extrabold text-slate-900">
+                          {listing.title || cropName(listing.crop_id)}
+                          {listing.variety ? <span className="font-bold text-slate-600"> · {listing.variety}</span> : null}
+                        </p>
+                        {listing.title && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">{cropName(listing.crop_id)}</p>
+                        )}
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Available: <strong className="text-slate-900">{formatQuantity(listing)}</strong>
+                          {listing.harvest_date && (
+                            <>
+                              {' · '}
+                              <Calendar className="inline h-3 w-3" /> Harvested{' '}
+                              {formatDate(listing.harvest_date)}
+                            </>
                           )}
-                        </>
-                      )}
-                    </p>
-                    {listing.quality && (
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        <Sparkles className="inline h-3 w-3 text-[#4F8B68]" /> AI quality scan{' '}
-                        {listing.quality.analysis_code} · {listing.quality.grade ?? 'ungraded'} ·{' '}
-                        {listing.quality.freshness ?? 'freshness unavailable'}
-                        <span className="ml-1 rounded bg-[#FEF3C7] px-1 py-0.5 text-[9px] font-bold uppercase text-[#92400E]">
-                          not lab verified
-                        </span>
-                      </p>
-                    )}
-                    {listing.image_paths.length > 0 && (
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        {listing.image_paths.length} photo{listing.image_paths.length === 1 ? '' : 's'} attached
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {(listing.status === 'draft' ||
-                      listing.status === 'published' ||
-                      listing.status === 'active' ||
-                      listing.status === 'partially_available') && (
-                      <Button size="sm" variant="outline" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(listing)}>
-                        Edit
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      icon={<History className="h-3.5 w-3.5" />}
-                      onClick={() => void openHistory(listing)}
-                    >
-                      History
-                    </Button>
-                    {listing.status === 'draft' && (
-                      <Button
-                        size="sm"
-                        icon={<Send className="h-3.5 w-3.5" />}
-                        onClick={() =>
-                          void runListingAction(
-                            listing.id,
-                            '/publish',
-                            `Listing ${listing.listing_code} published.`,
-                            { version: listing.version },
-                          )
-                        }
-                      >
-                        Publish
-                      </Button>
-                    )}
-                    {(listing.status === 'published' ||
-                      listing.status === 'active' ||
-                      listing.status === 'partially_available') && (
-                      <>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() =>
-                            void runListingAction(listing.id, '/mark-sold', `Listing ${listing.listing_code} marked as sold.`)
-                          }
-                        >
-                          Mark sold
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() =>
-                            void runListingAction(
-                              listing.id,
-                              '/withdraw',
-                              `Listing ${listing.listing_code} withdrawn.`,
-                              { version: listing.version },
-                            )
-                          }
-                        >
-                          Withdraw
-                        </Button>
+                        </p>
+                        {(listing.available_from || listing.available_until) && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            Window: {listing.available_from ? formatDate(listing.available_from) : 'now'} →{' '}
+                            {listing.available_until ? formatDate(listing.available_until) : 'open ended'}
+                          </p>
+                        )}
+                        {(listing.village || listing.collection_location || listing.state) && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            {[listing.village, listing.district, listing.state].filter(Boolean).join(', ')}
+                            {listing.collection_location ? ` · Collection: ${listing.collection_location}` : ''}
+                          </p>
+                        )}
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Grade: {listing.grade ?? 'Not graded'} · Freshness:{' '}
+                          {listing.freshness_label ?? 'Not supplied'}
+                          {(listing.price_original != null || listing.asking_price_per_kg != null) && (
+                            <>
+                              {' · '}
+                              Price:{' '}
+                              <strong className="text-slate-900">
+                                ₹{listing.price_original ?? listing.asking_price_per_kg}{' '}
+                                {listing.price_unit === 'INR_per_quintal'
+                                  ? '/ quintal'
+                                  : listing.price_unit === 'INR_per_tonne'
+                                    ? '/ tonne'
+                                    : '/ kg'}
+                              </strong>
+                              {listing.price_original != null && listing.asking_price_per_kg != null && (
+                                <span className="text-slate-500"> (₹{listing.asking_price_per_kg}/kg equivalent)</span>
+                              )}
+                            </>
+                          )}
+                        </p>
+                        {listing.quality && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            <Sparkles className="inline h-3 w-3 text-emerald-600" /> AI quality scan{' '}
+                            {listing.quality.analysis_code} · {listing.quality.grade ?? 'ungraded'} ·{' '}
+                            {listing.quality.freshness ?? 'freshness unavailable'}
+                            <ProvenanceBadge provenance="DEMONSTRATION" size="xs" label="not lab verified" />
+                          </p>
+                        )}
+                        {listing.image_paths.length > 0 && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            {listing.image_paths.length} photo{listing.image_paths.length === 1 ? '' : 's'} attached
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {(listing.status === 'draft' ||
+                          listing.status === 'published' ||
+                          listing.status === 'active' ||
+                          listing.status === 'partially_available') && (
+                          <Button size="sm" variant="outline" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(listing)}>
+                            Edit
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
-                            void runListingAction(listing.id, '/deactivate', `Listing ${listing.listing_code} deactivated.`)
-                          }
+                          icon={<History className="h-3.5 w-3.5" />}
+                          onClick={() => void openHistory(listing)}
                         >
-                          Deactivate
+                          History
                         </Button>
-                      </>
-                    )}
-                    {['withdrawn', 'inactive'].includes(listing.status) && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        icon={<Undo2 className="h-3.5 w-3.5" />}
-                        onClick={() =>
-                          void runListingAction(listing.id, '/activate', `Listing ${listing.listing_code} reactivated.`)
-                        }
-                      >
-                        Reactivate
-                      </Button>
-                    )}
+                        {listing.status === 'draft' && (
+                          <Button
+                            size="sm"
+                            icon={<Send className="h-3.5 w-3.5" />}
+                            onClick={() =>
+                              void runListingAction(
+                                listing.id,
+                                '/publish',
+                                `Listing ${listing.listing_code} published.`,
+                                { version: listing.version },
+                              )
+                            }
+                          >
+                            Publish
+                          </Button>
+                        )}
+                        {(listing.status === 'published' ||
+                          listing.status === 'active' ||
+                          listing.status === 'partially_available') && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() =>
+                                void runListingAction(listing.id, '/mark-sold', `Listing ${listing.listing_code} marked as sold.`)
+                              }
+                            >
+                              Mark sold
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              onClick={() =>
+                                void runListingAction(
+                                  listing.id,
+                                  '/withdraw',
+                                  `Listing ${listing.listing_code} withdrawn.`,
+                                  { version: listing.version },
+                                )
+                              }
+                            >
+                              Withdraw
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                void runListingAction(listing.id, '/deactivate', `Listing ${listing.listing_code} deactivated.`)
+                              }
+                            >
+                              Deactivate
+                            </Button>
+                          </>
+                        )}
+                        {['withdrawn', 'inactive'].includes(listing.status) && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            icon={<Undo2 className="h-3.5 w-3.5" />}
+                            onClick={() =>
+                              void runListingAction(listing.id, '/activate', `Listing ${listing.listing_code} reactivated.`)
+                            }
+                          >
+                            Reactivate
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between px-1 py-3 text-xs">
+                  <span className="text-slate-500">
+                    Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
+                  </span>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void loadListings(currentPage - 1)}
+                      disabled={currentPage <= 1 || loading}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void loadListings(currentPage + 1)}
+                      disabled={currentPage >= totalPages || loading}
+                    >
+                      Next
+                    </Button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-1 py-3 text-xs">
-              <span className="text-[#527663]">
-                Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void loadListings(currentPage - 1)}
-                  disabled={currentPage <= 1 || loading}
-                >
-                  Previous
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void loadListings(currentPage + 1)}
-                  disabled={currentPage >= totalPages || loading}
-                >
-                  Next
-                </Button>
-              </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
-      </Card>
+          );
+        }
+        return (
+          <Card>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900">Your listings</h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Active listings are visible to approved buyers. Deactivate or mark sold when the lot leaves your
+                  farm.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => void loadListings()}>
+                Refresh
+              </Button>
+            </div>
+            {listingsContent}
+          </Card>
+        );
+      })()}
 
       {/* Incoming procurement requests */}
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-extrabold text-[#0B3D23]">Incoming procurement requests</h2>
-            <p className="mt-0.5 text-[11px] text-[#527663]">
+            <h2 className="text-sm font-extrabold text-slate-900">Incoming procurement requests</h2>
+            <p className="mt-0.5 text-[11px] text-slate-500">
               Requests from approved buyers that are interested in your listings. Declining keeps your listing active.
             </p>
           </div>
@@ -1056,24 +1062,24 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         ) : (
           <div className="mt-4 space-y-3">
             {incomingRequests.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-[#DFEBE3] bg-[#FAFDFB] p-4">
+              <div key={r.id} className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[#527663]">{r.request_code}</span>
+                      <span className="font-mono text-[11px] font-bold text-slate-600">{r.request_code}</span>
                       {statusChip(r.status)}
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
-                      <Building2 className="mr-1 inline h-3.5 w-3.5 text-[#4F8B68]" />
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
+                      <Building2 className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />
                       {r.buyer_organization || 'Approved buyer'}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#527663]">
-                      Requested crop: <strong className="text-[#0D3B23]">{cropName(r.crop_id)}</strong>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      Requested crop: <strong className="text-slate-900">{cropName(r.crop_id)}</strong>
                       {r.required_grade ? ` · Grade ${r.required_grade}` : ''} ·{' '}
-                      <strong className="text-[#0D3B23]">{Number(r.quantity_kg).toLocaleString()} kg</strong>
+                      <strong className="text-slate-900">{Number(r.quantity_kg).toLocaleString()} kg</strong>
                       {r.target_price_per_kg != null ? ` at ₹${r.target_price_per_kg}/kg` : ''}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#527663]">
+                    <p className="mt-0.5 text-[11px] text-slate-500">
                       Delivery: {r.delivery_location || 'Not specified'}
                       {r.delivery_date ? ` by ${new Date(r.delivery_date).toLocaleDateString()}` : ''}
                     </p>
@@ -1112,23 +1118,23 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         ) : historyError ? (
           <ErrorState title="Could not load history" message={historyError} />
         ) : !history || history.events.length === 0 ? (
-          <p className="text-xs text-[#527663]">No history recorded yet.</p>
+          <p className="text-xs text-slate-500">No history recorded yet.</p>
         ) : (
           <ol className="space-y-3">
             {history.events.map((event) => (
-              <li key={event.id} className="rounded-xl border border-[#DFEBE3] bg-[#FAFDFB] p-3">
+              <li key={event.id} className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[#0B3D23]">{event.action.replace(/_/g, ' ')}</span>
-                  <span className="text-[10px] text-[#527663]">{formatDate(event.created_at)}</span>
+                  <span className="text-xs font-extrabold text-slate-900">{event.action.replace(/_/g, ' ')}</span>
+                  <span className="text-[10px] text-slate-500">{formatDate(event.created_at)}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#527663]">
+                <p className="mt-1 text-[11px] text-slate-500">
                   {event.from_status ? `${event.from_status} → ` : ''}
                   {event.to_status ?? 'updated'}
                   {event.actor_role ? ` · ${event.actor_role}` : ''}
                   {event.reason ? ` · ${event.reason}` : ''}
                 </p>
                 {event.changes && (
-                  <p className="mt-1 break-words font-mono text-[10px] text-[#64806F]">{event.changes}</p>
+                  <p className="mt-1 break-words font-mono text-[10px] text-slate-500">{event.changes}</p>
                 )}
               </li>
             ))}
@@ -1144,7 +1150,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
         subtitle="The buyer will see the request as declined."
       >
         <form onSubmit={submitDecline} className="space-y-4">
-          <p className="text-xs text-[#3D5B4B]">
+          <p className="text-xs text-slate-600">
             Decline the request for <strong>{declineFor ? Number(declineFor.quantity_kg).toLocaleString() : ''} kg</strong> of{' '}
             {declineFor ? cropName(declineFor.crop_id) : ''}? You can add a short reason for the buyer.
           </p>
@@ -1161,7 +1167,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       {/* Honest note */}
       <Notice tone="neutral">
         <span className="flex items-start gap-2">
-          <Sparkles className="mt-px h-3.5 w-3.5 shrink-0 text-[#4F8B68]" />
+          <Sparkles className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600" />
           <span>
             Listings you create here are farmer-entered declarations. A quality scan is only attached when you
             explicitly select one of your own completed analyses; AI grades are not a laboratory certificate or a
@@ -1172,11 +1178,11 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       </Notice>
 
       {/* Navigation hint for the next step */}
-      <div className="flex items-center gap-2 text-xs text-[#527663]">
+      <div className="flex items-center gap-2 text-xs text-slate-500">
         <Store className="h-4 w-4" />
         <span>
           To see whether an approved buyer is interested, open{' '}
-          <button type="button" onClick={() => onNavigate('industry-connect')} className="font-bold text-[#0D472B] hover:underline">
+          <button type="button" onClick={() => onNavigate('industry-connect')} className="font-bold text-indigo-700 hover:underline">
             Find buyers
           </button>
           .

@@ -38,6 +38,7 @@ import {
   PageHeader,
   Select,
   Textarea,
+  StatusBadge,
 } from '../components/ui';
 import { Modal } from '../components/common/Modal';
 
@@ -46,12 +47,12 @@ interface ContractWorkspaceProps {
   onNavigate?: (page: PageId) => void;
 }
 
-const STATUS_CLASSES: Record<string, string> = {
-  success: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-  warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  info: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  danger: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  neutral: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
+const STATUS_TONE_MAP: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
+  success: 'success',
+  warning: 'warning',
+  info: 'info',
+  danger: 'danger',
+  neutral: 'neutral',
 };
 
 const money = (value: number) => `₹${Number(value).toLocaleString('en-IN')}`;
@@ -65,15 +66,7 @@ const when = (value: string | null) => {
 
 const statusChip = (status: string) => {
   const tone = contractStatusTone(status);
-  return (
-    <span
-      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-        STATUS_CLASSES[tone] ?? STATUS_CLASSES.neutral
-      }`}
-    >
-      {contractStatusLabel(status)}
-    </span>
-  );
+  return <StatusBadge tone={STATUS_TONE_MAP[tone] ?? 'neutral'} size="sm">{contractStatusLabel(status)}</StatusBadge>;
 };
 
 /**
@@ -238,19 +231,19 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
           { label: 'Fully confirmed', value: counts.confirmed, hint: 'Both parties signed' },
           { label: 'Cancelled', value: counts.cancelled, hint: 'Reason recorded' },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft">
-            <p className="text-[10.5px] font-bold uppercase tracking-wide text-[#557866]">{stat.label}</p>
-            <p className="mt-1 text-2xl font-black text-[#0B3A22]">{stat.value}</p>
-            <p className="mt-0.5 text-[11px] text-[#6E907E]">{stat.hint}</p>
-          </div>
+          <Card key={stat.label} className="p-4">
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">{stat.label}</p>
+            <p className="mt-1 text-2xl font-black text-slate-900">{stat.value}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">{stat.hint}</p>
+          </Card>
         ))}
       </div>
 
       <Card>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-sm font-extrabold text-[#0B3D23]">Contract register</h2>
-            <p className="mt-0.5 text-[11px] text-[#527663]">
+            <h2 className="text-sm font-extrabold text-slate-900">Contract register</h2>
+            <p className="mt-0.5 text-[11px] text-slate-500">
               Showing the most recent page of contracts. Cancelled records stay visible with their attribution.
             </p>
           </div>
@@ -280,8 +273,8 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
             title="No contracts here yet"
             message={
               role === 'buyer'
-                ? 'Accept a farmer counteroffer, then use “Generate contract” on that accepted offer. Only accepted offers can become contracts.'
-                : 'When a buyer’s offer on your listing is accepted, either party can generate the contract from the offers panel.'
+                ? 'Accept a farmer counteroffer, then use "Generate contract" on that accepted offer. Only accepted offers can become contracts.'
+                : 'When a buyer\'s offer on your listing is accepted, either party can generate the contract from the offers panel.'
             }
           />
         ) : (
@@ -289,38 +282,38 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
             {contracts.map((contract) => {
               const next = contractNextAction(contract, role);
               return (
-                <div key={contract.id} className="rounded-2xl border border-[#DFEBE3] bg-[#FAFDFB] p-4">
+                <div key={contract.id} className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#527663]">
+                        <span className="font-mono text-[11px] font-bold text-slate-600">
                           {contract.contract_code}
                         </span>
                         {statusChip(contract.status)}
                         {contract.status === 'confirmed' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[#15803D]">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                             <ShieldCheck className="h-3 w-3" /> Signed
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                      <p className="mt-1 text-sm font-extrabold text-slate-900">
                         {contract.crop_name || contract.crop_id}
                         {contract.variety ? ` · ${contract.variety}` : ''}
                         {contract.grade ? ` · Grade ${contract.grade}` : ''}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        Request <strong className="text-[#0D3B23]">{contract.request_code || contract.request_id}</strong>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        Request <strong className="text-slate-900">{contract.request_code || contract.request_id}</strong>
                         {contract.offer_code ? ` · Offer ${contract.offer_code}` : ''}
                         {' · '}
                         {role === 'buyer' ? contract.farmer_name || 'Farmer' : contract.buyer_organization || 'Buyer'}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#527663]">
+                      <p className="mt-1 text-[11px] text-slate-500">
                         {kg(contract.quantity_kg, contract.unit)} ·{' '}
-                        <strong className="text-[#0D3B23]">{money(contract.agreed_price_per_kg)}/{contract.unit || 'kg'}</strong>
+                        <strong className="text-slate-900">{money(contract.agreed_price_per_kg)}/{contract.unit || 'kg'}</strong>
                         {' · '}
-                        <strong className="text-[#0D3B23]">{money(contract.gross_amount)}</strong> total
+                        <strong className="text-slate-900">{money(contract.gross_amount)}</strong> total
                       </p>
-                      <p className="mt-1 text-[11px] text-[#527663]">
+                      <p className="mt-1 text-[11px] text-slate-500">
                         {contract.delivery_location ? `Deliver to ${contract.delivery_location}` : 'Delivery location not set'}
                         {contract.delivery_date ? ` · by ${contract.delivery_date}` : ''}
                       </p>
@@ -371,12 +364,11 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
                       return (
                         <div
                           key={party}
-                          className={`rounded-xl border p-2.5 text-[11px] ${
+                          className={`rounded-lg border p-2.5 text-[11px] ${
                             done
-                              ? 'border-[#C2ECCF] bg-[#F0FBF4] text-[#0B4F2C]'
-                              : 'border-[#E5E7EB] bg-white text-[#4B5563]'
-                          }`}
-                        >
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-slate-200 bg-white text-slate-500'
+                          }`}>
                           <p className="font-extrabold">
                             {party === 'buyer' ? 'Buyer' : 'Farmer'} confirmation
                           </p>
@@ -396,9 +388,9 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
                     })}
                   </div>
 
-                  <p className="mt-2 text-[11px] font-semibold text-[#0F6E38]">{next}</p>
+                  <p className="mt-2 text-[11px] font-semibold text-emerald-700">{next}</p>
                   {contract.cancellation_reason && (
-                    <p className="mt-1 text-[11px] text-[#B45309]">
+                    <p className="mt-1 text-[11px] text-amber-700">
                       Cancelled by {contract.cancelled_by_role || 'a party'} — {contract.cancellation_reason}
                     </p>
                   )}
@@ -411,7 +403,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
 
       <Notice tone="neutral">
         <span className="flex items-start gap-2">
-          <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-[#4F8B68]" />
+          <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-emerald-600" />
           <span>
             Generation freezes the accepted offer. Later listing, profile or price edits do not change this record, and
             neither party can confirm on behalf of the other. Amendments are not available in this phase; cancel and
@@ -428,9 +420,9 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
         subtitle="Every field below was frozen when the accepted offer was converted."
       >
         {detail && (
-          <div className="space-y-3 text-xs text-[#3D5B4B]">
+          <div className="space-y-3 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-bold text-[#527663]">{detail.contract_code}</span>
+              <span className="font-mono text-[11px] font-bold text-slate-600">{detail.contract_code}</span>
               {statusChip(detail.status)}
             </div>
             <dl className="grid gap-2 sm:grid-cols-2">
@@ -439,9 +431,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
                 ['Grade', detail.grade || '—'],
                 [
                   'Freshness',
-                  `${detail.freshness_label || '—'}${
-                    detail.freshness_score != null ? ` (${detail.freshness_score}/100)` : ''
-                  }`,
+                  `${detail.freshness_label || '—'}${detail.freshness_score != null ? ` (${detail.freshness_score}/100)` : ''}`,
                 ],
                 ['Quantity', kg(detail.quantity_kg, detail.unit)],
                 ['Agreed price', `${money(detail.agreed_price_per_kg)} / ${detail.unit || 'kg'}`],
@@ -457,26 +447,28 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
                 ['Buyer confirmed', when(detail.buyer_confirmed_at)],
                 ['Farmer confirmed', when(detail.farmer_confirmed_at)],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-2.5">
-                  <dt className="text-[10px] font-bold uppercase tracking-wide text-[#6E907E]">{label}</dt>
-                  <dd className="mt-0.5 font-semibold text-[#0D3B23]">{value}</dd>
+                <div key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">{value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#6E907E]">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Additional agreed terms
               </p>
               <p className="mt-1 whitespace-pre-line">{detail.terms || 'None recorded.'}</p>
             </div>
             {detail.notes && (
-              <div className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6E907E]">Generation note</p>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Generation note
+                </p>
                 <p className="mt-1 whitespace-pre-line">{detail.notes}</p>
               </div>
             )}
             {detail.status === 'cancelled' && (
-              <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[#78350F]">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-800">
                 <p className="font-extrabold">Cancelled</p>
                 <p className="mt-0.5">
                   By {detail.cancelled_by_role || 'a party'} on {when(detail.cancelled_at)}.
@@ -504,7 +496,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
         subtitle="Cancellation is attributed to you and kept in the audit trail. Confirmation stops immediately."
       >
         <form onSubmit={submitCancel} className="space-y-4">
-          <p className="text-xs text-[#3D5B4B]">
+          <p className="text-xs text-slate-600">
             Cancel {cancelTarget ? `${cancelTarget.contract_code} for ${kg(cancelTarget.quantity_kg, cancelTarget.unit)}` : ''}?
           </p>
           <Field label="Reason" required hint="Buyer and farmer both see this reason.">
@@ -516,7 +508,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
             />
           </Field>
           {cancelError && (
-            <p className="text-[11px] font-semibold text-[#B91C1C]" role="alert">
+            <p className="text-[11px] font-semibold text-rose-600" role="alert">
               {cancelError}
             </p>
           )}

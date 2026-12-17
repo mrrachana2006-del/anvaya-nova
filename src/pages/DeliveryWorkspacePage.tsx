@@ -38,6 +38,7 @@ import {
   Notice,
   PageHeader,
   Textarea,
+  StatusBadge,
 } from '../components/ui';
 import { Modal } from '../components/common/Modal';
 
@@ -46,12 +47,12 @@ interface DeliveryWorkspaceProps {
   onNavigate?: (page: PageId) => void;
 }
 
-const STATUS_CLASSES: Record<string, string> = {
-  success: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-  warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  info: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  danger: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  neutral: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
+const STATUS_TONE_MAP: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
+  success: 'success',
+  warning: 'warning',
+  info: 'info',
+  danger: 'danger',
+  neutral: 'neutral',
 };
 
 const money = (value: number | null) =>
@@ -66,15 +67,7 @@ const when = (value: string | null) => {
 
 const statusChip = (status: string) => {
   const tone = deliveryStatusTone(status);
-  return (
-    <span
-      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-        STATUS_CLASSES[tone] ?? STATUS_CLASSES.neutral
-      }`}
-    >
-      {deliveryStatusLabel(status)}
-    </span>
-  );
+  return <StatusBadge tone={STATUS_TONE_MAP[tone] ?? 'neutral'} size="sm">{deliveryStatusLabel(status)}</StatusBadge>;
 };
 
 export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, onNavigate }) => {
@@ -225,28 +218,30 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
       />
 
       {notice && (
-        <Notice tone={notice.kind === 'success' ? 'success' : 'warning'}>{notice.text}</Notice>
+        <Notice tone={notice.kind === 'success' ? 'success' : 'warning'}>
+          {notice.text}
+        </Notice>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <Card>
-          <p className="text-xs font-semibold text-[#4F7360]">Total</p>
-          <p className="mt-1 text-2xl font-bold text-[#0B3D23]">{counts.total}</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card className="p-4">
+          <p className="text-xs font-semibold text-slate-500">Total</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{counts.total}</p>
         </Card>
-        <Card>
-          <p className="text-xs font-semibold text-[#4F7360]">In transit</p>
-          <p className="mt-1 text-2xl font-bold text-[#0B3D23]">{counts.inTransit}</p>
+        <Card className="p-4">
+          <p className="text-xs font-semibold text-slate-500">In transit</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{counts.inTransit}</p>
         </Card>
-        <Card>
-          <p className="text-xs font-semibold text-[#4F7360]">Delivered</p>
-          <p className="mt-1 text-2xl font-bold text-[#0B3D23]">{counts.delivered}</p>
+        <Card className="p-4">
+          <p className="text-xs font-semibold text-slate-500">Delivered</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{counts.delivered}</p>
         </Card>
       </div>
 
       <Card>
         <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <select
-            className="rounded-lg border border-[#CFE0D5] px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -269,7 +264,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs font-semibold text-[#4F7360]">
+                <tr className="text-left text-xs font-semibold text-slate-500">
                   <th className="py-2">Code</th>
                   <th className="py-2">Crop</th>
                   <th className="py-2">Qty</th>
@@ -280,7 +275,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
               </thead>
               <tbody>
                 {deliveries.map((d) => (
-                  <tr key={d.id} className="border-t border-[#E5EFE8]">
+                  <tr key={d.id} className="border-t border-slate-100">
                     <td className="py-2 font-mono text-xs">{d.delivery_code || d.id}</td>
                     <td className="py-2">{d.crop_name || d.crop_id}</td>
                     <td className="py-2">{kg(d.quantity_kg, d.unit)}</td>
@@ -376,7 +371,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
             <p><strong>Received:</strong> {kg(detail.net_received_kg, detail.unit)}</p>
             <p><strong>Buyer notes:</strong> {detail.buyer_notes || '—'}</p>
             <p><strong>Farmer notes:</strong> {detail.farmer_notes || '—'}</p>
-            <p className="text-xs text-[#4F7360]">{deliveryNextAction(detail, role)}</p>
+            <p className="text-xs text-slate-500">{deliveryNextAction(detail, role)}</p>
           </div>
         )}
       </Modal>
@@ -386,7 +381,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
           <Field label="Reason" required>
             <Textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} rows={3} />
           </Field>
-          {cancelError && <p className="text-xs text-[#B91C1C]">{cancelError}</p>}
+          {cancelError && <p className="text-xs text-rose-600">{cancelError}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setCancelTarget(null)}>Close</Button>
             <Button variant="danger" type="submit" loading={cancelling}>Cancel delivery</Button>
@@ -399,7 +394,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
           <Field label="Received (kg)" required>
             <input
               type="number"
-              className="w-full rounded-lg border border-[#CFE0D5] px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
               value={receivedKg}
               onChange={(e) => setReceivedKg(e.target.value)}
             />
@@ -407,7 +402,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
           <Field label="Rejected (kg)">
             <input
               type="number"
-              className="w-full rounded-lg border border-[#CFE0D5] px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
               value={rejectedKg}
               onChange={(e) => setRejectedKg(e.target.value)}
             />
