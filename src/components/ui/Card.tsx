@@ -4,13 +4,16 @@ import { cx } from '../../lib/format';
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Adds the standard padding. Disable when the card hosts a full-bleed table. */
   padded?: boolean;
+  /** Adds hover shadow elevation */
+  hover?: boolean;
 }
 
-export const Card: React.FC<CardProps> = ({ className, padded = true, children, ...rest }) => (
+export const Card: React.FC<CardProps> = ({ className, padded = true, hover = false, children, ...rest }) => (
   <div
     className={cx(
-      'rounded-2xl border border-[#DFEBE3] bg-white shadow-soft',
+      'rounded-[8px] border border-[#E5E7EB] bg-white shadow-card',
       padded && 'p-5',
+      hover && 'transition-shadow hover:shadow-card-hover',
       className,
     )}
     {...rest}
@@ -40,21 +43,21 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 }) => (
   <section
     className={cx(
-      'rounded-2xl border border-[#DFEBE3] bg-white shadow-soft overflow-hidden',
+      'rounded-[8px] border border-[#E5E7EB] bg-white shadow-card overflow-hidden',
       className,
     )}
     {...rest}
   >
-    <header className="flex flex-col gap-3 border-b border-[#EEF5F0] p-5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3 min-w-0">
         {icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CEE5D8] bg-[#E6F5ED] text-[#0D472B]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#4338CA]">
             {icon}
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-sm font-extrabold tracking-tight text-[#0B3D23]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[#527663]">{subtitle}</p>}
+          <h2 className="text-sm font-semibold tracking-tight text-slate-900">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

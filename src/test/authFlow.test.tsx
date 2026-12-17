@@ -2,26 +2,41 @@ import '@testing-library/jest-dom/vitest';
 import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   SESSION_EXPIRED_EVENT,
   api,
   notifySessionExpired,
   tokenStore,
+  clearGetCache,
 } from '../lib/apiClient';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { ToastProvider } from '../lib/toast';
 import { LoginPage } from '../pages/auth/LoginPage';
 
-const jsonResponse = (body: unknown, status = 200) => ({
-  ok: status >= 200 && status < 300,
-  status,
-  statusText: status === 200 ? 'OK' : 'Error',
-  headers: { get: () => 'application/json' },
-  json: async () => body,
-  text: async () => JSON.stringify(body),
-});
+const jsonResponse = (body: unknown, status = 200): Response => {
+  const headers = new Headers({ 'content-type': 'application/json' });
+  const response = {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: status === 200 ? 'OK' : 'Error',
+    headers,
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+    redirected: false,
+    type: 'default' as ResponseType,
+    url: '',
+    clone: () => response,
+    arrayBuffer: async () => new ArrayBuffer(0),
+    blob: async () => new Blob(),
+    formData: async () => new FormData(),
+    bytes: async () => new Uint8Array(),
+    body: null,
+    bodyUsed: false,
+  } as Response;
+  return response;
+};
 
 const me = {
   user: {
@@ -37,13 +52,20 @@ const me = {
   permissions: ['listing:create'],
 };
 
-describe('auth session-expiry flow (SEC-04)', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-    tokenStore.clear();
-  });
+let originalFetch: typeof globalThis.fetch;
 
+beforeAll(() => {
+  originalFetch = globalThis.fetch;
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  vi.restoreAllMocks();
+  tokenStore.clear();
+  clearGetCache();
+});
+
+describe('auth session-expiry flow (SEC-04)', () => {
   it('clears stored credentials and emits a session-expired event when refresh is rejected', async () => {
     tokenStore.set('stale-access', 'stale-refresh');
     const seen: Array<string | undefined> = [];
@@ -52,7 +74,8 @@ describe('auth session-expiry flow (SEC-04)', () => {
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, listener);
 
-    const fetchMock = vi.fn((url: string) => {
+    globalThis.fetch = vi.fn((input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input);
       if (url.includes('/auth/refresh')) {
         return Promise.resolve(jsonResponse({ detail: { code: 'refresh_replay' } }, 401));
       }
@@ -60,7 +83,6 @@ describe('auth session-expiry flow (SEC-04)', () => {
         jsonResponse({ detail: { code: 'unauthorized', message: 'Session invalid' } }, 401),
       );
     });
-    vi.stubGlobal('fetch', fetchMock);
 
     await expect(api.get('/settlements/mine')).rejects.toBeInstanceOf(ApiError);
 
@@ -73,7 +95,8 @@ describe('auth session-expiry flow (SEC-04)', () => {
   it('keeps the normal single-refresh retry working for a valid session', async () => {
     tokenStore.set('expired-access', 'valid-refresh');
     let protectedCalls = 0;
-    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    globalThis.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
       if (url.includes('/auth/refresh')) {
         return Promise.resolve(
           jsonResponse({ access_token: 'fresh-access', refresh_token: 'fresh-refresh' }, 200),
@@ -89,22 +112,20 @@ describe('auth session-expiry flow (SEC-04)', () => {
       expect(authHeader).toBe('Bearer fresh-access');
       return Promise.resolve(jsonResponse({ ok: true }, 200));
     });
-    vi.stubGlobal('fetch', fetchMock);
 
     await expect(api.get<{ ok: boolean }>('/settlements/mine')).resolves.toEqual({ ok: true });
     expect(tokenStore.access).toBe('fresh-access');
     expect(tokenStore.refresh).toBe('fresh-refresh');
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/auth/refresh'))).toHaveLength(
-      1,
+    // Verify refresh was called once
+    const refreshCalls = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.filter(([url]) =>
+      String(url).includes('/auth/refresh'),
     );
+    expect(refreshCalls).toHaveLength(1);
   });
 
   it('clears authenticated state and redirects to login with a session-expired message', async () => {
     tokenStore.set('live-access', 'live-refresh');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(jsonResponse(me, 200))),
-    );
+    globalThis.fetch = vi.fn(() => Promise.resolve(jsonResponse(me, 200)));
 
     const DashboardProbe = () => {
       const { isAuthenticated } = useAuth();
@@ -151,6 +172,8 @@ describe('auth session-expiry flow (SEC-04)', () => {
   });
 
   it('shows the session-expired notice on the login page', async () => {
+    globalThis.fetch = vi.fn(() => Promise.resolve(jsonResponse(me, 200)));
+
     render(
       <MemoryRouter
         initialEntries={[

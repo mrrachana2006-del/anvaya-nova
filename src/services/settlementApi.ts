@@ -69,5 +69,7 @@ export const settlementApi = {
     api.download(
       `/settlements/${role === 'buyer' ? 'incoming' : 'mine'}/${encodeURIComponent(code)}/slip.pdf`,
       `settlement_slip_${code}.pdf`,
+      undefined,
+      60000, // 60s for PDF generation
     ),
 };

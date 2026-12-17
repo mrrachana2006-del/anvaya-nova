@@ -5,13 +5,15 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  FileText,
+  Info,
   MapPin,
   RefreshCw,
+  Sliders,
   Store,
   TrendingUp,
 } from 'lucide-react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
-import { ProvenanceInfo } from '../components/common/ProvenanceInfo';
 import { PageId } from '../data/types';
 import {
   getCrops,
@@ -36,6 +38,19 @@ import {
   summariseByDistrict,
 } from '../lib/marketInsights';
 import { cx } from '../lib/format';
+import {
+  PageHeader,
+  SectionCard,
+  Card,
+  Button,
+  ProvenanceBadge,
+  StatusBadge,
+  StatCard,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Notice,
+} from '../components/ui';
 
 // Map crop ids to the commodity names used by AGMARKNET (kept in sync with backend).
 const CROP_COMMODITY: Record<string, string> = {
@@ -72,8 +87,10 @@ function formatQtl(value: number | null | undefined): string {
     : '—';
 }
 
-function freshnessTone(isCurrent: boolean): string {
-  return isCurrent ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEF3C7] text-[#92400E]';
+function freshnessTone(isCurrent: boolean): { bg: string; text: string; border: string } {
+  return isCurrent
+    ? { bg: '#ECFDF5', text: '#059669', border: '#A7F3D0' }
+    : { bg: '#FEF3C7', text: '#D97706', border: '#FDE68A' };
 }
 
 interface MandiMarketAnalysisProps {
@@ -332,51 +349,59 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        title="Mandi Market Analysis"
+        subtitle="Current and latest-available Agmarknet prices across districts. The filters inspect one market; the all-district board below always covers the whole selected state."
+        eyebrow="Market Intelligence"
+        icon={<Store className="h-6 w-6" />}
+        actions={
+          <>
+            <ProvenanceBadge provenance="LIVE" size="xs" />
+            <StatusBadge tone={latestIsCurrent ? 'success' : 'warning'} size="xs" dot>
+              {latestIsCurrent ? 'Current' : 'Latest Available'}
+            </StatusBadge>
+          </>
+        }
+      />
+
       {/* Filters, provenance and freshness */}
-      <section className="space-y-4 rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <SectionCard
+        title="Filters & Data Freshness"
+        subtitle="Select commodity, state, district and market to view prices"
+        icon={<Sliders className="h-5 w-5" />}
+        flushBody
+      >
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between p-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBE7D5] bg-[#EFFAF3] px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-[#166534]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-emerald-700">
               <Store className="h-3.5 w-3.5" /> Official APMC observations
             </span>
-            <h1 className="mt-2 text-2xl font-black tracking-tight text-[#0B3A22]">
-              Mandi Market Analysis
-            </h1>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#4F7360]">
-              Current and latest-available Agmarknet prices across districts. The filters inspect one
-              market; the all-district board below always covers the whole selected state.
-            </p>
           </div>
-          <ProvenanceInfo
-            detailed={false}
-            metadata={{
-              verification_status: latestIsCurrent ? 'LATEST_AVAILABLE' : 'STALE',
-              source_name: 'Agmarknet (OGD India)',
-            }}
-          />
+          <ProvenanceBadge provenance="LIVE" size="xs" />
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_1.2fr_auto] xl:items-end">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_1.2fr_auto] xl:items-end p-5 border-t border-slate-100">
           {/* Commodity */}
-          <div className="relative rounded-xl border border-[#DEEDE3] bg-[#F4F9F6] p-2.5">
-            <span className="block text-[10px] font-medium text-[#557866]">Commodity</span>
+          <div className="relative">
+            <span className="block text-[10px] font-semibold text-slate-500">Commodity</span>
             <button
               type="button"
               onClick={() => setShowCommodityDropdown((open) => !open)}
-              className="mt-0.5 flex w-full items-center justify-between text-left text-xs font-bold text-[#0D3B23]"
+              className="mt-0.5 flex w-full items-center justify-between text-left text-xs font-semibold text-slate-900 rounded-lg border border-slate-200 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4338CA]"
               aria-haspopup="listbox"
               aria-expanded={showCommodityDropdown}
             >
               <span className="truncate">{selectedCropLabel}</span>
-              <ChevronDown className="ml-1 h-3.5 w-3.5 shrink-0 text-[#5A7C6B]" />
+              <ChevronDown className="ml-1 h-3.5 w-3.5 shrink-0 text-slate-400" />
             </button>
 
             {showCommodityDropdown && (
               <div
                 role="listbox"
-                className="absolute left-0 top-full z-50 mt-1.5 max-h-64 w-60 overflow-y-auto rounded-xl border border-[#D5E5DA] bg-white py-1.5 shadow-lg"
+                className="absolute left-0 top-full z-50 mt-1.5 max-h-64 w-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1.5 shadow-lg"
               >
-                <div className="border-b border-[#EEF5F0] px-3 py-1 text-[10px] font-bold text-[#557866]">
+                <div className="border-b border-slate-100 px-3 py-1 text-[10px] font-bold text-slate-500">
                   Registered crops ({cropOptions.length})
                 </div>
                 {cropOptions.map((crop) => (
@@ -390,14 +415,14 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
                       setShowCommodityDropdown(false);
                     }}
                     className={cx(
-                      'flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition-colors hover:bg-[#F2F8F4]',
+                      'flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition-colors hover:bg-slate-50',
                       selectedCrop === crop.id
-                        ? 'bg-[#EAF6EF] font-bold text-[#0D472B]'
-                        : 'text-[#204633]',
+                        ? 'bg-indigo-50 font-semibold text-[#4338CA]'
+                        : 'text-slate-700',
                     )}
                   >
                     <span>{crop.name}</span>
-                    <span className="text-[10px] italic text-[#719280]">
+                    <span className="text-[10px] italic text-slate-400">
                       {crop.scientific.split(' ')[0]}
                     </span>
                   </button>
@@ -407,8 +432,8 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
           </div>
 
           {/* State */}
-          <div className="rounded-xl border border-[#DEEDE3] bg-[#F4F9F6] p-2.5">
-            <span className="block text-[10px] font-medium text-[#557866]">State</span>
+          <div>
+            <span className="block text-[10px] font-semibold text-slate-500">State</span>
             <select
               value={selectedState}
               onChange={(event) => {
@@ -416,7 +441,7 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
                 setSelectedDistrict('');
                 setSelectedMarket('');
               }}
-              className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#0D3B23] outline-none"
+              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4338CA]"
             >
               <option value="">All states</option>
               {selectedState && !locations.states.includes(selectedState) && (
@@ -431,15 +456,15 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
           </div>
 
           {/* District */}
-          <div className="rounded-xl border border-[#DEEDE3] bg-[#F4F9F6] p-2.5">
-            <span className="block text-[10px] font-medium text-[#557866]">District</span>
+          <div>
+            <span className="block text-[10px] font-semibold text-slate-500">District</span>
             <select
               value={selectedDistrict}
               onChange={(event) => {
                 setSelectedDistrict(event.target.value);
                 setSelectedMarket('');
               }}
-              className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#0D3B23] outline-none"
+              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4338CA]"
             >
               <option value="">All districts</option>
               {selectedDistrict && !locations.districts.includes(selectedDistrict) && (
@@ -454,12 +479,12 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
           </div>
 
           {/* Market */}
-          <div className="rounded-xl border border-[#DEEDE3] bg-[#F4F9F6] p-2.5">
-            <span className="block text-[10px] font-medium text-[#557866]">APMC market</span>
+          <div>
+            <span className="block text-[10px] font-semibold text-slate-500">APMC market</span>
             <select
               value={selectedMarket}
               onChange={(event) => setSelectedMarket(event.target.value)}
-              className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#0D3B23] outline-none"
+              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4338CA]"
             >
               <option value="">All markets</option>
               {selectedMarket && !locations.markets.includes(selectedMarket) && (
@@ -473,50 +498,44 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
             </select>
           </div>
 
-          <button
-            type="button"
-            onClick={refresh}
-            className="flex h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#0D472B] px-4 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#07331E]"
-          >
-            <RefreshCw className={cx('h-3.5 w-3.5 text-[#86EFAC]', loadingMarket && 'animate-spin')} />
+          <Button size="sm" onClick={refresh} icon={<RefreshCw className={cx('h-3.5 w-3.5', loadingMarket && 'animate-spin')} />} className="h-10">
             Refresh
-          </button>
+          </Button>
         </div>
 
         {/* Latest-observation notice */}
-        <div className="flex flex-col gap-2 rounded-xl border border-[#D2E7DB] bg-[#EAF5EF] p-3 text-xs text-[#28503C]">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-2">
-              <span
-                className={cx(
-                  'mt-1 h-2 w-2 shrink-0 rounded-full',
-                  latestIsCurrent ? 'bg-[#16A34A]' : 'bg-[#D97706]',
-                )}
-              />
-              <div>
-                <div className="font-bold">
-                  {latestDate
-                    ? `Latest official observation: ${observationDateLabel(latestDate)} · ${latestDistrictCount} district${latestDistrictCount === 1 ? '' : 's'} · ${latestMarketCount} mandi${latestMarketCount === 1 ? '' : 's'}`
-                    : 'No official observation for the selected crop and filter'}
+        <div className="p-5 border-t border-slate-100">
+          <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-2">
+                <span
+                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${latestIsCurrent ? 'bg-emerald-600' : 'bg-amber-600'}`}
+                />
+                <div>
+                  <div className="font-semibold">
+                    {latestDate
+                      ? `Latest official observation: ${observationDateLabel(latestDate)} · ${latestDistrictCount} district${latestDistrictCount === 1 ? '' : 's'} · ${latestMarketCount} mandi${latestMarketCount === 1 ? '' : 's'}`
+                      : 'No official observation for the selected crop and filter'}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    {marketStatus
+                      ? `Agmarknet OGD feed · Resource ${marketStatus.resource_id.slice(0, 8)} · ${marketStatus.contributing_agency} · License: ${marketStatus.license}`
+                      : 'Reported APMC observations from Agmarknet feeds (Ministry of Agriculture & Farmers Welfare).'}
+                  </p>
                 </div>
-                <p className="text-[11px] leading-relaxed text-[#3F6651]">
-                  {marketStatus
-                    ? `Agmarknet OGD feed · Resource ${marketStatus.resource_id.slice(0, 8)} · ${marketStatus.contributing_agency} · License: ${marketStatus.license}`
-                    : 'Reported APMC observations from Agmarknet feeds (Ministry of Agriculture & Farmers Welfare).'}
-                </p>
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-1.5">
               {latestDate && (
-                <span className={cx('rounded-full px-2.5 py-1 text-[10.5px] font-bold', freshnessTone(latestIsCurrent))}>
+                <span className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold" style={freshnessTone(latestIsCurrent)}>
                   {latestIsCurrent
                     ? 'Current'
                     : latestAgeDays === null
-                      ? 'Age unknown'
-                      : `Latest available · ${latestAgeDays} day${latestAgeDays === 1 ? '' : 's'} old`}
+                    ? 'Age unknown'
+                    : `Latest available · ${latestAgeDays} day${latestAgeDays === 1 ? '' : 's'} old`}
                 </span>
               )}
-              <span className="font-mono text-[10.5px] text-[#4F7361]">
+              <span className="font-mono text-[10.5px] text-slate-500">
                 {marketStatus
                   ? `${marketStatus.total_local_records.toLocaleString('en-IN')} records ingested`
                   : 'Source status unavailable'}
@@ -524,263 +543,235 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
             </div>
           </div>
           {latestDate && !latestIsCurrent && (
-            <p className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#854D0E]">
+            <Notice tone="warning" className="mt-3">
               These are the latest official prices available, not live spot auction rates. The feed has
               not refreshed for{' '}
               {latestAgeDays === null
                 ? 'an unknown period'
-                : `${latestAgeDays} day${latestAgeDays === 1 ? '' : 's'}`}
-              .
-            </p>
+                : `${latestAgeDays} day${latestAgeDays === 1 ? '' : 's'}`}.
+            </Notice>
           )}
         </div>
 
         {marketError && (
-          <div className="flex items-start gap-2 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{marketError}</span>
-          </div>
+          <Notice tone="warning" title="Error" className="mt-3">
+            {marketError}
+          </Notice>
         )}
 
         {marketStatus && marketStatus.total_local_records === 0 && (
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#FDE047] bg-[#FEF9C3] p-3.5 text-xs text-[#854D0E] sm:flex-row sm:items-center">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
-              <div>
-                <div className="font-bold text-[#78350F]">
-                  Official market records: ingestion pending (0 local records)
-                </div>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#92400E]">
-                  Synthetic or mock prices are never generated. Ingestion requires an authenticated
-                  OGD India API session.
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-lg border border-[#FCD34D] bg-white/80 px-2 py-1 font-mono text-[10.5px] font-bold text-[#854D0E]">
+          <Notice tone="warning" title="Official market records: ingestion pending (0 local records)" className="mt-3" action={
+            <span className="shrink-0 rounded-lg border border-amber-200 bg-white/80 px-2 py-1 font-mono text-[10.5px] font-semibold text-amber-700">
               0 mock prices
             </span>
-          </div>
+          }>
+            Synthetic or mock prices are never generated. Ingestion requires an authenticated
+            OGD India API session.
+          </Notice>
         )}
-      </section>
+      </SectionCard>
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex flex-col justify-between rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
+        <Card className="flex flex-col justify-between" padded>
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#577B68]">
+            <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
               Primary market desk
             </span>
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E7F6ED] text-[#12773F]">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-[#0B3A22]">
+              <span className="text-3xl font-extrabold text-slate-900 tabular-nums">
                 {kpiModal !== null ? `₹${kpiModal.toLocaleString('en-IN')}` : '—'}
               </span>
-              <span className="text-xs text-[#608070]">/ Qtl</span>
+              <span className="text-xs text-slate-500">/ Qtl</span>
             </div>
-            <span className="mt-0.5 block text-xs font-semibold text-[#147942]">
+            <span className="mt-0.5 block text-xs font-semibold text-emerald-700">
               {kpiMarket
                 ? `${kpiMarket} · observed ${observationDateLabel(kpiDate)}`
                 : 'No verified observation for this filter'}
             </span>
           </div>
-          <div className="flex items-center justify-between border-t border-[#EEF5F0] pt-3 text-xs">
-            <span className="text-[#557866]">
+          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+            <span className="text-slate-500">
               {kpiSource ? `Source: ${kpiSource}` : 'Official source not available'}
             </span>
-            <span className="text-[#557866]">
+            <span className="text-slate-500">
               {primaryRow ? 'Verified observation' : 'No verified observation'}
             </span>
           </div>
-        </div>
+        </Card>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
+        <Card className="flex flex-col justify-between" padded>
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#577B68]">
+            <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
               Day trading band
             </span>
-            <CalendarDays className="h-4 w-4 text-[#557866]" />
+            <CalendarDays className="h-4 w-4 text-slate-400" />
           </div>
           <div className="my-1">
-            <div className="text-2xl font-black text-[#0B3A22]">
+            <div className="text-2xl font-extrabold text-slate-900 tabular-nums">
               {kpiMin !== null && kpiMax !== null
                 ? `₹${kpiMin.toLocaleString('en-IN')} – ₹${kpiMax.toLocaleString('en-IN')}`
                 : '—'}
             </div>
-            <span className="mt-0.5 block text-xs text-[#527563]">
+            <span className="mt-0.5 block text-xs text-slate-500">
               {comparableModals.length
                 ? `Genuine min/max from ${kpiCount} same-date market observation${kpiCount === 1 ? '' : 's'}`
                 : '0 price quotes recorded'}
             </span>
           </div>
           <div className="pt-2">
-            <div className="relative h-2 w-full overflow-hidden rounded-full bg-gray-200">
-              <div className="absolute inset-y-0 left-0 w-full bg-gray-300" />
+            <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="absolute inset-y-0 left-0 w-full bg-slate-200" />
             </div>
-            <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#557866]">
+            <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-slate-500">
               <span>{kpiMin !== null ? `Min ₹${kpiMin.toLocaleString('en-IN')}` : 'Min —'}</span>
-              <span className="font-bold text-[#0D472B]">
+              <span className="font-extrabold text-slate-900">
                 {kpiModal !== null ? `Modal ₹${kpiModal.toLocaleString('en-IN')}` : 'Modal —'}
               </span>
               <span>{kpiMax !== null ? `Max ₹${kpiMax.toLocaleString('en-IN')}` : 'Max —'}</span>
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#BDE5CB] bg-[#E7F6ED] p-5 shadow-soft">
+        <Card className="flex flex-col justify-between bg-indigo-50 border-indigo-100" padded>
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F6B38]">
+            <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700">
               Highest observed modal (same date)
             </span>
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0D472B] text-[10px] font-bold text-white">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
               ⚡
             </div>
           </div>
           <div className="my-1">
-            <div className="text-lg font-black text-[#0B3A22]">
+            <div className="text-lg font-extrabold text-slate-900">
               {kpi?.highest.market ?? 'No comparable observation'}
             </div>
-            <span className="mt-0.5 block text-xs font-medium text-[#854D0E]">
+            <span className="mt-0.5 block text-xs font-medium text-amber-700">
               {kpi
                 ? `${formatQtl(kpi.highest.modal_price)} / Qtl · observed ${observationDateLabel(kpiDate)}`
                 : 'No same-date observations available'}
             </span>
-            <span className="mt-1 block text-[10px] text-[#527563]">
+            <span className="mt-1 block text-[10px] text-slate-500">
               Compared with the primary desk on observation date {observationDateLabel(kpiDate)}.
             </span>
           </div>
-          <div className="flex items-center justify-between border-t border-[#C7E7D2] pt-3">
+          <div className="flex items-center justify-between border-t border-indigo-200 pt-3">
             <div>
-              <span className="block text-[10px] text-[#456E57]">
+              <span className="block text-[10px] text-slate-500">
                 Observed modal difference (same date):
               </span>
-              <span className="text-sm font-extrabold text-[#0D472B]">
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums">
                 {kpi?.highest.difference_vs_primary !== undefined
                   ? `${kpi.highest.difference_vs_primary >= 0 ? '+' : ''}₹${kpi.highest.difference_vs_primary.toLocaleString('en-IN')} / Qtl`
                   : '—'}
               </span>
-              <span className="mt-0.5 block max-w-[230px] text-[9.5px] text-[#854D0E]">
+              <span className="mt-0.5 block max-w-[230px] text-[9.5px] text-amber-700">
                 {kpi?.disclaimer ??
                   'Price difference only — transport, handling and commission are not included; actual return may differ.'}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('decision-support')}
-              className="p-1 text-[#0D472B] transition-transform hover:translate-x-1"
-              aria-label="Open what to do guidance"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('decision-support')} icon={<ArrowRight className="h-4 w-4" />} aria-label="Open what to do guidance" />
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* All-district board */}
-      <section className="space-y-4 rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-black text-[#0B3A22]">
-              <MapPin className="h-5 w-5 text-[#17834A]" />
-              All-District Mandi Price Board
-            </h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#537764]">
-              Every district in {selectedState || 'the selected state'}, using only the latest official
-              observation date. District and market filters above do not hide districts from this board.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+      <SectionCard
+        title="All-District Mandi Price Board"
+        subtitle={`Every district in ${selectedState || 'the selected state'}, using only the latest official observation date. District and market filters above do not hide districts from this board.`}
+        icon={<MapPin className="h-5 w-5" />}
+        actions={
+          <>
             {boardLatestDate && (
-              <span className={cx('rounded-full px-2.5 py-1 text-[10.5px] font-bold', freshnessTone(boardIsCurrent))}>
+              <StatusBadge tone={boardIsCurrent ? 'success' : 'warning'} size="xs" dot>
                 {boardIsCurrent
                   ? 'Current'
                   : boardLatestAgeDays === null
-                    ? 'Age unknown'
-                    : `Latest available · ${boardLatestAgeDays} day${boardLatestAgeDays === 1 ? '' : 's'} old`}
-              </span>
+                  ? 'Age unknown'
+                  : `Latest available · ${boardLatestAgeDays} day${boardLatestAgeDays === 1 ? '' : 's'} old`}
+              </StatusBadge>
             )}
-            <span className="rounded-full bg-[#E7F6ED] px-2.5 py-1 text-[10.5px] font-bold text-[#0F6B38]">
+            <StatusBadge tone="info" size="xs" dot>
               {boardDistrictCount} of {districtBoard.length} districts reporting
-            </span>
-          </div>
-        </div>
-
+            </StatusBadge>
+          </>
+        }
+      >
         {!selectedState ? (
-          <div className="rounded-xl border border-dashed border-[#CFE0D6] bg-[#F9FBFA] p-8 text-center">
-            <Store className="mx-auto h-8 w-8 text-[#5A7C6B] opacity-50" />
-            <h3 className="mt-2 text-sm font-bold text-[#0D3B23]">Choose a state for the district board</h3>
-            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#527764]">
-              The all-district board compares districts within one state. Select Karnataka (or your
-              state) above to load it.
-            </p>
-          </div>
+          <EmptyState
+            title="Choose a state for the district board"
+            message="The all-district board compares districts within one state. Select Karnataka (or your state) above to load it."
+            icon={<Store className="h-8 w-8 text-slate-300" />}
+          />
         ) : (
           <>
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              <div className="rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3">
-                <span className="block text-[10.5px] text-[#557866]">Latest official date</span>
-                <span className="mt-0.5 block text-sm font-black text-[#0D3B23]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <Card className="p-3 text-center" padded>
+                <span className="block text-[10.5px] text-slate-500">Latest official date</span>
+                <span className="mt-0.5 block text-sm font-extrabold text-slate-900">
                   {observationDateLabel(boardLatestDate)}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-[#6E907E]">
+                <span className="mt-0.5 block text-[10px] text-slate-500">
                   {boardQuoteCount} official quote{boardQuoteCount === 1 ? '' : 's'} from{' '}
                   {boardMarketCount} mandi{boardMarketCount === 1 ? '' : 's'}
                 </span>
-              </div>
-              <div className="rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3">
-                <span className="block text-[10.5px] text-[#557866]">Statewide modal range</span>
-                <span className="mt-0.5 block text-sm font-black text-[#0D3B23]">
+              </Card>
+              <Card className="p-3 text-center" padded>
+                <span className="block text-[10.5px] text-slate-500">Statewide modal range</span>
+                <span className="mt-0.5 block text-sm font-extrabold text-slate-900 tabular-nums">
                   {boardRange
                     ? `₹${boardRange.minPerKg.toFixed(2)} – ₹${boardRange.maxPerKg.toFixed(2)} / kg`
                     : 'Price unavailable'}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-[#6E907E]">
+                <span className="mt-0.5 block text-[10px] text-slate-500">
                   {boardRange
                     ? `₹${Math.round(boardRange.minPerKg * 100).toLocaleString('en-IN')} – ₹${Math.round(boardRange.maxPerKg * 100).toLocaleString('en-IN')} / quintal`
                     : 'No verified quote on the latest date'}
                 </span>
-              </div>
-              <div className="rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3">
-                <span className="block text-[10.5px] text-[#557866]">Districts reporting</span>
-                <span className="mt-0.5 block text-sm font-black text-[#0D3B23]">
+              </Card>
+              <Card className="p-3 text-center" padded>
+                <span className="block text-[10.5px] text-slate-500">Districts reporting</span>
+                <span className="mt-0.5 block text-sm font-extrabold text-slate-900 tabular-nums">
                   {boardDistrictCount} / {districtBoard.length}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-[#6E907E]">
+                <span className="mt-0.5 block text-[10px] text-slate-500">
                   Districts without a quote stay visible below
                 </span>
-              </div>
+              </Card>
             </div>
 
-            <div className="max-h-[620px] overflow-auto rounded-xl border border-[#DFECE3]">
+            <div className="max-h-[620px] overflow-auto rounded-lg border border-slate-200">
               <table className="w-full min-w-[860px] text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-[#DFECE3] bg-[#F3F8F5] font-bold text-[#476B58]">
+                <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 font-extrabold text-[10.5px] uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-3 py-2.5">DISTRICT</th>
-                    <th className="px-3 py-2.5">REPORTING MARKETS</th>
-                    <th className="px-3 py-2.5 text-right">MODAL RANGE ₹/QTL</th>
-                    <th className="px-3 py-2.5 text-right">AVERAGE MODAL</th>
-                    <th className="px-3 py-2.5 text-right">ARRIVALS</th>
-                    <th className="px-3 py-2.5">LATEST QUOTE</th>
+                    <th className="px-4 py-2.5">DISTRICT</th>
+                    <th className="px-4 py-2.5">REPORTING MARKETS</th>
+                    <th className="px-4 py-2.5 text-right">MODAL RANGE ₹/QTL</th>
+                    <th className="px-4 py-2.5 text-right">AVERAGE MODAL</th>
+                    <th className="px-4 py-2.5 text-right">ARRIVALS</th>
+                    <th className="px-4 py-2.5">LATEST QUOTE</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAF2EC] text-[#1E3F2E]">
+                <tbody className="divide-y divide-slate-100 text-slate-700">
                   {boardLoading ? (
                     <tr>
-                      <td colSpan={6} className="bg-[#F9FBFA] py-10 text-center text-xs text-[#527764]">
+                      <td colSpan={6} className="bg-slate-50 py-10 text-center text-xs text-slate-500">
                         Loading official district prices…
                       </td>
                     </tr>
                   ) : districtBoard.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="bg-[#F9FBFA] py-10 text-center">
-                        <Store className="mx-auto h-7 w-7 text-[#5A7C6B] opacity-50" />
-                        <div className="mt-1 text-sm font-bold text-[#0D3B23]">
+                      <td colSpan={6} className="bg-slate-50 py-10 text-center">
+                        <Store className="mx-auto h-7 w-7 text-slate-300" />
+                        <div className="mt-1 text-sm font-semibold text-slate-700">
                           No verified {selectedCropLabel} records for {selectedState}
                         </div>
-                        <p className="mx-auto mt-1 max-w-md text-[11px] leading-relaxed text-[#698D7B]">
+                        <p className="mx-auto mt-1 max-w-md text-[11px] leading-relaxed text-slate-500">
                           No official observation is available for this crop in the selected state.
                           Ingestion from the official source is required; no price is invented.
                         </p>
@@ -790,22 +781,22 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
                     districtBoard.map(({ district, summary }) => (
                       <tr
                         key={district}
-                        className={cx('hover:bg-[#F8FCFA]', !summary && 'bg-[#FCFCFB]')}
+                        className={cx('hover:bg-slate-50/50', !summary && 'bg-slate-50/50')}
                       >
-                        <td className="px-3 py-3 font-bold">
+                        <td className="px-4 py-3 font-semibold">
                           <span className="flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#6C8E7D]" />
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                             {district}
                           </span>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-4 py-3">
                           {summary ? (
                             <div>
-                              <span className="block font-semibold text-[#315F48]">
+                              <span className="block font-medium text-slate-700">
                                 {summary.marketCount} mandi{summary.marketCount === 1 ? '' : 's'}
                               </span>
                               <span
-                                className="block max-w-[240px] truncate text-[10px] text-[#557866]"
+                                className="block max-w-[240px] truncate text-[10px] text-slate-500"
                                 title={summary.markets.join(', ')}
                               >
                                 {summary.markets.slice(0, 3).join(', ')}
@@ -815,47 +806,47 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
                               </span>
                             </div>
                           ) : (
-                            <span className="text-[#8B9D93]">—</span>
+                            <span className="text-slate-400">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-right">
+                        <td className="px-4 py-3 text-right">
                           {summary ? (
                             <div>
-                              <span className="block font-bold text-[#0D3B23]">
+                              <span className="block font-extrabold text-slate-900 tabular-nums">
                                 {summary.minModalPrice.toLocaleString('en-IN')} –{' '}
                                 {summary.maxModalPrice.toLocaleString('en-IN')}
                               </span>
-                              <span className="block text-[10px] text-[#557866]">
+                              <span className="block text-[10px] text-slate-500">
                                 ₹{(summary.minModalPrice / 100).toFixed(2)} – ₹
                                 {(summary.maxModalPrice / 100).toFixed(2)} / kg
                               </span>
                             </div>
                           ) : (
-                            <span className="text-[#8B9D93]">Price unavailable</span>
+                            <span className="text-slate-400">Price unavailable</span>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-right font-bold">
+                        <td className="px-4 py-3 text-right font-extrabold tabular-nums">
                           {summary ? formatQtl(summary.averageModalPrice) : '—'}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono text-[11px]">
+                        <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums">
                           {summary
                             ? summary.arrivalsQtl > 0
                               ? `${summary.arrivalsQtl.toLocaleString('en-IN')} Qtl`
                               : 'Not reported'
                             : '—'}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-4 py-3">
                           {summary ? (
                             <div>
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#166534]">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
                                 <Clock className="h-3 w-3" /> Reported
                               </span>
-                              <span className="mt-0.5 block text-[10px] text-[#557866]">
+                              <span className="mt-0.5 block text-[10px] text-slate-500">
                                 {observationDateLabel(summary.observationDate)}
                               </span>
                             </div>
                           ) : (
-                            <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
+                            <span className="inline-flex rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-bold">
                               No current quote
                             </span>
                           )}
@@ -867,28 +858,25 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
               </table>
             </div>
 
-            <p className="rounded-xl border border-[#E0EEE5] bg-[#F7FBF8] px-3 py-2 text-[11px] leading-relaxed text-[#4F7360]">
+            <Notice tone="info" className="mt-4">
               Prices are official Agmarknet observations in ₹ per quintal; ₹/kg values are a simple
               divide-by-100 conversion. The board does not carry an older price forward or interpolate a
-              missing district. “No current quote” means no official record was reported for that
+              missing district. "No current quote" means no official record was reported for that
               district on the latest observation date.
-            </p>
+            </Notice>
           </>
         )}
-      </section>
+      </SectionCard>
 
       {/* Observed trajectory + source notes */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="space-y-4 rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft lg:col-span-8">
+        <SectionCard
+          title="Observed Price Trajectory"
+          subtitle="Average modal price across markets reporting on each date. Only actual observation dates are shown; missing days are not filled, so 'obs' counts dates, not days."
+          icon={<TrendingUp className="h-5 w-5" />}
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-base font-extrabold text-[#0C3B24]">Observed Price Trajectory</h2>
-              <p className="mt-0.5 text-xs text-[#537764]">
-                Average modal price across markets reporting on each date. Only actual observation
-                dates are shown; missing days are not filled, so “obs” counts dates, not days.
-              </p>
-            </div>
-            <div className="flex items-center gap-1 rounded-xl border border-[#DCEBE0] bg-[#F0F6F2] p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
               {([7, 30, 90] as const).map((window) => (
                 <button
                   key={window}
@@ -897,8 +885,8 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
                   className={cx(
                     'rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all',
                     trendWindow === window
-                      ? 'bg-[#0D472B] text-white shadow-xs'
-                      : 'text-[#3E6551] hover:text-[#0D472B]',
+                      ? 'bg-[#4338CA] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white',
                   )}
                 >
                   Last {window} obs
@@ -908,156 +896,146 @@ export const MandiMarketAnalysisPage: React.FC<MandiMarketAnalysisProps> = ({ on
           </div>
 
           {observedTrend.length >= 2 ? (
-            <div className="overflow-x-auto rounded-xl border border-[#DFECE3]">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-xs">
-                <thead className="bg-[#F4F9F6] text-[#0D472B]">
+                <thead className="bg-slate-50 text-slate-500">
                   <tr>
-                    <th className="p-2 text-left">Observation date</th>
-                    <th className="p-2 text-right">Min ₹/qtl</th>
-                    <th className="p-2 text-right">Avg modal ₹/qtl</th>
-                    <th className="p-2 text-right">Max ₹/qtl</th>
-                    <th className="p-2 text-right">Quotes</th>
+                    <th className="px-4 py-2 text-left font-extrabold uppercase tracking-wider text-[10.5px]">Observation date</th>
+                    <th className="px-4 py-2 text-right font-extrabold uppercase tracking-wider text-[10.5px]">Min ₹/qtl</th>
+                    <th className="px-4 py-2 text-right font-extrabold uppercase tracking-wider text-[10.5px]">Avg modal ₹/qtl</th>
+                    <th className="px-4 py-2 text-right font-extrabold uppercase tracking-wider text-[10.5px]">Max ₹/qtl</th>
+                    <th className="px-4 py-2 text-right font-extrabold uppercase tracking-wider text-[10.5px]">Quotes</th>
                   </tr>
                 </thead>
                 <tbody>
                   {observedTrend.map((point) => (
-                    <tr key={point.date} className="border-t border-[#EEF5F0]">
-                      <td className="p-2">{observationDateLabel(point.date)}</td>
-                      <td className="p-2 text-right">{point.min_price.toLocaleString('en-IN')}</td>
-                      <td className="p-2 text-right font-bold">
+                    <tr key={point.date} className="border-t border-slate-100">
+                      <td className="px-4 py-2">{observationDateLabel(point.date)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{point.min_price.toLocaleString('en-IN')}</td>
+                      <td className="px-4 py-2 text-right font-extrabold tabular-nums">
                         {point.modal_price.toLocaleString('en-IN')}
                       </td>
-                      <td className="p-2 text-right">{point.max_price.toLocaleString('en-IN')}</td>
-                      <td className="p-2 text-right">{point.record_count}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{point.max_price.toLocaleString('en-IN')}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{point.record_count}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-[#CFE0D6] bg-[#F9FBFA] p-8 text-center">
-              <TrendingUp className="mx-auto h-8 w-8 text-[#5A7C6B] opacity-50" />
-              <h3 className="mt-2 text-sm font-bold text-[#0D3B23]">
-                Insufficient observations for a trajectory
-              </h3>
-              <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#527764]">
-                Fewer than two observation dates are available for this filter. Trend charts require
-                actual historical observations — no synthetic values are plotted.
-              </p>
-            </div>
+            <EmptyState
+              title="Insufficient observations for a trajectory"
+              message="Fewer than two observation dates are available for this filter. Trend charts require actual historical observations — no synthetic values are plotted."
+              icon={<TrendingUp className="h-8 w-8 text-slate-300" />}
+            />
           )}
 
           <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3 text-center">
-              <span className="block text-[10.5px] text-[#557866]">Change over window</span>
+            <Card className="p-3 text-center" padded>
+              <span className="block text-[10.5px] text-slate-500">Change over window</span>
               <span
                 className={cx(
-                  'mt-0.5 block text-lg font-black',
+                  'mt-0.5 block text-lg font-extrabold tabular-nums',
                   trendChangePercent === null
-                    ? 'text-[#0D3B23]'
+                    ? 'text-slate-900'
                     : trendChangePercent >= 0
-                      ? 'text-[#0D6F39]'
-                      : 'text-[#B45309]',
+                    ? 'text-emerald-700'
+                    : 'text-amber-700',
                 )}
               >
                 {trendChangePercent === null
                   ? '—'
                   : `${trendChangePercent >= 0 ? '+' : ''}${trendChangePercent.toFixed(1)}%`}
               </span>
-            </div>
-            <div className="rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3 text-center">
-              <span className="block text-[10.5px] text-[#557866]">Avg modal (same date)</span>
-              <span className="mt-0.5 block text-lg font-black text-[#0B3921]">
+            </Card>
+            <Card className="p-3 text-center" padded>
+              <span className="block text-[10.5px] text-slate-500">Avg modal (same date)</span>
+              <span className="mt-0.5 block text-lg font-extrabold text-slate-900 tabular-nums">
                 {formatQtl(averageComparableModal)}
               </span>
-            </div>
-            <div className="col-span-2 rounded-xl border border-[#DFEDE3] bg-[#F4F9F6] p-3 text-center sm:col-span-1">
-              <span className="block text-[10.5px] text-[#557866]">Reporting mandis</span>
-              <span className="mt-0.5 block text-lg font-black text-[#B45309]">
+            </Card>
+            <Card className="p-3 text-center sm:col-span-2" padded>
+              <span className="block text-[10.5px] text-slate-500">Reporting mandis</span>
+              <span className="mt-0.5 block text-lg font-extrabold text-amber-700 tabular-nums">
                 {latestMarketCount || '—'}
               </span>
-            </div>
+            </Card>
           </div>
-        </section>
+        </SectionCard>
 
-        <aside className="space-y-4 lg:col-span-4">
-          <section className="space-y-3 rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-            <h2 className="text-base font-extrabold text-[#0C3B24]">Coverage & source</h2>
+        <div className="space-y-4">
+          <SectionCard
+            title="Coverage & Source"
+            subtitle="Data provenance and licensing"
+            icon={<FileText className="h-5 w-5" />}
+          >
             <dl className="space-y-2 text-xs">
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#557866]">Dataset</dt>
-                <dd className="text-right font-semibold text-[#0D3B23]">Agmarknet (OGD India)</dd>
+                <dt className="text-slate-500">Dataset</dt>
+                <dd className="text-right font-semibold text-slate-900">Agmarknet (OGD India)</dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#557866]">Contributing agency</dt>
-                <dd className="text-right font-semibold text-[#0D3B23]">
+                <dt className="text-slate-500">Contributing agency</dt>
+                <dd className="text-right font-semibold text-slate-900">
                   {marketStatus?.contributing_agency ?? 'Ministry of Agriculture & Farmers Welfare'}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#557866]">Latest observation</dt>
-                <dd className="text-right font-semibold text-[#0D3B23]">
+                <dt className="text-slate-500">Latest observation</dt>
+                <dd className="text-right font-semibold text-slate-900">
                   {observationDateLabel(boardLatestDate || latestDate)}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#557866]">Records ingested</dt>
-                <dd className="text-right font-semibold text-[#0D3B23]">
+                <dt className="text-slate-500">Records ingested</dt>
+                <dd className="text-right font-semibold text-slate-900 tabular-nums">
                   {marketStatus
                     ? marketStatus.total_local_records.toLocaleString('en-IN')
                     : 'Unavailable'}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#557866]">License</dt>
-                <dd className="text-right font-semibold text-[#0D3B23]">
+                <dt className="text-slate-500">License</dt>
+                <dd className="text-right font-semibold text-slate-900">
                   {marketStatus?.license ?? 'Unavailable'}
                 </dd>
               </div>
             </dl>
-            <p className="rounded-xl border border-[#E0EEE5] bg-[#F7FBF8] px-3 py-2 text-[11px] leading-relaxed text-[#4F7360]">
+            <Notice tone="info" className="mt-3">
               This page shows reported APMC prices only. It does not estimate transport cost, buyer
               demand, future prices or profit.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('value-addition')}
-                className="rounded-xl bg-[#0D472B] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#07331E]"
-              >
+            </Notice>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <Button variant="secondary" onClick={() => onNavigate('value-addition')}>
                 Processing ideas
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('decision-support')}
-                className="rounded-xl border border-[#CFE0D5] bg-white px-3 py-2 text-xs font-bold text-[#123D29] transition-colors hover:bg-[#F3FAF5]"
-              >
+              </Button>
+              <Button variant="outline" onClick={() => onNavigate('decision-support')}>
                 What to do?
-              </button>
+              </Button>
             </div>
-          </section>
+          </SectionCard>
 
-          <section className="rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold text-[#0C3B24]">
-              <Store className="h-4 w-4 text-[#17834A]" />
-              How to read this page
-            </h3>
-            <ul className="mt-2 space-y-2 text-[11px] leading-relaxed text-[#4F7360]">
+          <SectionCard
+            title="How to read this page"
+            subtitle="Guidance on interpreting the data"
+            icon={<Info className="h-5 w-5" />}
+          >
+            <ul className="space-y-2 text-[11px] leading-relaxed text-slate-500">
               <li>
-                <span className="font-semibold text-[#315F48]">Current</span> means the newest official
-                date is today or yesterday. Otherwise the page labels the data “latest available”.
+                <span className="font-semibold text-slate-700">Current</span> means the newest official
+                date is today or yesterday. Otherwise the page labels the data "latest available".
               </li>
               <li>
-                <span className="font-semibold text-[#315F48]">Modal price</span> is the most common
+                <span className="font-semibold text-slate-700">Modal price</span> is the most common
                 reported price in ₹ per quintal. It is not a guaranteed price for your lot.
               </li>
               <li>
-                <span className="font-semibold text-[#315F48]">Arrivals</span> are shown only when the
-                official record reports them; otherwise the cell says “Not reported”.
+                <span className="font-semibold text-slate-700">Arrivals</span> are shown only when the
+                official record reports them; otherwise the cell says "Not reported".
               </li>
             </ul>
-          </section>
-        </aside>
+          </SectionCard>
+        </div>
       </div>
 
       <DisclaimerBanner />

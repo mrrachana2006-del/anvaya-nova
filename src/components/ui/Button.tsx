@@ -2,7 +2,7 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cx } from '../../lib/format';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,26 +17,25 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all duration-150 ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#10B981] ' +
+  'inline-flex items-center justify-center gap-2 rounded-[8px] font-bold transition-all duration-150 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338CA] focus-visible:ring-offset-2 ' +
   'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#0D472B] text-white shadow-sm hover:bg-[#07331E] active:bg-[#052516]',
+    'bg-[#4338CA] text-white shadow-sm hover:bg-[#3730A3] active:bg-[#312E81]',
   secondary:
-    'bg-[#E7F6ED] text-[#0F6E38] border border-[#C6EAD3] hover:bg-[#D9F0E3] active:bg-[#CDEAD9]',
+    'bg-[#EEF2FF] text-[#3730A3] border border-[#C7D2FE] hover:bg-[#E0E7FF] active:bg-[#C7D2FE]',
   outline:
-    'bg-white text-[#1E4A34] border border-[#CFE0D5] hover:bg-[#F6FAF7] hover:border-[#A9C7B7]',
-  ghost: 'bg-transparent text-[#2D4E3E] hover:bg-[#EAF2ED]',
-  danger: 'bg-[#DC2626] text-white shadow-sm hover:bg-[#B91C1C]',
-  gold: 'bg-[#F59E0B] text-[#3B2503] shadow-sm hover:bg-[#D97706] hover:text-white',
+    'bg-white text-[#3730A3] border border-[#E5E7EB] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] active:bg-[#F1F5F9]',
+  ghost: 'bg-transparent text-[#4338CA] hover:bg-[#EEF2FF] active:bg-[#E0E7FF]',
+  danger: 'bg-[#E11D48] text-white shadow-sm hover:bg-[#BE123C] active:bg-[#9F1239]',
 };
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'text-xs px-3 py-1.5 min-h-[32px]',
-  md: 'text-xs px-4 py-2.5 min-h-[38px]',
-  lg: 'text-sm px-5 py-3 min-h-[44px]',
+  md: 'text-xs px-4 py-2 min-h-[36px]',
+  lg: 'text-sm px-5 py-2.5 min-h-[40px]',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(

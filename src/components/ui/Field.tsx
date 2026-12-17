@@ -3,14 +3,14 @@ import { AlertCircle, ChevronDown } from 'lucide-react';
 import { cx } from '../../lib/format';
 
 const CONTROL_BASE =
-  'w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-[#12271D] transition-colors ' +
-  'placeholder:text-[#8AA79A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/40 ' +
-  'disabled:cursor-not-allowed disabled:bg-[#F3F8F4] disabled:text-[#7C9588]';
+  'w-full rounded-[8px] border bg-white px-3 py-2.5 text-sm text-slate-900 transition-colors ' +
+  'placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4338CA]/40 ' +
+  'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
 
 function controlBorder(invalid?: boolean): string {
   return invalid
-    ? 'border-[#F0A8A8] focus:border-[#DC2626]'
-    : 'border-[#CFE0D5] hover:border-[#A9C7B7] focus:border-[#10B981]';
+    ? 'border-[#FCA5A5] focus:border-[#E11D48]'
+    : 'border-slate-300 hover:border-slate-400 focus:border-[#4338CA]';
 }
 
 export interface FieldProps {
@@ -34,18 +34,18 @@ export const Field: React.FC<FieldProps> = ({
   children,
 }) => (
   <div className={cx('space-y-1.5', className)}>
-    <label htmlFor={htmlFor} className="block text-xs font-bold text-[#204836]">
+    <label htmlFor={htmlFor} className="block text-xs font-semibold text-slate-700">
       {label}
-      {required && <span className="ml-0.5 text-[#DC2626]" aria-hidden>*</span>}
+      {required && <span className="ml-0.5 text-[#E11D48]" aria-hidden>*</span>}
     </label>
     {children}
     {error ? (
-      <p className="flex items-start gap-1 text-[11px] font-semibold text-[#B91C1C]" role="alert">
+      <p className="flex items-start gap-1 text-[11px] font-semibold text-[#E11D48]" role="alert">
         <AlertCircle className="mt-px h-3 w-3 shrink-0" aria-hidden />
         <span>{error}</span>
       </p>
     ) : (
-      hint && <p className="text-[11px] leading-relaxed text-[#64806F]">{hint}</p>
+      hint && <p className="text-[11px] leading-relaxed text-slate-500">{hint}</p>
     )}
   </div>
 );
@@ -67,7 +67,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     <div className="relative">
       {leadingIcon && (
         <span
-          className="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-[#64806F]"
+          className="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-slate-400"
           aria-hidden
         >
           {leadingIcon}
@@ -179,7 +179,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64806F]"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
         aria-hidden
       />
     </div>
@@ -213,16 +213,16 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         id={inputId}
         type="checkbox"
         aria-invalid={error ? true : undefined}
-        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#B9D3C3] text-[#0D472B] accent-[#0D472B] focus:ring-2 focus:ring-[#10B981]/40"
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#4338CA] accent-[#4338CA] focus:ring-2 focus:ring-[#4338CA]/40"
         {...rest}
       />
       <div className="min-w-0">
-        <label htmlFor={inputId} className="text-xs font-semibold text-[#204836]">
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
           {label}
         </label>
-        {hint && !error && <p className="mt-0.5 text-[11px] text-[#64806F]">{hint}</p>}
+        {hint && !error && <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p>}
         {error && (
-          <p className="mt-0.5 text-[11px] font-semibold text-[#B91C1C]" role="alert">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#E11D48]" role="alert">
             {error}
           </p>
         )}

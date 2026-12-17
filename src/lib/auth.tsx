@@ -221,6 +221,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  // Memoize the `can` function separately so it doesn't recreate on every render
+  const can = useCallback(
+    (permission: string) => permissions.includes(permission),
+    [permissions],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -230,7 +236,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       loading,
       error,
       isAuthenticated: Boolean(user),
-      can: (permission: string) => permissions.includes(permission),
+      can,
       login,
       registerFarmer,
       registerBuyer,
@@ -244,6 +250,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       permissions,
       loading,
       error,
+      can,
       login,
       registerFarmer,
       registerBuyer,

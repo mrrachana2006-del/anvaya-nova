@@ -6,12 +6,17 @@
  *  - attach the bearer access token
  *  - transparently refresh an expired access token exactly once per request
  *  - normalise every backend error into a single `ApiError` shape
+ *  - deduplicate in-flight GET requests to the same endpoint
+ *  - apply a default timeout to all requests
  *
  * No secret is ever embedded in the bundle: only the short-lived access token issued at sign-in.
  */
 export const API_BASE_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ??
   'http://127.0.0.1:8000/api/v1';
+
+/** True when the configured base URL is relative (e.g. "/api/v1") for same-origin proxy. */
+export const IS_RELATIVE_API_BASE = API_BASE_URL.startsWith('/');
 
 const ACCESS_TOKEN_KEY = 'anvaya.access_token';
 const REFRESH_TOKEN_KEY = 'anvaya.refresh_token';
@@ -116,6 +121,26 @@ export interface RequestOptions {
   auth?: boolean;
   /** Internal: prevents infinite refresh loops. */
   allowRefresh?: boolean;
+  /** Milliseconds before the request is aborted. 0 = no timeout. Default: 30000. */
+  timeoutMs?: number;
+  /** Skip the in-flight deduplication cache for this request. */
+  skipCache?: boolean;
+}
+
+/** In-flight GET request cache: key -> promise. */
+const inflightGetCache = new Map<string, Promise<unknown>>();
+
+/** Build a cache key from path and query. */
+function buildCacheKey(path: string, query?: Record<string, QueryValue>): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const queryString = query
+    ? Object.entries(query)
+        .filter(([, v]) => v !== undefined && v !== null && v !== '')
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => `${k}=${v}`)
+        .join('&')
+    : '';
+  return `${normalizedPath}${queryString ? `?${queryString}` : ''}`;
 }
 
 let refreshInFlight: Promise<boolean> | null = null;
@@ -127,7 +152,7 @@ export async function refreshAccessToken(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        const response = await fetch(buildUrl('/auth/refresh'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh_token: refresh }),
@@ -166,9 +191,24 @@ export async function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight;
 }
 
-function buildUrl(path: string, query?: Record<string, QueryValue>): string {
+export function buildUrl(path: string, query?: Record<string, QueryValue>): string {
+  // Ensure path starts with /
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+
+  if (IS_RELATIVE_API_BASE) {
+    // Same-origin: return relative path (e.g. "/api/v1/health?foo=bar")
+    const queryEntries = query
+      ? Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')
+      : [];
+    const queryString = queryEntries.length > 0
+      ? '?' + queryEntries.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&')
+      : '';
+    return `${API_BASE_URL}${normalizedPath}${queryString}`;
+  }
+
+  // Absolute base: use URL constructor for proper resolution
   const url = new URL(
-    path.startsWith('http') ? path : `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`,
+    normalizedPath.startsWith('http') ? normalizedPath : `${API_BASE_URL}${normalizedPath}`,
   );
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -204,6 +244,8 @@ async function parseError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, code, message, details);
 }
 
+const DEFAULT_TIMEOUT_MS = 30000;
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const {
     method = 'GET',
@@ -213,7 +255,17 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     signal,
     auth = true,
     allowRefresh = true,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    skipCache = false,
   } = options;
+
+  // Deduplicate in-flight GET requests
+  const isGet = method === 'GET';
+  const cacheKey = isGet ? buildCacheKey(path, query) : null;
+  if (isGet && !skipCache && cacheKey) {
+    const cached = inflightGetCache.get(cacheKey);
+    if (cached) return cached as Promise<T>;
+  }
 
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (auth) {
@@ -229,72 +281,159 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     payload = JSON.stringify(body);
   }
 
-  let response: Response;
-  try {
-    response = await fetch(buildUrl(path, query), {
-      method,
-      headers,
-      body: payload,
-      signal,
-    });
-  } catch (error) {
-    if ((error as Error).name === 'AbortError') throw error;
-    throw new ApiError(
-      0,
-      'network_error',
-      'Cannot reach the ANVAYA NOVA API. Check that the backend is running and CORS allows this origin.',
-    );
+  // Create an AbortController for the timeout if not provided
+  const controller = new AbortController();
+  const timeoutId = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  // Combine external signal with our timeout controller
+  let combinedSignal: AbortSignal;
+  if (signal) {
+    // Create a combined signal that aborts when either aborts
+    const combinedController = new AbortController();
+    const abortHandler = () => combinedController.abort();
+    signal.addEventListener('abort', abortHandler);
+    controller.signal.addEventListener('abort', abortHandler);
+    combinedSignal = combinedController.signal;
+  } else {
+    combinedSignal = controller.signal;
   }
 
-  if (response.status === 401 && auth && allowRefresh && tokenStore.refresh) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed) {
-      return request<T>(path, { ...options, allowRefresh: false });
+  // Create the fetch promise and store it in cache for deduplication
+  const fetchPromise = (async () => {
+    let response: Response;
+    try {
+      response = await fetch(buildUrl(path, query), {
+        method,
+        headers,
+        body: payload,
+        signal: combinedSignal,
+      });
+    } catch (error) {
+      if (timeoutId) clearTimeout(timeoutId);
+      if ((error as Error).name === 'AbortError') {
+        throw new ApiError(
+          0,
+          'request_timeout',
+          timeoutMs > 0
+            ? `Request timed out after ${timeoutMs}ms.`
+            : 'Request was aborted.',
+        );
+      }
+      throw new ApiError(
+        0,
+        'network_error',
+        'Cannot reach the ANVAYA NOVA API. Check that the backend is running and CORS allows this origin.',
+      );
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
+
+    if (response.status === 401 && auth && allowRefresh && tokenStore.refresh) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        // Retry once with a fresh token, bypassing cache
+        return request<T>(path, { ...options, allowRefresh: false, skipCache: true });
+      }
+    }
+
+    if (!response.ok) {
+      throw await parseError(response);
+    }
+
+    if (response.status === 204) return undefined as T;
+
+    const contentType = response.headers.get('content-type') ?? '';
+    let result: T;
+    if (contentType.includes('application/json')) {
+      result = (await response.json()) as T;
+    } else {
+      result = (await response.text()) as unknown as T;
+    }
+
+    // Auto-invalidate GET cache after successful mutations
+    if (!isGet && response.ok) {
+      // Clear entire GET cache for safety — simplest and safest option
+      clearGetCache();
+    }
+
+    return result;
+  })();
+
+  // Store the promise in cache for deduplication (only for GET)
+  // Don't cache failed responses
+  if (isGet && !skipCache && cacheKey) {
+    inflightGetCache.set(cacheKey, fetchPromise);
+    // Remove from cache after a short delay to allow rapid re-fetches if needed
+    // Also remove on error to avoid caching failed responses
+    fetchPromise
+      .finally(() => {
+        setTimeout(() => inflightGetCache.delete(cacheKey!), 1000);
+      })
+      .catch(() => {
+        inflightGetCache.delete(cacheKey!);
+      });
   }
 
-  if (!response.ok) {
-    throw await parseError(response);
-  }
+  return fetchPromise;
+}
 
-  if (response.status === 204) return undefined as T;
-
-  const contentType = response.headers.get('content-type') ?? '';
-  if (contentType.includes('application/json')) {
-    return (await response.json()) as T;
+/**
+ * Manually clear the in-flight GET cache. Useful after mutations that invalidate lists.
+ */
+export function clearGetCache(pathPrefix?: string) {
+  if (!pathPrefix) {
+    inflightGetCache.clear();
+    return;
   }
-  return (await response.text()) as unknown as T;
+  for (const key of inflightGetCache.keys()) {
+    if (key.startsWith(pathPrefix)) inflightGetCache.delete(key);
+  }
 }
 
 export const api = {
-  get: <T>(path: string, query?: Record<string, QueryValue>, signal?: AbortSignal) =>
-    request<T>(path, { method: 'GET', query, signal }),
+  get: <T>(path: string, query?: Record<string, QueryValue>, signal?: AbortSignal, timeoutMs?: number) =>
+    request<T>(path, { method: 'GET', query, signal, timeoutMs }),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'POST', body }),
-  patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body }),
-  put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
-  del: <T>(path: string, body?: unknown) => request<T>(path, { method: 'DELETE', body }),
-  upload: <T>(path: string, formData: FormData) =>
-    request<T>(path, { method: 'POST', formData }),
+  patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'PATCH', body }),
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'PUT', body }),
+  del: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'DELETE', body }),
+  upload: <T>(path: string, formData: FormData, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'POST', formData }),
   /** Download a binary/file endpoint and trigger a browser save dialog. */
-  async download(path: string, fallbackName: string, query?: Record<string, QueryValue>) {
+  async download(
+    path: string,
+    fallbackName: string,
+    query?: Record<string, QueryValue>,
+    timeoutMs = 30000,
+  ) {
     const token = tokenStore.access;
-    const response = await fetch(buildUrl(path, query), {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!response.ok) throw await parseError(response);
-    const blob = await response.blob();
-    const disposition = response.headers.get('content-disposition') ?? '';
-    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
-    const filename = match?.[1] ? decodeURIComponent(match[1]) : fallbackName;
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(buildUrl(path, query), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        signal: controller.signal,
+      });
+      if (!response.ok) throw await parseError(response);
+      const blob = await response.blob();
+      const disposition = response.headers.get('content-disposition') ?? '';
+      const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+      const filename = match?.[1] ? decodeURIComponent(match[1]) : fallbackName;
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } finally {
+      clearTimeout(timeoutId);
+    }
   },
 };
 

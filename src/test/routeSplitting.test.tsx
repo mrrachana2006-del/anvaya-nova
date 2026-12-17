@@ -147,7 +147,8 @@ describe('route-level lazy loading and guards', () => {
     signIn('farmer');
     renderRoute('/dashboard');
 
-    expect(await screen.findByText('Farmer dashboard loaded')).toBeInTheDocument();
+    // Wait for the lazy chunk to resolve and render
+    await screen.findByText('Farmer dashboard loaded');
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
   });
 

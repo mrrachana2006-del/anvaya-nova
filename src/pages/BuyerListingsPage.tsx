@@ -37,6 +37,9 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
   const [listings, setListings] = useState<ProduceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
   const [cropId, setCropId] = useState('');
   const [variety, setVariety] = useState('');
@@ -64,10 +67,10 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
 
   const [crops, setCrops] = useState<CropSummary[]>([]);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (page = 1) => {
     setLoading(true);
     setError(null);
-    const query: Record<string, string | number> = { page: 1, page_size: LISTING_PAGE_SIZE };
+    const query: Record<string, string | number> = { page, page_size: LISTING_PAGE_SIZE };
     if (cropId) query.crop_id = cropId;
     if (variety.trim()) query.variety = variety.trim();
     if (grade) query.grade = grade;
@@ -84,6 +87,9 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
     try {
       const res = await api.get<{ total: number; items: ProduceListing[] }>('/listings', query);
       setListings(res.items ?? []);
+      setTotalItems(res.total ?? 0);
+      setTotalPages(Math.ceil((res.total ?? 0) / LISTING_PAGE_SIZE));
+      setCurrentPage(page);
     } catch (e: any) {
       setError(e?.message || 'Could not load available produce listings.');
     } finally {
@@ -100,7 +106,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
       } catch {
         /* crop names are optional in the listing rows */
       }
-      if (mounted) await load();
+      if (mounted) await load(1);
     })();
     return () => {
       mounted = false;
@@ -117,6 +123,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
     setMinPrice('');
     setMaxPrice('');
     setMinQty('');
+    setCurrentPage(1);
   };
 
   const loadMyRequests = useCallback(async () => {
@@ -139,7 +146,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
 
   const applyFilters = (e: React.FormEvent) => {
     e.preventDefault();
-    void load();
+    void load(1);
   };
 
   const cropName = (cropId: string): string => {
@@ -317,8 +324,9 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
           message="Check back later, or ask a farmer to create a listing. Sold, inactive and expired listings are never shown."
         />
       ) : (
-        <div className="grid gap-4">
-          {listings.map((listing) => (
+        <>
+          <div className="grid gap-4">
+            {listings.map((listing) => (
             <Card key={listing.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -374,6 +382,32 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
             </Card>
           ))}
         </div>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-1 py-3 text-xs">
+            <span className="text-[#527663]">
+              Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void load(currentPage - 1)}
+                disabled={currentPage <= 1 || loading}
+              >
+                Previous
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void load(currentPage + 1)}
+                disabled={currentPage >= totalPages || loading}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {actionMessage && (

@@ -51,10 +51,9 @@ export class RouteErrorBoundary extends React.Component<
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="mx-auto max-w-xl py-6">
+      <div className="mx-auto max-w-xl py-6" role="alert">
         <div
           className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-center shadow-soft"
-          role="alert"
         >
           <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#FECACA] bg-white text-[#B91C1C]">
             <AlertTriangle className="h-5 w-5" aria-hidden />

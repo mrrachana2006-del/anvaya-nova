@@ -33,14 +33,30 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-const documentedApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(
-  /\/+$/,
-  '',
-);
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string) ||
-  documentedApiUrl?.replace(/\/api\/v1$/, '') ||
-  'http://127.0.0.1:8000';
+// Legacy API base URL resolution (matches PR-01A contract):
+// - VITE_API_BASE_URL takes precedence: used as ORIGIN, /api/v1 appended
+// - Otherwise, VITE_API_URL is used: strip /api/v1 to get origin, then append /api/v1
+// - Both cases result in an origin URL (no trailing /api/v1)
+const apiBaseUrlEnv = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const apiUrlEnv = import.meta.env.VITE_API_URL as string | undefined;
+
+let LEGACY_API_ORIGIN: string;
+if (apiBaseUrlEnv) {
+  // VITE_API_BASE_URL takes precedence: use as origin
+  LEGACY_API_ORIGIN = apiBaseUrlEnv.replace(/\/+$/, '');
+} else if (apiUrlEnv) {
+  // VITE_API_URL provided: strip /api/v1 to get origin
+  LEGACY_API_ORIGIN = apiUrlEnv.replace(/\/+$/, '').replace(/\/api\/v1$/, '');
+} else {
+  // Fallback to default origin
+  LEGACY_API_ORIGIN = 'http://127.0.0.1:8000';
+}
+
+/** Build URL using legacy API origin. Endpoint already includes /api/v1 prefix. */
+function legacyBuildUrl(endpoint: string): string {
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${LEGACY_API_ORIGIN}${normalizedPath}`;
+}
 
 export type ProvenanceType =
   | 'REAL_DATA'
@@ -182,11 +198,11 @@ export class ApiError extends Error {
 /**
  * Reusable fetch wrapper with timeout and error handling.
  */
-async function fetchJson<T>(endpoint: string, timeoutMs = 4000): Promise<T> {
+export async function fetchJson<T>(endpoint: string, timeoutMs = 4000): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = legacyBuildUrl(endpoint);
 
   try {
     const res = await fetch(url, {
@@ -220,7 +236,7 @@ async function fetchJson<T>(endpoint: string, timeoutMs = 4000): Promise<T> {
       throw err;
     }
     if ((err as Error)?.name === 'AbortError') {
-      throw new ApiError(`Request timeout after ${timeoutMs}ms: Backend at ${API_BASE_URL} is unreachable.`);
+      throw new ApiError(`Request timeout after ${timeoutMs}ms: Backend at ${CLIENT_API_BASE_URL} is unreachable.`);
     }
     const message = (err as Error)?.message || 'Network error connecting to backend';
     throw new ApiError(message);
@@ -392,7 +408,7 @@ export async function analyzeTomatoVision(
   formData.append('confidence_threshold', (options?.confidenceThreshold ?? 0.40).toString());
 
   // Share the application-wide VITE_API_URL base (apiClient includes the /api/v1 suffix).
-  const url = `${CLIENT_API_BASE_URL}/vision/inference`;
+  const url = legacyBuildUrl('/api/v1/vision/inference');
 
   // Each attempt owns its timeout so a retried request gets a fresh abort window.
   const send = async (): Promise<Response> => {
@@ -472,7 +488,7 @@ export async function analyzeTomatoVision(
 async function postJson<T>(endpoint: string, payload: unknown, timeoutMs = 6000): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = legacyBuildUrl(endpoint);
 
   try {
     const res = await fetch(url, {

@@ -19,6 +19,9 @@ import {
   PageHeader,
   SectionCard,
   Select,
+  StatCard,
+  ProvenanceBadge,
+  StatusBadge,
 } from '../components/ui';
 
 interface Props {
@@ -83,9 +86,14 @@ export const FarmerDecisionSupportPage: React.FC<Props> = ({ onNavigate }) => {
       <PageHeader
         title="What to do with my produce?"
         subtitle="Compare selling, storing and processing options using your own inputs. Results are estimates, not guarantees."
+        eyebrow="Decision Support"
+        icon={<Lightbulb className="h-6 w-6" />}
+        actions={
+          <ProvenanceBadge provenance="ESTIMATE" size="xs" />
+        }
       />
 
-      <SectionCard title="Inputs">
+      <SectionCard title="Inputs" subtitle="Enter your crop, quantity, grade and cost assumptions">
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Crop">
             <Select
@@ -147,61 +155,75 @@ export const FarmerDecisionSupportPage: React.FC<Props> = ({ onNavigate }) => {
           </Field>
         </div>
         <div className="mt-4">
-          <Button onClick={run} disabled={loading}>
-            <Calculator className="mr-2 h-4 w-4" />
+          <Button onClick={run} disabled={loading} icon={<Calculator className="mr-2 h-4 w-4" />}>
             {loading ? 'Evaluating...' : 'Evaluate'}
           </Button>
         </div>
       </SectionCard>
 
       {loading && <LoadingState label="Evaluating options..." />}
-      {error && <ErrorState message={error} />}
+      {error && <ErrorState message={error} onRetry={run} />}
       {result && (
         <>
           <Notice tone="info">{result.disclaimer}</Notice>
-          <SectionCard title="Comparison">
+          <SectionCard title="Comparison" subtitle="All monetary values in ₹ per kg unless noted">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[#4F7360]">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-500 font-extrabold uppercase tracking-wider text-[10.5px]">
                     <th className="py-2">Option</th>
                     <th className="py-2">Status</th>
-                    <th className="py-2">Gross</th>
-                    <th className="py-2">Expenses</th>
-                    <th className="py-2">Net return</th>
+                    <th className="py-2 text-right">Gross</th>
+                    <th className="py-2 text-right">Expenses</th>
+                    <th className="py-2 text-right">Net return</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {result.options.map((o) => (
-                    <tr key={o.option} className="border-t border-[#DDE8E1]">
+                    <tr key={o.option} className="hover:bg-slate-50/50">
                       <td className="py-2 font-medium">{o.label}</td>
-                      <td className="py-2">{o.data_status}</td>
-                      <td className="py-2">{o.gross_revenue ?? 'â€”'}</td>
-                      <td className="py-2">{o.total_expenses ?? 'â€”'}</td>
-                      <td className="py-2">{o.net_return ?? 'â€”'}</td>
+                      <td className="py-2">
+                        <StatusBadge
+                          tone={
+                            o.data_status === 'LIVE' ? 'success' :
+                            o.data_status === 'ESTIMATE' ? 'warning' :
+                            o.data_status === 'DEMONSTRATION' ? 'info' : 'neutral'
+                          }
+                          size="xs"
+                        >
+                          {o.data_status}
+                        </StatusBadge>
+                      </td>
+                      <td className="py-2 text-right font-mono tabular-nums">{o.gross_revenue ?? '—'}</td>
+                      <td className="py-2 text-right font-mono tabular-nums">{o.total_expenses ?? '—'}</td>
+                      <td className="py-2 text-right font-extrabold tabular-nums">
+                        {o.net_return ?? '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </SectionCard>
-          <SectionCard title="Recommendation">
-            <p className="font-bold text-[#0D472B]">{result.recommendation}</p>
-            <p className="text-sm text-[#4F7360] mt-1">{result.recommendation_reason}</p>
-            {result.missing_data.length > 0 && (
-              <div className="mt-3">
-                <p className="text-xs font-medium text-[#92400E]">Missing data:</p>
-                <ul className="list-disc pl-5 text-xs text-[#78350F]">
-                  {result.missing_data.map((m, i) => <li key={i}>{m}</li>)}
-                </ul>
-              </div>
-            )}
-            <p className="text-xs text-[#4F7360] mt-3">{result.assumptions.join(' ')}</p>
+          <SectionCard title="Recommendation" icon={<TrendingUp className="h-5 w-5" />}>
+            <div className="space-y-3">
+              <p className="font-semibold text-slate-900">{result.recommendation}</p>
+              <p className="text-sm text-slate-500">{result.recommendation_reason}</p>
+              {result.missing_data.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-amber-700">Missing data:</p>
+                  <ul className="list-disc pl-5 text-xs text-amber-600">
+                    {result.missing_data.map((m, i) => <li key={i}>{m}</li>)}
+                  </ul>
+                </div>
+              )}
+              <p className="text-xs text-slate-500">{result.assumptions.join(' ')}</p>
+            </div>
           </SectionCard>
         </>
       )}
       {!result && !loading && !error && (
-        <EmptyState title="No evaluation yet" message="Enter inputs and click Evaluate." />
+        <EmptyState title="No evaluation yet" message="Enter inputs and click Evaluate." icon={<Lightbulb className="h-8 w-8 text-slate-300" />} />
       )}
     </div>
   );

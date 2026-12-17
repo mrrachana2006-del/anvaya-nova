@@ -163,6 +163,9 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
   const [listings, setListings] = useState<ProduceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -188,15 +191,20 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
   const [declineReason, setDeclineReason] = useState('');
   const [submittingDecline, setSubmittingDecline] = useState(false);
 
-  const loadListings = useCallback(async () => {
+  const LISTING_PAGE_SIZE = 50;
+
+  const loadListings = useCallback(async (page = 1) => {
     setLoading(true);
     setError(null);
     try {
       const res = await api.get<{ total: number; items: ProduceListing[] }>('/listings/mine', {
-        page: 1,
-        page_size: 50,
+        page,
+        page_size: LISTING_PAGE_SIZE,
       });
       setListings(res.items ?? []);
+      setTotalItems(res.total ?? 0);
+      setTotalPages(Math.ceil((res.total ?? 0) / LISTING_PAGE_SIZE));
+      setCurrentPage(page);
     } catch (e: any) {
       setError(e?.message || 'Could not load your produce listings.');
     } finally {
@@ -236,7 +244,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
       } catch {
         /* quality attachment stays optional when no saved scan exists */
       }
-      if (mounted) await loadListings();
+      if (mounted) await loadListings(1);
     })();
     return () => {
       mounted = false;
@@ -829,8 +837,9 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
             }
           />
         ) : (
-          <div className="mt-4 space-y-3">
-            {listings.map((listing) => (
+          <div>
+            <div className="mt-4 space-y-3">
+              {listings.map((listing) => (
               <div
                 key={listing.id}
                 className="rounded-2xl border border-[#DFEBE3] bg-[#FAFDFB] p-4"
@@ -995,7 +1004,33 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
               </div>
             ))}
           </div>
-        )}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-1 py-3 text-xs">
+              <span className="text-[#527663]">
+                Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadListings(currentPage - 1)}
+                  disabled={currentPage <= 1 || loading}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadListings(currentPage + 1)}
+                  disabled={currentPage >= totalPages || loading}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       </Card>
 
       {/* Incoming procurement requests */}

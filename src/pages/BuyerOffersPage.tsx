@@ -26,8 +26,13 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
   const [crops, setCrops] = useState<CropSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
-  const load = useCallback(async () => {
+  const LISTING_PAGE_SIZE = 50;
+
+  const load = useCallback(async (page = 1) => {
     if (buyerLocked) {
       setLoading(false);
       return;
@@ -36,13 +41,16 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
     setError(null);
     try {
       const [listingRes, requestRes, cropRes] = await Promise.all([
-        api.get<{ total: number; items: ProduceListing[] }>('/listings', { page: 1, page_size: 100 }),
+        api.get<{ total: number; items: ProduceListing[] }>('/listings', { page, page_size: LISTING_PAGE_SIZE }),
         getMyProcurementRequests(),
         getCrops().catch(() => ({ crops: [] as CropSummary[] })),
       ]);
       setListings(listingRes.items ?? []);
       setRequests(requestRes.items ?? []);
       setCrops(cropRes.crops ?? []);
+      setTotalItems(listingRes.total ?? 0);
+      setTotalPages(Math.ceil((listingRes.total ?? 0) / LISTING_PAGE_SIZE));
+      setCurrentPage(page);
     } catch (e: any) {
       setError(e?.message || 'Could not load your offers.');
     } finally {
@@ -51,7 +59,7 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
   }, [buyerLocked]);
 
   useEffect(() => {
-    void load();
+    void load(1);
   }, [load]);
 
   return (
@@ -92,13 +100,40 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
           <LoadingState />
         </Card>
       ) : (
-        <OffersPanel
-          role="buyer"
-          requests={requests}
-          listings={listings}
-          crops={crops}
-          onOpenContracts={() => onNavigate('buyer-contracts')}
-        />
+        <>
+          <OffersPanel
+            role="buyer"
+            requests={requests}
+            listings={listings}
+            crops={crops}
+            onOpenContracts={() => onNavigate('buyer-contracts')}
+          />
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-1 py-3 text-xs">
+              <span className="text-[#527663]">
+                Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void load(currentPage - 1)}
+                  disabled={currentPage <= 1 || loading}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void load(currentPage + 1)}
+                  disabled={currentPage >= totalPages || loading}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {!buyerLocked && (

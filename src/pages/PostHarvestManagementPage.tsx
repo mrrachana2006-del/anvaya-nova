@@ -24,10 +24,12 @@ import {
   Leaf,
   FlaskConical,
   FileText,
+  Scale as ScaleIcon,
+  Calculator,
 } from 'lucide-react';
 import { LotInfo, PageId } from '../data/types';
-import { ProvenanceInfo } from '../components/common/ProvenanceInfo';
-import { Button, LoadingState, ErrorState } from '../components/ui';
+import { ProvenanceBadge, StatusBadge } from '../components/ui/ProvenanceBadge';
+import { Button, LoadingState, ErrorState, EmptyState, Notice, Field, Input, Select } from '../components/ui';
 import {
   PostHarvestProtocolResponse,
   CropStorageIndexResponse,
@@ -59,8 +61,13 @@ import {
   addStorageInspection,
   ApiError,
 } from '../services/api';
-import { Badge } from '../components/common/Badge';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
+import {
+  PageHeader,
+  SectionCard,
+  Card,
+  StatCard,
+} from '../components/ui';
 
 interface PostHarvestManagementPageProps {
   currentLot?: LotInfo;
@@ -221,8 +228,6 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
       const res = await listStorageRecords(page, STORAGE_PAGE_SIZE);
       setStorageRecords((prev) => {
         if (!append) return res.items;
-        // Offset pages can overlap if a record was created after the previous
-        // page was loaded. Never render the same storage record twice.
         const seen = new Set(prev.map((record) => record.id));
         return [...prev, ...res.items.filter((record) => !seen.has(record.id))];
       });
@@ -238,7 +243,6 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
     }
   }, []);
 
-  // Load the first page of storage records.
   useEffect(() => {
     void loadStorageRecords(1);
   }, [loadStorageRecords]);
@@ -252,8 +256,6 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
         storage_start_date: srStart,
         storage_facility: srFacility || null,
       });
-      // Re-read page 1 so the server remains the authority for both the row
-      // list and the total after the insert.
       setStoragePage(1);
       await loadStorageRecords(1);
     } catch (e: any) {
@@ -282,7 +284,6 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
     }
   };
 
-  // Generate initial action plan based on current lot
   useEffect(() => {
     handleRunActionPlan();
   }, []);
@@ -326,498 +327,413 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
     Math.round((calcInputKg * (calcRawBrix / calcTargetBrix)) * 0.94)
   );
 
+  const renderTabButton = (id: TabId, icon: React.ReactNode, label: string, badge?: React.ReactNode) => (
+    <button
+      onClick={() => setActiveTab(id)}
+      className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap ${
+        activeTab === id
+          ? 'bg-[#4338CA] text-white shadow-xs'
+          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+      }`}
+    >
+      {icon}
+      <span>{label}</span>
+      {badge}
+    </button>
+  );
+
   return (
     <div className="space-y-6">
-      {/* Top Breadcrumb & Page Header */}
-      <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#EEF5F0] pb-5 mb-5">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-[#E6F5ED] text-[#0D472B] flex items-center justify-center shrink-0 border border-[#CEE5D8]">
-              <Warehouse className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h1 className="text-xl font-extrabold text-[#0B3D23] tracking-tight">
-                  Post-Harvest Management & Value Addition Hub
-                </h1>
-                <Badge variant="green" size="sm">REAL_DATA: ICAR-IIHR & FSSAI</Badge>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#E5F7EC] text-[#0C6D37] text-xs font-bold border border-[#C5EBD2]">
-                  Phase 3.4 Live
-                </span>
-              </div>
-              <p className="text-xs text-[#527663]">
-                Crop-specific cold storage protocols, chilling injury warnings, FSSAI processing pathways, and loss-reduction plans.
-              </p>
-            </div>
+      {/* Loading state */}
+      {isLoading && <LoadingState label="Loading post-harvest data..." />}
+
+      {/* Page Header */}
+      <PageHeader
+        title="Post-Harvest Management &amp; Value Addition Hub"
+        subtitle="Crop-specific cold storage protocols, chilling injury warnings, FSSAI processing pathways, and loss-reduction plans."
+        eyebrow="Post-Harvest"
+        icon={<Warehouse className="h-6 w-6" />}
+        actions={
+          <>
+            <ProvenanceBadge provenance="REAL_DATA" size="xs" />
+            <StatusBadge tone="info" size="xs">Phase 3.4 Live</StatusBadge>
+          </>
+        }
+      />
+
+      {/* Crop Selector & Quick Lot Context */}
+      <SectionCard title="Crop Selector" flushBody>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 border-b border-slate-100">
+          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs">
+            <span className="text-slate-500 font-medium">Commodity:</span>
+            <select
+              value={selectedCrop}
+              onChange={(e) => setSelectedCrop(e.target.value)}
+              className="bg-transparent font-semibold text-slate-900 focus:outline-none cursor-pointer"
+            >
+              <option value="crop_tomato">Tomato (Solanum lycopersicum)</option>
+              <option value="crop_onion">Onion (Allium cepa)</option>
+              <option value="crop_potato">Potato (Solanum tuberosum)</option>
+              <option value="crop_mango">Mango (Mangifera indica)</option>
+              <option value="crop_banana">Banana (Musa acuminata)</option>
+              <option value="crop_apple">Apple (Malus domestica)</option>
+              <option value="crop_rice">Rice / Paddy (Oryza sativa)</option>
+              <option value="crop_wheat">Wheat (Triticum aestivum)</option>
+              <option value="crop_maize">Maize (Zea mays)</option>
+            </select>
           </div>
 
-          {/* Crop Selector & Quick Lot Context */}
-          <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
-            <div className="flex items-center gap-2 bg-[#F8FCFA] border border-[#CFE4D7] px-3 py-1.5 rounded-xl text-xs">
-              <span className="text-[#557866] font-medium">Commodity:</span>
-              <select
-                value={selectedCrop}
-                onChange={(e) => setSelectedCrop(e.target.value)}
-                className="bg-transparent font-bold text-[#0D472B] focus:outline-hidden cursor-pointer"
-              >
-                <option value="crop_tomato">Tomato (Solanum lycopersicum)</option>
-                <option value="crop_onion">Onion (Allium cepa)</option>
-                <option value="crop_potato">Potato (Solanum tuberosum)</option>
-                <option value="crop_mango">Mango (Mangifera indica)</option>
-                <option value="crop_banana">Banana (Musa acuminata)</option>
-                <option value="crop_apple">Apple (Malus domestica)</option>
-                <option value="crop_rice">Rice / Paddy (Oryza sativa)</option>
-                <option value="crop_wheat">Wheat (Triticum aestivum)</option>
-                <option value="crop_maize">Maize (Zea mays)</option>
-              </select>
-            </div>
-
-            {currentLot && (
-              <button
-                onClick={() => {
-                  handleApplyCurrentLot();
-                  setActiveTab('action-plan');
-                }}
-                className="px-3.5 py-1.5 bg-[#E6F5ED] hover:bg-[#D5EFE0] text-[#0D472B] border border-[#BCE3CC] text-xs font-bold rounded-xl transition-all flex items-center gap-1.5"
-                title="Sync inputs with Active Lot #402"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Sync Lot #{currentLot.id}</span>
-              </button>
-            )}
-          </div>
+          {currentLot && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                handleApplyCurrentLot();
+                setActiveTab('action-plan');
+              }}
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
+              title="Sync inputs with Active Lot"
+            >
+              Sync Lot #{currentLot.id}
+            </Button>
+          )}
         </div>
 
-        {/* Tab Navigation Navigation Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-[#EEF5F0]">
-          <button
-            onClick={() => setActiveTab('action-plan')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'action-plan'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Farmer Action Plan</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#10B981] text-white font-extrabold">
-              Recommended
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('storage')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'storage'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <Thermometer className="w-4 h-4" />
-            <span>Storage & Cold Chain</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('shelf-life')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'shelf-life'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>Shelf-Life & Chilling Injury</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('handling')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'handling'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span>Post-Harvest Handling</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('value-addition')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'value-addition'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <FlaskConical className="w-4 h-4" />
-            <span>Value Addition (FSSAI)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('loss-reduction')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'loss-reduction'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Loss Reduction & ZECC</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('advisor')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'advisor'
-                ? 'bg-[#0D472B] text-white shadow-xs'
-                : 'text-[#4A705B] hover:bg-[#F0F7F2] hover:text-[#0D472B]'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Decision Advisor</span>
-          </button>
+        {/* Tab Navigation */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-100 p-5">
+          {renderTabButton('action-plan', <Sparkles className="w-4 h-4" />, 'Farmer Action Plan', (
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500 text-white font-extrabold">Recommended</span>
+          ))}
+          {renderTabButton('storage', <Thermometer className="w-4 h-4" />, 'Storage &amp; Cold Chain')}
+          {renderTabButton('shelf-life', <Clock className="w-4 h-4" />, 'Shelf-Life &amp; Chilling Injury')}
+          {renderTabButton('handling', <Package className="w-4 h-4" />, 'Post-Harvest Handling')}
+          {renderTabButton('value-addition', <FlaskConical className="w-4 h-4" />, 'Value Addition (FSSAI)')}
+          {renderTabButton('loss-reduction', <ShieldCheck className="w-4 h-4" />, 'Loss Reduction &amp; ZECC')}
+          {renderTabButton('advisor', <Sparkles className="w-4 h-4" />, 'Decision Advisor')}
         </div>
-      </div>
+      </SectionCard>
 
-      {/* Storage guidance for all crops (qualitative for non-tomato) */}
+      {/* Storage guidance for all crops */}
       {storageIndex && (
-        <div className="bg-white p-5 rounded-2xl border border-[#DDE8E1] space-y-3">
-          <div className="flex items-center gap-2 font-bold text-sm text-[#0D472B]">
-            <Info className="w-4 h-4" />
-            <span>{storageIndex.index_name}</span>
-            <Badge variant={storageIndex.verified_protocol_available ? 'green' : 'amber'} size="sm">
+        <SectionCard
+          title={storageIndex.index_name}
+          subtitle={storageIndex.verification_status}
+          icon={<Info className="h-5 w-5" />}
+          actions={
+            <StatusBadge tone={storageIndex.verified_protocol_available ? 'success' : 'warning'} size="xs">
               {storageIndex.verification_status}
-            </Badge>
-          </div>
-          <div className="grid gap-2 text-xs text-[#4F7360] md:grid-cols-2">
-            <p><span className="font-medium text-[#0D472B]">Harvest maturity:</span> {storageIndex.harvest_maturity_indicators}</p>
-            <p><span className="font-medium text-[#0D472B]">Harvesting:</span> {storageIndex.harvesting_method}</p>
-            <p><span className="font-medium text-[#0D472B]">Sorting/grading:</span> {storageIndex.sorting_and_grading}</p>
-            <p><span className="font-medium text-[#0D472B]">Cleaning:</span> {storageIndex.cleaning}</p>
-            <p><span className="font-medium text-[#0D472B]">Drying/curing:</span> {storageIndex.drying_or_curing}</p>
-            <p><span className="font-medium text-[#0D472B]">Packaging:</span> {storageIndex.recommended_packaging}</p>
-            <p><span className="font-medium text-[#0D472B]">Storage temperature:</span> {storageIndex.storage_temperature}</p>
-            <p><span className="font-medium text-[#0D472B]">Relative humidity:</span> {storageIndex.relative_humidity}</p>
-            <p><span className="font-medium text-[#0D472B]">Ventilation:</span> {storageIndex.ventilation}</p>
-            <p><span className="font-medium text-[#0D472B]">Storage duration:</span> {storageIndex.storage_duration}</p>
-            <p><span className="font-medium text-[#0D472B]">Transportation:</span> {storageIndex.transportation}</p>
-            <p><span className="font-medium text-[#0D472B]">Lower-grade use:</span> {storageIndex.lower_grade_processing}</p>
+            </StatusBadge>
+          }
+        >
+          <div className="grid gap-2 text-xs text-slate-500 md:grid-cols-2">
+            <p><span className="font-medium text-slate-900">Harvest maturity:</span> {storageIndex.harvest_maturity_indicators}</p>
+            <p><span className="font-medium text-slate-900">Harvesting:</span> {storageIndex.harvesting_method}</p>
+            <p><span className="font-medium text-slate-900">Sorting/grading:</span> {storageIndex.sorting_and_grading}</p>
+            <p><span className="font-medium text-slate-900">Cleaning:</span> {storageIndex.cleaning}</p>
+            <p><span className="font-medium text-slate-900">Drying/curing:</span> {storageIndex.drying_or_curing}</p>
+            <p><span className="font-medium text-slate-900">Packaging:</span> {storageIndex.recommended_packaging}</p>
+            <p><span className="font-medium text-slate-900">Storage temperature:</span> {storageIndex.storage_temperature}</p>
+            <p><span className="font-medium text-slate-900">Relative humidity:</span> {storageIndex.relative_humidity}</p>
+            <p><span className="font-medium text-slate-900">Ventilation:</span> {storageIndex.ventilation}</p>
+            <p><span className="font-medium text-slate-900">Storage duration:</span> {storageIndex.storage_duration}</p>
+            <p><span className="font-medium text-slate-900">Transportation:</span> {storageIndex.transportation}</p>
+            <p><span className="font-medium text-slate-900">Lower-grade use:</span> {storageIndex.lower_grade_processing}</p>
           </div>
           {storageIndex.handling_precautions.length > 0 && (
-            <div>
-              <p className="font-medium text-xs text-[#0D472B]">Handling precautions</p>
-              <ul className="list-disc pl-5 text-xs text-[#4F7360]">
+            <div className="mt-3">
+              <p className="font-medium text-xs text-slate-900">Handling precautions</p>
+              <ul className="list-disc pl-5 text-xs text-slate-500">
                 {storageIndex.handling_precautions.map((h, i) => <li key={i}>{h}</li>)}
               </ul>
             </div>
           )}
           {storageIndex.loss_prevention.length > 0 && (
-            <div>
-              <p className="font-medium text-xs text-[#0D472B]">Loss prevention</p>
-              <ul className="list-disc pl-5 text-xs text-[#4F7360]">
+            <div className="mt-3">
+              <p className="font-medium text-xs text-slate-900">Loss prevention</p>
+              <ul className="list-disc pl-5 text-xs text-slate-500">
                 {storageIndex.loss_prevention.map((h, i) => <li key={i}>{h}</li>)}
               </ul>
             </div>
           )}
-          <p className="text-xs text-[#4F7360]">{storageIndex.disclaimer}</p>
+          <p className="text-xs text-slate-500 mt-3">{storageIndex.disclaimer}</p>
           {storageIndex.verified_protocol_available && storageIndex.verified_protocol_endpoint && (
-            <p className="text-xs text-[#0A572F]">
+            <p className="text-xs text-emerald-700 mt-2">
               Verified protocol available at {storageIndex.verified_protocol_endpoint}.
             </p>
           )}
-        </div>
+        </SectionCard>
       )}
 
-      {/* Verified crop knowledge (Phase 3) */}
+      {/* Verified crop knowledge */}
       {knowledge && (
-        <div className="bg-white p-5 rounded-2xl border border-[#DDE8E1] space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-[#0D472B]">
-              Verified crop knowledge — {knowledge.common_name}
-            </h3>
-            <ProvenanceInfo
-              detailed={false}
-              metadata={{ verification_status: knowledge.overall_verification_status, source_name: 'Crop knowledge base' }}
-            />
-          </div>
-          <p className="text-xs text-[#4F7360]">
-            Scientific name: {knowledge.scientific_name} • Review date: {knowledge.reviewed_at || '—'}
-          </p>
+        <SectionCard
+          title={`Verified crop knowledge — ${knowledge.common_name}`}
+          subtitle={`Scientific name: ${knowledge.scientific_name} • Review date: ${knowledge.reviewed_at || '—'}`}
+          icon={<ShieldCheck className="h-5 w-5" />}
+          actions={<ProvenanceBadge provenance={knowledge.overall_verification_status as any} size="xs" />}
+        >
           <div className="grid gap-2 text-xs md:grid-cols-2">
             {([
               ['Crop information', knowledge.crop_information],
               ['Harvesting', knowledge.harvesting],
               ['Quality assessment', knowledge.quality_assessment],
-              ['Sorting & grading', knowledge.sorting_grading],
+              ['Sorting &amp; grading', knowledge.sorting_grading],
               ['Post-harvest handling', knowledge.post_harvest_handling],
               ['Storage', knowledge.storage],
               ['Value addition', knowledge.value_addition],
             ] as const).map(([label, section]) => (
-              <div key={label} className="flex items-center justify-between rounded-lg bg-[#F7FAF8] px-3 py-2">
-                <span>{label}</span>
-                <span className={`font-semibold ${(section as any).verification_status === 'PENDING_VERIFICATION' ? 'text-[#92400E]' : 'text-[#0A572F]'}`}>
+              <div key={label} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                <span className="font-medium text-slate-700">{label}</span>
+                <span className={`font-semibold ${(section as any).verification_status === 'PENDING_VERIFICATION' ? 'text-amber-700' : 'text-emerald-700'}`}>
                   {(section as any).verification_status}
                 </span>
               </div>
             ))}
           </div>
           {knowledge.sources.length > 0 && (
-            <p className="text-[10.5px] text-[#4F7360]">
+            <p className="text-[10.5px] text-slate-500 mt-3">
               Sources: {knowledge.sources.slice(0, 3).map((s: any) => s.document_title || s.source_name).filter(Boolean).join('; ')}
             </p>
           )}
-        </div>
+        </SectionCard>
       )}
+
       {selectedCrop !== 'crop_tomato' && (
-        <div className="bg-[#FFFBEB] p-5 rounded-2xl border border-[#FDE68A] text-[#92400E] space-y-2">
-          <div className="flex items-center gap-2 font-bold text-sm">
-            <Info className="w-4 h-4 text-[#D97706]" />
-            <span>Codified Post-Harvest Protocol Currently Available for Tomato</span>
-            <Badge variant="amber" size="sm">UNAVAILABLE_DATA: IN RESEARCH QUEUE</Badge>
-          </div>
-          <p className="text-xs leading-relaxed text-[#78350F]">
-            While the agricultural baseline contains botanical profiles for all 9 crops, dedicated post-harvest temperature
-            and FSSAI processing monographs are currently codified in the verified repository for <strong>Tomato (Solanum lycopersicum)</strong>.
-            In strict compliance with ANVAYA NOVA truth-in-agriculture rules, synthetic protocols are never fabricated for other crops.
-            Please switch to Tomato to explore verified ICAR-IIHR storage and CFTRI/FSSAI value-addition pathways.
-          </p>
-          <button
-            onClick={() => setSelectedCrop('crop_tomato')}
-            className="mt-2 px-3 py-1.5 bg-[#D97706] text-white font-bold text-xs rounded-xl hover:bg-[#B45309] transition-all"
-          >
+        <Notice tone="warning" title="Codified Post-Harvest Protocol Currently Available for Tomato" action={
+          <Button variant="secondary" size="sm" onClick={() => setSelectedCrop('crop_tomato')}>
             Switch to Tomato Reference
-          </button>
-        </div>
+          </Button>
+        }>
+          While the agricultural baseline contains botanical profiles for all 9 crops, dedicated post-harvest temperature
+          and FSSAI processing monographs are currently codified in the verified repository for <strong>Tomato (Solanum lycopersicum)</strong>.
+          In strict compliance with ANVAYA NOVA truth-in-agriculture rules, synthetic protocols are never fabricated for other crops.
+          Please switch to Tomato to explore verified ICAR-IIHR storage and CFTRI/FSSAI value-addition pathways.
+        </Notice>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 1: STORAGE MANAGEMENT & COLD CHAIN                                    */}
+      {/* TAB: Advisor */}
       {/* ========================================================================= */}
       {activeTab === 'advisor' && (
         <div className="space-y-4">
-          <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] shadow-soft">
-            <h3 className="font-extrabold text-base text-[#0C3B24]">Intelligent Decision Advisor</h3>
-            <p className="text-xs text-[#537764] mt-1">
-              Composes verified crop knowledge, your storage records, quality analyses, market
-              observations and industry status. No value is shown without a source or an explicit label.
-            </p>
-          </div>
+          <SectionCard
+            title="Intelligent Decision Advisor"
+            subtitle="Composes verified crop knowledge, your storage records, quality analyses, market observations and industry status. No value is shown without a source or an explicit label."
+            icon={<Sparkles className="h-5 w-5" />}
+          >
+            {advisorLoading && <LoadingState label="Loading advisors..." />}
+            {advisorError && <ErrorState title="Advisor unavailable" message={advisorError} />}
 
-          {advisorLoading && <LoadingState label="Loading advisors..." />}
-          {advisorError && <ErrorState title="Advisor unavailable" message={advisorError} />}
-
-          {advisor && (
-            <>
-              {/* A + B */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-2">
-                  <h4 className="font-bold text-sm text-[#0D472B]">Storage Advisor</h4>
-                  <ProvenanceInfo detailed={false} metadata={{ verification_status: advisor.storage.verification_status }} />
-                  <p className="text-xs text-[#4F7360]">Pending: {advisor.storage.pending_fields.join(', ') || 'none'}</p>
-                  <p className="text-xs text-[#4F7360]">Your storage records: {advisor.storage.farmer_records.length}</p>
-                  {advisor.storage.temperature_parameters.map((p: any, i: number) => (
-                    <p key={i} className="text-xs text-[#0D472B]">{p.parameter}: {p.value} {p.unit}</p>
-                  ))}
-                </div>
-                <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-2">
-                  <h4 className="font-bold text-sm text-[#0D472B]">Harvesting Advisor</h4>
-                  <ProvenanceInfo detailed={false} metadata={{ verification_status: advisor.harvesting.verification_status }} />
-                  <p className="text-xs text-[#4F7360]">Pending: {advisor.harvesting.pending_fields.join(', ') || 'none'}</p>
-                  {advisor.harvesting.maturity_indicators.length === 0 && (
-                    <p className="text-xs text-[#92400E]">No verified harvesting indicators available.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* C */}
-              <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-2">
-                <h4 className="font-bold text-sm text-[#0D472B]">Quality Decision Support</h4>
-                <p className="text-xs text-[#4F7360]">{advisor.quality.grade_source_label}</p>
-                {advisor.quality.analysis_code && (
-                  <p className="text-[11px] text-[#537764]">Analysis {advisor.quality.analysis_code} · source {advisor.quality.source}</p>
-                )}
-                {Object.keys(advisor.quality.grade_counts).length > 0 && (
-                  <p className="text-xs text-[#0D472B]">A {advisor.quality.grade_counts.A} · B {advisor.quality.grade_counts.B} · C {advisor.quality.grade_counts.C} · Reject {advisor.quality.grade_counts.reject}</p>
-                )}
-                <p className="text-[11px] text-[#854D0E]">{advisor.quality.internal_quality_note}</p>
-                {advisor.quality.advice.map((a: string, i: number) => <p key={i} className="text-xs text-[#4F7360]">• {a}</p>)}
-              </div>
-
-              {/* D + E */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-2">
-                  <h4 className="font-bold text-sm text-[#0D472B]">Value Addition</h4>
-                  <ProvenanceInfo detailed={false} metadata={{ verification_status: advisor.valueAddition.verification_status }} />
-                  {advisor.valueAddition.products.map((p: any, i: number) => (
-                    <p key={i} className="text-xs text-[#4F7360]">
-                      {p.product_name} — {p.verification_status} (ratio {p.conversion_ratio ?? 'unavailable'})
-                    </p>
-                  ))}
-                  <p className="text-[11px] text-[#537764]">
-                    Use the Value Addition tab for the existing FSSAI processing pathway and calculator.
-                  </p>
-                </div>
-                <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-2">
-                  <h4 className="font-bold text-sm text-[#0D472B]">Industry Matching</h4>
-                  <p className="text-xs text-[#4F7360]">{advisor.industries.message}</p>
-                  <p className="text-[11px] text-[#537764]">
-                    Verified industries: {advisor.industries.verified_industry_count} · Active requirements:{' '}
-                    {advisor.industries.active_requirements_count} · Demonstration records (not verified):{' '}
-                    {advisor.industries.demonstration_industry_count}
-                  </p>
-                  <p className="text-[11px] text-[#854D0E]">{advisor.industries.disclaimer}</p>
-                </div>
-              </div>
-
-              {/* F */}
-              <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] space-y-3">
-                <h4 className="font-bold text-sm text-[#0D472B]">Profit Comparison (ESTIMATE)</h4>
-                <div className="grid gap-3 md:grid-cols-4">
-                  <div><label className="text-xs text-[#4F7360]">Quantity (kg)</label><input className="w-full border rounded px-2 py-1 text-sm" value={advQuantity} onChange={e=>setAdvQuantity(e.target.value)} type="number" /></div>
-                  <div><label className="text-xs text-[#4F7360]">Future price/kg</label><input className="w-full border rounded px-2 py-1 text-sm" value={advFuturePrice} onChange={e=>setAdvFuturePrice(e.target.value)} type="number" /></div>
-                  <div><label className="text-xs text-[#4F7360]">Storage cost</label><input className="w-full border rounded px-2 py-1 text-sm" value={advStorageCost} onChange={e=>setAdvStorageCost(e.target.value)} type="number" /></div>
-                  <div><label className="text-xs text-[#4F7360]">Transport cost</label><input className="w-full border rounded px-2 py-1 text-sm" value={advTransportCost} onChange={e=>setAdvTransportCost(e.target.value)} type="number" /></div>
-                  <div><label className="text-xs text-[#4F7360]">Processing cost</label><input className="w-full border rounded px-2 py-1 text-sm" value={advProcessingCost} onChange={e=>setAdvProcessingCost(e.target.value)} type="number" /></div>
-                  <div><label className="text-xs text-[#4F7360]">Conversion ratio</label><input className="w-full border rounded px-2 py-1 text-sm" value={advRatio} onChange={e=>setAdvRatio(e.target.value)} type="number" step="0.0001" /></div>
-                  <div><label className="text-xs text-[#4F7360]">VA selling price/kg</label><input className="w-full border rounded px-2 py-1 text-sm" value={advVaPrice} onChange={e=>setAdvVaPrice(e.target.value)} type="number" /></div>
-                </div>
-                <Button onClick={async () => {
-                  try {
-                    const payload: ProfitComparisonRequest = {
-                      quantity_kg: Number(advQuantity) || 0,
-                      expected_future_price_per_kg: advFuturePrice ? Number(advFuturePrice) : null,
-                      storage_cost_total: Number(advStorageCost) || 0,
-                      transport_cost_total: Number(advTransportCost) || 0,
-                      processing_cost_total: Number(advProcessingCost) || 0,
-                      conversion_ratio: advRatio ? Number(advRatio) : null,
-                      value_addition_selling_price_per_kg: advVaPrice ? Number(advVaPrice) : null,
-                    };
-                    const result = await postProfitComparison(selectedCrop, payload);
-                    setAdvisor((prev: any) => ({ ...prev, profit: result }));
-                  } catch (e: any) { setAdvisorError(e?.message || 'Comparison failed'); }
-                }}>Calculate comparison</Button>
-
-                {advisor.profit && (
-                  <div className="space-y-2 text-xs">
-                    {(['raw_sale','storage','value_addition'] as const).map((key) => (
-                      <div key={key} className="rounded-xl bg-[#F7FAF8] p-3">
-                        <p className="font-bold">{key.replace('_',' ')} — {advisor.profit[key].status}</p>
-                        {advisor.profit[key].gross_revenue !== undefined && (
-                          <p>Gross ₹{advisor.profit[key].gross_revenue} · Expenses ₹{advisor.profit[key].expenses} · Net ₹{advisor.profit[key].estimated_net}</p>
-                        )}
-                      </div>
+            {advisor && (
+              <>
+                {/* A + B */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Card className="p-4 space-y-2" padded>
+                    <h4 className="font-semibold text-slate-900">Storage Advisor</h4>
+                    <ProvenanceBadge provenance={advisor.storage.verification_status} size="xs" />
+                    <p className="text-xs text-slate-500">Pending: {advisor.storage.pending_fields.join(', ') || 'none'}</p>
+                    <p className="text-xs text-slate-500">Your storage records: {advisor.storage.farmer_records.length}</p>
+                    {advisor.storage.temperature_parameters.map((p: any, i: number) => (
+                      <p key={i} className="text-xs text-slate-900">{p.parameter}: {p.value} {p.unit}</p>
                     ))}
-                    <p className="text-[#92400E]">Missing: {advisor.profit.missing_information.join(', ') || 'none'}</p>
-                    <p className="text-[#4F7360]">{advisor.profit.disclaimer}</p>
+                  </Card>
+                  <Card className="p-4 space-y-2" padded>
+                    <h4 className="font-semibold text-slate-900">Harvesting Advisor</h4>
+                    <ProvenanceBadge provenance={advisor.harvesting.verification_status} size="xs" />
+                    <p className="text-xs text-slate-500">Pending: {advisor.harvesting.pending_fields.join(', ') || 'none'}</p>
+                    {advisor.harvesting.maturity_indicators.length === 0 && (
+                      <p className="text-xs text-amber-700">No verified harvesting indicators available.</p>
+                    )}
+                  </Card>
+                </div>
+
+                {/* C */}
+                <Card className="p-4 space-y-2" padded>
+                  <h4 className="font-semibold text-slate-900">Quality Decision Support</h4>
+                  <p className="text-xs text-slate-500">{advisor.quality.grade_source_label}</p>
+                  {advisor.quality.analysis_code && (
+                    <p className="text-[11px] text-slate-500">Analysis {advisor.quality.analysis_code} · source {advisor.quality.source}</p>
+                  )}
+                  {Object.keys(advisor.quality.grade_counts).length > 0 && (
+                    <p className="text-xs text-slate-900">A {advisor.quality.grade_counts.A} · B {advisor.quality.grade_counts.B} · C {advisor.quality.grade_counts.C} · Reject {advisor.quality.grade_counts.reject}</p>
+                  )}
+                  <p className="text-[11px] text-amber-700">{advisor.quality.internal_quality_note}</p>
+                  {advisor.quality.advice.map((a: string, i: number) => <p key={i} className="text-xs text-slate-500">• {a}</p>)}
+                </Card>
+
+                {/* D + E */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Card className="p-4 space-y-2" padded>
+                    <h4 className="font-semibold text-slate-900">Value Addition</h4>
+                    <ProvenanceBadge provenance={advisor.valueAddition.verification_status} size="xs" />
+                    {advisor.valueAddition.products.map((p: any, i: number) => (
+                      <p key={i} className="text-xs text-slate-500">
+                        {p.product_name} — {p.verification_status} (ratio {p.conversion_ratio ?? 'unavailable'})
+                      </p>
+                    ))}
+                    <p className="text-[11px] text-slate-500">
+                      Use the Value Addition tab for the existing FSSAI processing pathway and calculator.
+                    </p>
+                  </Card>
+                  <Card className="p-4 space-y-2" padded>
+                    <h4 className="font-semibold text-slate-900">Industry Matching</h4>
+                    <p className="text-xs text-slate-500">{advisor.industries.message}</p>
+                    <p className="text-[11px] text-slate-500">
+                      Verified industries: {advisor.industries.verified_industry_count} · Active requirements:{' '}
+                      {advisor.industries.active_requirements_count} · Demonstration records (not verified):{' '}
+                      {advisor.industries.demonstration_industry_count}
+                    </p>
+                    <p className="text-[11px] text-amber-700">{advisor.industries.disclaimer}</p>
+                  </Card>
+                </div>
+
+                {/* F */}
+                <Card className="p-4 space-y-3" padded>
+                  <h4 className="font-semibold text-slate-900">Profit Comparison (ESTIMATE)</h4>
+                  <div className="grid gap-3 md:grid-cols-4">
+                    <Field label="Quantity (kg)">
+                      <Input type="number" value={advQuantity} onChange={e => setAdvQuantity(e.target.value)} />
+                    </Field>
+                    <Field label="Future price/kg">
+                      <Input type="number" value={advFuturePrice} onChange={e => setAdvFuturePrice(e.target.value)} />
+                    </Field>
+                    <Field label="Storage cost">
+                      <Input type="number" value={advStorageCost} onChange={e => setAdvStorageCost(e.target.value)} />
+                    </Field>
+                    <Field label="Transport cost">
+                      <Input type="number" value={advTransportCost} onChange={e => setAdvTransportCost(e.target.value)} />
+                    </Field>
+                    <Field label="Processing cost">
+                      <Input type="number" value={advProcessingCost} onChange={e => setAdvProcessingCost(e.target.value)} />
+                    </Field>
+                    <Field label="Conversion ratio">
+                      <Input type="number" step="0.0001" value={advRatio} onChange={e => setAdvRatio(e.target.value)} />
+                    </Field>
+                    <Field label="VA selling price/kg">
+                      <Input type="number" value={advVaPrice} onChange={e => setAdvVaPrice(e.target.value)} />
+                    </Field>
                   </div>
-                )}
-              </div>
-            </>
-          )}
+                  <Button onClick={async () => {
+                    try {
+                      const payload: ProfitComparisonRequest = {
+                        quantity_kg: Number(advQuantity) || 0,
+                        expected_future_price_per_kg: advFuturePrice ? Number(advFuturePrice) : null,
+                        storage_cost_total: Number(advStorageCost) || 0,
+                        transport_cost_total: Number(advTransportCost) || 0,
+                        processing_cost_total: Number(advProcessingCost) || 0,
+                        conversion_ratio: advRatio ? Number(advRatio) : null,
+                        value_addition_selling_price_per_kg: advVaPrice ? Number(advVaPrice) : null,
+                      };
+                      const result = await postProfitComparison(selectedCrop, payload);
+                      setAdvisor((prev: any) => ({ ...prev, profit: result }));
+                    } catch (e: any) { setAdvisorError(e?.message || 'Comparison failed'); }
+                  }}>Calculate comparison</Button>
+
+                  {advisor.profit && (
+                    <div className="space-y-2 text-xs">
+                      {(['raw_sale','storage','value_addition'] as const).map((key) => (
+                        <Card key={key} className="p-3 bg-slate-50" padded>
+                          <p className="font-semibold text-slate-900">{key.replace('_',' ')} — {advisor.profit[key].status}</p>
+                          {advisor.profit[key].gross_revenue !== undefined && (
+                            <p className="text-xs text-slate-500">Gross ₹{advisor.profit[key].gross_revenue} · Expenses ₹{advisor.profit[key].expenses} · Net ₹{advisor.profit[key].estimated_net}</p>
+                          )}
+                        </Card>
+                      ))}
+                      <p className="text-amber-700">Missing: {advisor.profit.missing_information.join(', ') || 'none'}</p>
+                      <p className="text-slate-500">{advisor.profit.disclaimer}</p>
+                    </div>
+                  )}
+                </Card>
+              </>
+            )}
+          </SectionCard>
         </div>
       )}
 
+      {/* ========================================================================= */}
+      {/* TAB: Storage */}
+      {/* ========================================================================= */}
       {activeTab === 'storage' && protocol && (
         <div className="space-y-6">
           {/* Overview Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="p-4 space-y-3" padded>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#557866] uppercase tracking-wider">Optimal Holding Temperature</span>
-                <Thermometer className="w-4 h-4 text-[#10B981]" />
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Optimal Holding Temperature</span>
+                <Thermometer className="w-4 h-4 text-emerald-600" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0D472B]">12.0°C – 14.0°C</span>
+                <span className="text-3xl font-extrabold text-slate-900">12.0°C – 14.0°C</span>
               </div>
-              <p className="text-xs text-[#527663] leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed">
                 Maintains firmness and retards softening pectinases while preventing irreversible chilling damage.
               </p>
-              <div className="pt-2 border-t border-[#EEF5F0] flex items-center justify-between text-[11px] text-[#557866]">
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                 <span>Chilling Threshold:</span>
-                <strong className="text-[#DC2626] font-bold">&lt; 10.0°C (Hazard)</strong>
+                <strong className="text-rose-600 font-bold">&lt; 10.0°C (Hazard)</strong>
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-3">
+            <Card className="p-4 space-y-3" padded>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#557866] uppercase tracking-wider">Relative Humidity Target</span>
-                <Droplets className="w-4 h-4 text-[#0284C7]" />
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Relative Humidity Target</span>
+                <Droplets className="w-4 h-4 text-sky-600" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0284C7]">85% – 90%</span>
-                <span className="text-xs text-[#0284C7] font-bold">(Optimal 90%)</span>
+                <span className="text-3xl font-extrabold text-sky-600">85% – 90%</span>
+                <span className="text-xs text-sky-600 font-bold">(Optimal 90%)</span>
               </div>
-              <p className="text-xs text-[#527663] leading-relaxed">
-                {protocol.relative_humidity.rationale}
-              </p>
-              <div className="pt-2 border-t border-[#EEF5F0] flex items-center justify-between text-[11px] text-[#557866]">
+              <p className="text-xs text-slate-500 leading-relaxed">{protocol.relative_humidity.rationale}</p>
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                 <span>Risk Below 80%:</span>
-                <strong className="text-[#D97706] font-bold">Transpirational Shrivel</strong>
+                <strong className="text-amber-700 font-bold">Transpirational Shrivel</strong>
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-3">
+            <Card className="p-4 space-y-3" padded>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#557866] uppercase tracking-wider">Crating & Packaging</span>
-                <Package className="w-4 h-4 text-[#0D472B]" />
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Crating &amp; Packaging</span>
+                <Package className="w-4 h-4 text-slate-700" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-extrabold text-[#0D472B]">CFB / HDPE Crates</span>
+                <span className="text-xl font-extrabold text-slate-900">CFB / HDPE Crates</span>
               </div>
-              <p className="text-xs text-[#527663] leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed">
                 Stack maximum 2 to 3 layers per 20 kg crate. Eliminates puncture wounds and compression bursts common with wooden boxes or gunny sacks.
               </p>
-              <div className="pt-2 border-t border-[#EEF5F0] flex items-center justify-between text-[11px] text-[#557866]">
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                 <span>Max Stack Limit:</span>
-                <strong className="text-[#0D472B] font-bold">6 Crates High (Palletized)</strong>
+                <strong className="text-slate-900 font-bold">6 Crates High (Palletized)</strong>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Maturity Stage Specific Temperature Protocol Table */}
-          <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-3">
-              <div>
-                <h2 className="text-base font-bold text-[#0D3E25] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#10B981]" />
-                  Storage Temperature Specifications by Fruit Maturity Stage
-                </h2>
-                <p className="text-xs text-[#527663]">
-                  Source: {protocol.source_name} ({protocol.protocol_id})
-                </p>
-              </div>
-              <Badge variant="green" size="sm">REAL_DATA: ICAR-IIHR PROTOCOL</Badge>
-            </div>
-
+          <SectionCard
+            title="Storage Temperature Specifications by Fruit Maturity Stage"
+            subtitle={`Source: ${protocol.source_name} (${protocol.protocol_id})`}
+            icon={<Layers className="h-5 w-5" />}
+            actions={<StatusBadge tone="success" size="sm">REAL_DATA: ICAR-IIHR PROTOCOL</StatusBadge>}
+          >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#F8FCFA] text-[#0D472B] border-b border-[#E0ECE4]">
-                    <th className="py-3 px-4 font-bold">Maturity Class</th>
-                    <th className="py-3 px-4 font-bold">Recommended Range</th>
-                    <th className="py-3 px-4 font-bold">Optimal Target</th>
-                    <th className="py-3 px-4 font-bold">Intended Agricultural Purpose</th>
-                    <th className="py-3 px-4 font-bold">Scientific Rationale</th>
+                  <tr className="bg-slate-50 text-slate-700 border-b border-slate-200 font-extrabold uppercase tracking-wider text-[10.5px]">
+                    <th className="py-3 px-4">Maturity Class</th>
+                    <th className="py-3 px-4">Recommended Range</th>
+                    <th className="py-3 px-4">Optimal Target</th>
+                    <th className="py-3 px-4">Intended Agricultural Purpose</th>
+                    <th className="py-3 px-4">Scientific Rationale</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF5F0]">
+                <tbody className="divide-y divide-slate-100">
                   {protocol.recommended_temperature_ranges.map((range, idx) => (
-                    <tr key={idx} className="hover:bg-[#F9FCFA] transition-colors">
-                      <td className="py-3.5 px-4 font-bold text-[#0D3E25]">
-                        {range.maturity_stage}
-                      </td>
-                      <td className="py-3.5 px-4 font-extrabold text-[#0D472B]">
-                        {range.temperature_min_celsius}°C – {range.temperature_max_celsius}°C
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-[#10B981]">
-                        {range.optimal_celsius}°C
-                      </td>
-                      <td className="py-3.5 px-4 text-[#335945]">
-                        {range.intended_purpose}
-                      </td>
-                      <td className="py-3.5 px-4 text-[#527663] max-w-xs">
-                        {range.scientific_rationale || '—'}
-                      </td>
+                    <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3.5 px-4 font-bold text-slate-900">{range.maturity_stage}</td>
+                      <td className="py-3.5 px-4 font-extrabold text-slate-900">{range.temperature_min_celsius}°C – {range.temperature_max_celsius}°C</td>
+                      <td className="py-3.5 px-4 font-bold text-emerald-600">{range.optimal_celsius}°C</td>
+                      <td className="py-3.5 px-4 text-slate-600">{range.intended_purpose}</td>
+                      <td className="py-3.5 px-4 text-slate-500 max-w-xs">{range.scientific_rationale || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -825,62 +741,53 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
             </div>
 
             {/* Scientific Limitations Callout */}
-            <div className="bg-[#F4F9F6] p-4 rounded-xl border border-[#D5EADF] text-xs text-[#345946] space-y-1">
-              <span className="font-bold text-[#0D472B] block">Scientific Applicability & Field Boundaries:</span>
-              <p className="leading-relaxed">{protocol.applicability_and_limitations}</p>
-            </div>
+            <Notice tone="info" className="mt-4" title="Scientific Applicability &amp; Field Boundaries">
+              {protocol.applicability_and_limitations}
+            </Notice>
 
-            {/* Traceable Statutory & Scientific Citations */}
+            {/* Traceable Citations */}
             {protocol.traceable_citations && protocol.traceable_citations.length > 0 && (
-              <div className="pt-4 border-t border-[#EEF5F0] space-y-3">
+              <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#0D3E25] uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-[#10B981]" />
-                    Traceable Statutory & Research Citations
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-emerald-600" />
+                    Traceable Statutory &amp; Research Citations
                   </h3>
-                  <Badge variant="green" size="sm">5 VERIFIED SOURCES</Badge>
+                  <StatusBadge tone="success" size="sm">{protocol.traceable_citations.length} VERIFIED SOURCES</StatusBadge>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   {protocol.traceable_citations.map((cite, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-[#F8FCFA] border border-[#E0ECE4] space-y-1">
+                    <Card key={idx} className="p-3 space-y-1 bg-slate-50" padded>
                       <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-[#0D472B]">{cite.reference_code}</span>
-                        <span className="text-[10px] text-[#557866] font-semibold">{cite.citation_type}</span>
+                        <span className="font-extrabold text-slate-900">{cite.reference_code}</span>
+                        <span className="text-[10px] text-slate-500 font-semibold">{cite.citation_type}</span>
                       </div>
-                      <p className="text-[#345946] font-medium leading-tight">{cite.title}</p>
-                      <div className="text-[11px] text-[#527663] pt-0.5">
+                      <p className="text-slate-700 font-medium leading-tight">{cite.title}</p>
+                      <div className="text-[11px] text-slate-500 pt-0.5">
                         Issuing Body: {cite.issuing_body} ({cite.publication_year || 'Official'})
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               </div>
             )}
-          </div>
+          </SectionCard>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 2: SHELF-LIFE GUIDANCE & CHILLING INJURY                              */}
+      {/* TAB: Shelf-Life */}
       {/* ========================================================================= */}
       {activeTab === 'shelf-life' && chillingInjury && (
         <div className="space-y-6">
           {/* Comparative Shelf-Life Storage Benchmark */}
-          <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-3">
-              <div>
-                <h2 className="text-base font-bold text-[#0D3E25] flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#10B981]" />
-                  Comparative Shelf-Life Duration Benchmarks (Tomato)
-                </h2>
-                <p className="text-xs text-[#527663]">
-                  Scientific longevity estimates under different post-harvest temperature environments.
-                </p>
-              </div>
-              <Badge variant="green" size="sm">REAL_DATA: ICAR BENCHMARKS</Badge>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <SectionCard
+            title="Comparative Shelf-Life Duration Benchmarks (Tomato)"
+            subtitle="Scientific longevity estimates under different post-harvest temperature environments."
+            icon={<Clock className="h-5 w-5" />}
+            actions={<StatusBadge tone="success" size="sm">REAL_DATA: ICAR BENCHMARKS</StatusBadge>}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {(protocol?.comparative_shelf_life_benchmarks && protocol.comparative_shelf_life_benchmarks.length > 0
                 ? protocol.comparative_shelf_life_benchmarks
                 : [
@@ -911,661 +818,542 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
                   ]
               ).map((bench, idx) => {
                 const colorStyles = [
-                  'bg-[#FFFBF0] border-[#FEE7AA] text-[#92400E]',
-                  'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]',
-                  'bg-[#F0F9FF] border-[#BAE6FD] text-[#0369A1]',
+                  'bg-amber-50 border-amber-200 text-amber-800',
+                  'bg-emerald-50 border-emerald-200 text-emerald-800',
+                  'bg-sky-50 border-sky-200 text-sky-800',
                 ];
                 const cls = colorStyles[idx % colorStyles.length];
                 return (
-                  <div key={idx} className={`p-5 rounded-xl border space-y-2 ${cls}`}>
-                    <span className="text-[11px] font-bold uppercase tracking-wider block">
+                  <Card key={idx} className={`p-4 space-y-2 ${cls}`} padded>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider block">
                       {bench.environment_name} ({bench.temperature_range})
                     </span>
-                    <span className="text-2xl font-extrabold block">
+                    <span className="text-2xl font-extrabold block text-slate-900">
                       {bench.duration_days_min} – {bench.duration_days_max} Days
                     </span>
-                    <p className="text-xs leading-relaxed opacity-90">
-                      {bench.physiological_notes}
-                    </p>
+                    <p className="text-xs leading-relaxed opacity-90">{bench.physiological_notes}</p>
                     {bench.primary_risk_or_benefit && (
-                      <div className="pt-2 text-[11px] font-medium border-t border-current/20">
-                        {bench.primary_risk_or_benefit}
+                      <div className="pt-2 text-[11px] font-semibold border-t border-current/20">
+                        Fix: {bench.primary_risk_or_benefit}
                       </div>
                     )}
-                  </div>
+                  </Card>
                 );
               })}
             </div>
-          </div>
+          </SectionCard>
 
-          {/* Chilling Injury Critical Alert Box */}
-          <div className="bg-[#FFF5F5] p-6 rounded-2xl border-2 border-[#FECACA] shadow-soft space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0 border border-[#FCA5A5]">
-                  <AlertTriangle className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#991B1B]">
-                    Critical Physiological Alert: Chilling Injury Below 10.0°C
-                  </h3>
-                  <p className="text-xs text-[#B91C1C]">
-                    Never store fresh tomatoes in domestic refrigerators (4°C–8°C) or freezing transit.
-                  </p>
-                </div>
-              </div>
-              <span className="px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] text-xs font-extrabold border border-[#FCA5A5]">
-                IRREVERSIBLE DAMAGE
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+          {/* Chilling Injury Critical Alert */}
+          <SectionCard
+            title="Critical Physiological Alert: Chilling Injury Below 10.0°C"
+            subtitle="Never store fresh tomatoes in domestic refrigerators (4°C–8°C) or freezing transit."
+            icon={<AlertTriangle className="h-5 w-5" />}
+            actions={<span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold border border-rose-200">IRREVERSIBLE DAMAGE</span>}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3">
-                <span className="text-xs font-bold text-[#991B1B] uppercase tracking-wider block">
-                  Observable Visual Symptoms:
-                </span>
-                <ul className="space-y-2 text-xs text-[#7F1D1D]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-rose-800 block">Observable Visual Symptoms:</span>
+                <ul className="space-y-2 text-xs text-rose-800">
                   {chillingInjury.observable_symptoms.map((symptom, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] mt-1.5 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
                       <span>{symptom}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="p-4 rounded-xl bg-white/80 border border-[#FCA5A5] space-y-2 text-xs text-[#7F1D1D]">
-                <span className="font-bold text-[#991B1B] block">Cellular Physiological Mechanism:</span>
-                <p className="leading-relaxed">{chillingInjury.physiological_mechanism}</p>
-                <div className="pt-2 border-t border-[#FCA5A5]/50 font-bold text-[#991B1B]">
+              <Card className="p-4 space-y-2 bg-white/80 border-rose-200" padded>
+                <span className="font-bold text-rose-800 block">Cellular Physiological Mechanism:</span>
+                <p className="leading-relaxed text-xs text-rose-800">{chillingInjury.physiological_mechanism}</p>
+                <div className="pt-2 border-t border-rose-200 font-bold text-rose-800">
                   {chillingInjury.irreversibility_warning}
                 </div>
-              </div>
+              </Card>
             </div>
-          </div>
+          </SectionCard>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 3: POST-HARVEST HANDLING & SANITATION                                 */}
+      {/* TAB: Handling */}
       {/* ========================================================================= */}
       {activeTab === 'handling' && protocol && (
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-3">
-              <div>
-                <h2 className="text-base font-bold text-[#0D3E25] flex items-center gap-2">
-                  <Package className="w-4 h-4 text-[#10B981]" />
-                  Standard Operating Procedures: Harvest to Transit
-                </h2>
-                <p className="text-xs text-[#527663]">
-                  Mandatory handling precautions to reduce field heat, bruising, and bacterial soft rot.
-                </p>
-              </div>
-              <span className="text-xs text-[#0D472B] font-bold">
-                Progress: {Object.values(checkedPrecautions).filter(Boolean).length} / 5 Checked
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {protocol.handling_precautions.map((item, idx) => {
-                const key = item.precaution_category.toLowerCase();
-                const isChecked = !!checkedPrecautions[key] || !!checkedPrecautions[idx.toString()];
-                return (
-                  <div
-                    key={idx}
-                    className={`p-4 rounded-xl border transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                      isChecked
-                        ? 'bg-[#F4FAF6] border-[#BDE3CE]'
-                        : 'bg-white border-[#DFEBE3]'
-                    }`}
-                  >
-                    <div className="space-y-1.5 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-[#E6F5ED] text-[#0D472B] text-[10.5px] font-extrabold uppercase">
-                          {item.precaution_category}
-                        </span>
-                        <span className="text-xs font-bold text-[#0D3E25]">
-                          Risk Mitigated: {item.risk_mitigated}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#406852] leading-relaxed">
-                        {item.directive}
-                      </p>
+        <SectionCard
+          title="Standard Operating Procedures: Harvest to Transit"
+          subtitle="Mandatory handling precautions to reduce field heat, bruising, and bacterial soft rot."
+          icon={<Package className="h-5 w-5" />}
+          actions={<StatusBadge tone="info" size="xs">Progress: {Object.values(checkedPrecautions).filter(Boolean).length} / 5 Checked</StatusBadge>}
+        >
+          <div className="space-y-4">
+            {protocol.handling_precautions.map((item, idx) => {
+              const key = item.precaution_category.toLowerCase();
+              const isChecked = !!checkedPrecautions[key] || !!checkedPrecautions[idx.toString()];
+              return (
+                <Card
+                  key={idx}
+                  className={`p-4 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                    isChecked
+                      ? 'bg-emerald-50 border-emerald-200'
+                      : 'bg-white border-slate-200'
+                  }`}
+                  padded
+                >
+                  <div className="space-y-1.5 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10.5px] font-extrabold uppercase">
+                        {item.precaution_category}
+                      </span>
+                      <span className="text-xs font-bold text-slate-900">
+                        Risk Mitigated: {item.risk_mitigated}
+                      </span>
                     </div>
-
-                    <button
-                      onClick={() => togglePrecaution(idx.toString())}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 self-start md:self-auto ${
-                        isChecked
-                          ? 'bg-[#0D472B] text-white'
-                          : 'bg-[#F0F7F2] text-[#0D472B] border border-[#CFE4D7] hover:bg-[#E3EFE7]'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>{isChecked ? 'Verified in Packhouse' : 'Mark Completed'}</span>
-                    </button>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.directive}</p>
                   </div>
-                );
-              })}
-            </div>
+
+                  <Button
+                    variant={isChecked ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => togglePrecaution(idx.toString())}
+                    icon={<CheckCircle2 className="w-4 h-4" />}
+                    className="shrink-0 self-start md:self-auto"
+                  >
+                    {isChecked ? 'Verified in Packhouse' : 'Mark Completed'}
+                  </Button>
+                </Card>
+              );
+            })}
           </div>
-        </div>
+        </SectionCard>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 4: VALUE ADDITION & FSSAI PROCESSING PATHWAYS                         */}
+      {/* TAB: Value Addition */}
       {/* ========================================================================= */}
       {activeTab === 'value-addition' && vaIndex && (
         <div className="space-y-6">
           {/* Statutory Food Safety Banner */}
-          <div className="bg-[#FEF2F2] p-4 rounded-xl border border-[#FECACA] flex items-center gap-3 text-xs text-[#991B1B]">
-            <ShieldAlert className="w-5 h-5 text-[#DC2626] shrink-0" />
-            <div>
-              <strong className="block text-[#991B1B]">MANDATORY FSSAI FOOD SAFETY DIRECTIVE (Regulations 2.3.14 & 2.3.27):</strong>
-              Produce exhibiting active bacterial soft rot, mold lesions (Alternaria), insect boring, or sour rot is strictly barred from human food processing lines. Only sound ripe fruit (Grades A, B, and clean Grade C) is legally eligible.
-            </div>
-          </div>
+          <Notice tone="warning" title="MANDATORY FSSAI FOOD SAFETY DIRECTIVE (Regulations 2.3.14 &amp; 2.3.27):">
+            Produce exhibiting active bacterial soft rot, mold lesions (Alternaria), insect boring, or sour rot is strictly barred from human food processing lines. Only sound ripe fruit (Grades A, B, and clean Grade C) is legally eligible.
+          </Notice>
 
-          {/* 4 Pathway Selector Cards */}
+          {/* Pathway Selector Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {vaPathways.map((pathway) => {
               const isSelected = selectedPathway?.pathway_id === pathway.pathway_id;
               return (
-                <div
+                <Card
                   key={pathway.pathway_id}
-                  onClick={() => setSelectedPathway(pathway)}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all space-y-3 ${
+                  className={`p-4 cursor-pointer transition-all space-y-3 ${
                     isSelected
-                      ? 'bg-white border-[#0D472B] shadow-md ring-2 ring-[#0D472B]/20'
-                      : 'bg-[#F8FCFA] border-[#DFEBE3] hover:border-[#10B981]'
+                      ? 'bg-white border-slate-300 shadow-md ring-2 ring-indigo-200'
+                      : 'bg-slate-50 border-slate-200 hover:border-indigo-400'
                   }`}
+                  padded
+                  onClick={() => setSelectedPathway(pathway)}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#0D472B]">
-                      {pathway.target_product}
-                    </span>
-                    <Badge variant="green" size="sm">REAL_DATA: FSSAI</Badge>
+                    <span className="text-xs font-extrabold text-slate-900">{pathway.target_product}</span>
+                    <StatusBadge tone="success" size="sm">REAL_DATA: FSSAI</StatusBadge>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] text-[#557866] block">Statutory Minimum TSS:</span>
-                    <span className="text-xl font-extrabold text-[#0D472B]">
+                    <span className="text-[11px] text-slate-500 block">Statutory Minimum TSS:</span>
+                    <span className="text-xl font-extrabold text-slate-900">
                       {pathway.mandatory_fssai_standards.minimum_tss_brix > 0
                         ? `≥ ${pathway.mandatory_fssai_standards.minimum_tss_brix}° Brix`
                         : `Moisture ≤ ${pathway.mandatory_fssai_standards.maximum_moisture_percent}%`}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#527663] line-clamp-2">
-                    {pathway.technical_processing_parameters.break_method}
-                  </p>
-                  <div className="pt-2 text-[10.5px] font-bold text-[#0D472B] flex items-center gap-1">
+                  <p className="text-[11px] text-slate-500 line-clamp-2">{pathway.technical_processing_parameters.break_method}</p>
+                  <div className="pt-2 text-[10.5px] font-bold text-slate-900 flex items-center gap-1 text-indigo-600">
                     <span>Inspect Parameters</span>
                     <ChevronRight className="w-3 h-3" />
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
 
-          {/* Detailed Selected Pathway Specifications */}
+          {/* Detailed Selected Pathway */}
           {selectedPathway && (
-            <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF5F0] pb-4">
-                <div>
-                  <h3 className="text-lg font-extrabold text-[#0D3E25]">
-                    {selectedPathway.target_product} Processing Pathway
-                  </h3>
-                  <p className="text-xs text-[#527663]">
-                    {selectedPathway.regulatory_standard_reference}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#0D472B] bg-[#E6F5ED] px-3 py-1 rounded-full border border-[#C5EBD2]">
-                    Pathway ID: {selectedPathway.pathway_id}
-                  </span>
-                </div>
-              </div>
-
+            <SectionCard
+              title={`${selectedPathway.target_product} Processing Pathway`}
+              subtitle={`${selectedPathway.regulatory_standard_reference} • Pathway ID: ${selectedPathway.pathway_id}`}
+              icon={<FlaskConical className="h-5 w-5" />}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                {/* Statutory Standards & Ingredients */}
-                <div className="p-4 rounded-xl bg-[#F8FCFA] border border-[#E0ECE4] space-y-3">
-                  <h4 className="font-bold text-[#0D3E25] uppercase tracking-wider flex items-center gap-1.5">
-                    <Scale className="w-4 h-4 text-[#10B981]" />
+                {/* Statutory Standards */}
+                <Card className="p-4 space-y-3 bg-slate-50" padded>
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <ScaleIcon className="w-4 h-4 text-emerald-600" />
                     Mandatory FSSAI Standards
                   </h4>
-                  <div className="space-y-1.5 text-[#335945]">
-                    <div className="flex justify-between py-1 border-b border-[#EEF5F0]">
-                      <span className="text-[#557866]">Minimum Total Soluble Solids (°Brix):</span>
-                      <strong className="text-[#0D472B] font-extrabold">
+                  <div className="space-y-1.5 text-slate-700">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Minimum Total Soluble Solids (°Brix):</span>
+                      <strong className="text-slate-900 font-extrabold">
                         {selectedPathway.mandatory_fssai_standards.minimum_tss_brix > 0
                           ? `${selectedPathway.mandatory_fssai_standards.minimum_tss_brix}° Bx`
                           : 'N/A'}
                       </strong>
                     </div>
                     {selectedPathway.mandatory_fssai_standards.minimum_acidity_percent && (
-                      <div className="flex justify-between py-1 border-b border-[#EEF5F0]">
-                        <span className="text-[#557866]">Minimum Citric Acidity (%):</span>
-                        <strong className="text-[#0D472B] font-extrabold">
+                      <div className="flex justify-between py-1 border-b border-slate-200">
+                        <span className="text-slate-500">Minimum Citric Acidity (%):</span>
+                        <strong className="text-slate-900 font-extrabold">
                           {selectedPathway.mandatory_fssai_standards.minimum_acidity_percent}%
                         </strong>
                       </div>
                     )}
                     {selectedPathway.mandatory_fssai_standards.maximum_moisture_percent && (
-                      <div className="flex justify-between py-1 border-b border-[#EEF5F0]">
-                        <span className="text-[#557866]">Maximum Permissible Moisture (FSSAI Reg. 2.3.36):</span>
-                        <strong className="text-[#0D472B] font-extrabold">
+                      <div className="flex justify-between py-1 border-b border-slate-200">
+                        <span className="text-slate-500">Maximum Permissible Moisture (FSSAI Reg. 2.3.36):</span>
+                        <strong className="text-slate-900 font-extrabold">
                           {selectedPathway.mandatory_fssai_standards.maximum_moisture_percent}% (Vegetable Powders: ≤ 5.0%)
                         </strong>
                       </div>
                     )}
                     {selectedPathway.technical_processing_parameters.derived_process_moisture && (
-                      <div className="flex flex-col py-1.5 border-b border-[#EEF5F0] gap-0.5">
-                        <span className="text-[#557866] font-semibold">Derived Process Moisture (Non-Statutory):</span>
-                        <span className="text-[#2F5741] text-[11px] font-normal leading-relaxed">
+                      <div className="py-1.5 border-b border-slate-200 gap-0.5">
+                        <span className="text-slate-500 font-semibold block">Derived Process Moisture (Non-Statutory):</span>
+                        <span className="text-slate-600 text-[11px] leading-relaxed">
                           {selectedPathway.technical_processing_parameters.derived_process_moisture}
                         </span>
                       </div>
                     )}
                     <div className="py-1">
-                      <span className="text-[#557866] block mb-1">Permitted Additives:</span>
-                      <ul className="list-disc pl-4 space-y-0.5 text-[#2A4E3B]">
+                      <span className="text-slate-500 block mb-1">Permitted Additives:</span>
+                      <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
                         {selectedPathway.mandatory_fssai_standards.permitted_additives.map((add, i) => (
                           <li key={i}>{add}</li>
                         ))}
                       </ul>
                     </div>
-                    <div className="py-1 text-[11px] text-[#527663]">
+                    <div className="py-1 text-[11px] text-slate-500">
                       <strong>Microbiological Limits:</strong> {selectedPathway.mandatory_fssai_standards.pathogen_limits}
                     </div>
                   </div>
-                </div>
+                </Card>
 
                 {/* Technical Processing Parameters */}
-                <div className="p-4 rounded-xl bg-[#F8FCFA] border border-[#E0ECE4] space-y-3">
-                  <h4 className="font-bold text-[#0D3E25] uppercase tracking-wider flex items-center gap-1.5">
-                    <Sliders className="w-4 h-4 text-[#10B981]" />
+                <Card className="p-4 space-y-3 bg-slate-50" padded>
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <Sliders className="w-4 h-4 text-emerald-600" />
                     Technical Processing Parameters
                   </h4>
-                  <div className="space-y-2 text-[#335945]">
+                  <div className="space-y-2 text-slate-700">
                     <div>
-                      <span className="text-[#557866] font-semibold block">Break / Enzyme Inactivation Method:</span>
+                      <span className="text-slate-500 font-semibold block">Break / Enzyme Inactivation Method:</span>
                       <p className="leading-relaxed">{selectedPathway.technical_processing_parameters.break_method}</p>
                     </div>
                     <div>
-                      <span className="text-[#557866] font-semibold block">Thermal Pasteurization:</span>
+                      <span className="text-slate-500 font-semibold block">Thermal Pasteurization:</span>
                       <p className="leading-relaxed">{selectedPathway.technical_processing_parameters.thermal_treatment}</p>
                     </div>
                     <div>
-                      <span className="text-[#557866] font-semibold block">Concentration Equipment:</span>
+                      <span className="text-slate-500 font-semibold block">Concentration Equipment:</span>
                       <p className="leading-relaxed">{selectedPathway.technical_processing_parameters.concentration_technology}</p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white border border-[#D5EADF] text-[11px] text-[#2F5741]">
+                    <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
                       <strong>Mass Balance Basis:</strong> {selectedPathway.technical_processing_parameters.theoretical_input_output_basis}
                     </div>
                   </div>
-                </div>
+                </Card>
               </div>
 
               {/* Raw Material Suitability */}
-              <div className="p-4 rounded-xl bg-[#F0F7F2] border border-[#CFE4D7] space-y-2 text-xs">
-                <span className="font-bold text-[#0D472B] block">Feedstock Grade Suitability:</span>
+              <Card className="p-4 space-y-2 bg-sky-50 border-sky-200" padded>
+                <span className="font-bold text-slate-900 block">Feedstock Grade Suitability:</span>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <span className="text-[#557866] font-semibold block">Maturity & Tolerated Defects:</span>
-                    <p className="text-[#2F5741]">
+                    <span className="text-slate-500 font-semibold block">Maturity &amp; Tolerated Defects:</span>
+                    <p className="text-slate-700">
                       {selectedPathway.raw_material_suitability_criteria.recommended_maturity_stage}. Tolerates {selectedPathway.raw_material_suitability_criteria.tolerated_defects}.
                     </p>
                   </div>
                   <div>
-                    <span className="text-[#DC2626] font-semibold block">Prohibited Defects:</span>
-                    <ul className="list-disc pl-4 text-[#991B1B] space-y-0.5">
+                    <span className="text-rose-700 font-semibold block">Prohibited Defects:</span>
+                    <ul className="list-disc pl-4 text-rose-800 space-y-0.5">
                       {selectedPathway.raw_material_suitability_criteria.prohibited_defects.map((def, idx) => (
                         <li key={idx}>{def}</li>
                       ))}
                     </ul>
                   </div>
                 </div>
-              </div>
+              </Card>
 
-              {/* Theoretical Mass Balance Calculator */}
-              <div className="p-5 rounded-2xl bg-white border-2 border-[#BCE3CC] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-2">
-                  <h4 className="text-sm font-extrabold text-[#0D3E25] flex items-center gap-2">
-                    <Scale className="w-4 h-4 text-[#10B981]" />
+              {/* Mass Balance Calculator */}
+              <Card className="p-5 space-y-4 border-2 border-emerald-200" padded>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                  <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <ScaleIcon className="w-4 h-4 text-emerald-600" />
                     Theoretical Mass Balance Estimator (Fresh to Product)
                   </h4>
-                  <span className="text-[11px] text-[#557866] italic">
-                    Based on Soluble Solids Conservation
-                  </span>
+                  <span className="text-[11px] text-slate-500 italic">Based on Soluble Solids Conservation</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div>
-                    <label className="text-[#557866] font-bold block mb-1">Incoming Fresh Lot (kg):</label>
-                    <input
+                    <label className="text-slate-500 font-bold block mb-1">Incoming Fresh Lot (kg):</label>
+                    <Input
                       type="number"
                       value={calcInputKg}
                       onChange={(e) => setCalcInputKg(Math.max(1, Number(e.target.value)))}
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold"
                     />
                   </div>
                   <div>
-                    <label className="text-[#557866] font-bold block mb-1">Incoming Fruit (°Brix):</label>
-                    <input
+                    <label className="text-slate-500 font-bold block mb-1">Incoming Fruit (°Brix):</label>
+                    <Input
                       type="number"
                       step="0.1"
                       value={calcRawBrix}
                       onChange={(e) => setCalcRawBrix(Math.max(3.0, Number(e.target.value)))}
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold"
                     />
                   </div>
                   <div>
-                    <label className="text-[#557866] font-bold block mb-1">Target Product Standard (°Brix):</label>
-                    <select
-                      value={calcTargetBrix}
+                    <label className="text-slate-500 font-bold block mb-1">Target Product Standard (°Brix):</label>
+                    <Select
+                      value={String(calcTargetBrix)}
                       onChange={(e) => setCalcTargetBrix(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold cursor-pointer"
-                    >
-                      <option value={9.0}>Puree (9.0° Bx)</option>
-                      <option value={25.0}>Paste (25.0° Bx)</option>
-                      <option value={25.0}>Ketchup (25.0° Bx)</option>
-                    </select>
+                      options={[
+                        { value: '9.0', label: 'Puree (9.0° Bx)' },
+                        { value: '25.0', label: 'Paste (25.0° Bx)' },
+                        { value: '25.0', label: 'Ketchup (25.0° Bx)' },
+                      ]}
+                    />
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F4FBF7] border border-[#CCEADA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div>
-                    <span className="text-[#557866] font-medium block">Theoretical Output Mass:</span>
-                    <span className="text-2xl font-extrabold text-[#0D472B]">
+                    <span className="text-slate-500 font-medium block">Theoretical Output Mass:</span>
+                    <span className="text-2xl font-extrabold text-slate-900">
                       ~ {calculatedTheoreticalYield.toLocaleString()} kg of {selectedPathway.target_product}
                     </span>
-                    <span className="text-[11px] text-[#4E7360] block mt-0.5">
+                    <span className="text-[11px] text-slate-500 block mt-0.5">
                       Yield Ratio: 1 kg product per {(calcInputKg / Math.max(1, calculatedTheoreticalYield)).toFixed(2)} kg fresh fruit
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#557866] max-w-sm italic">
+                  <div className="text-[11px] text-slate-500 max-w-sm italic">
                     *Notice: Commercial recovery rates vary with steam boiler efficiency and screen mesh size. ANVAYA NOVA does not output fabricated commercial profit estimates.
                   </div>
                 </div>
-              </div>
-            </div>
+              </Card>
+            </SectionCard>
           )}
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 5: LOSS REDUCTION & ZERO ENERGY COOL CHAMBER (ZECC)                   */}
+      {/* TAB: Loss Reduction */}
       {/* ========================================================================= */}
       {activeTab === 'loss-reduction' && (
         <div className="space-y-6">
-          {/* Post-Harvest Supply Chain Loss Map */}
-          <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-3">
-              <div>
-                <h2 className="text-base font-bold text-[#0D3E25] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-                  Post-Harvest Loss Prevention Points (Baseline: 25–30% Losses)
-                </h2>
-                <p className="text-xs text-[#527663]">
-                  Critical failure points across Indian tomato corridors (Kolar–Bengaluru–Chennai) and recommended interventions.
-                </p>
-              </div>
-              <Badge variant="green" size="sm">REAL_DATA: ICAR CORRIDOR STUDY</Badge>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+          {/* Supply Chain Loss Map */}
+          <SectionCard
+            title="Post-Harvest Loss Prevention Points (Baseline: 25–30% Losses)"
+            subtitle="Critical failure points across Indian tomato corridors (Kolar–Bengaluru–Chennai) and recommended interventions."
+            icon={<ShieldCheck className="h-5 w-5" />}
+            actions={<StatusBadge tone="success" size="sm">REAL_DATA: ICAR CORRIDOR STUDY</StatusBadge>}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               {(protocol?.supply_chain_loss_stages && protocol.supply_chain_loss_stages.length > 0
                 ? protocol.supply_chain_loss_stages
                 : [
                     {
-                      stage_name: "Field & Picking Stage",
+                      stage_name: "Field &amp; Picking Stage",
                       baseline_loss_percentage_range: "5% – 8%",
                       primary_causes: "High solar heat loading from late harvesting and drop impacts >30cm.",
                       recommended_intervention: "Morning pick before 10 AM; immediate shaded forced-air pre-cooling."
                     },
                     {
-                      stage_name: "Transit & Loading Stage",
+                      stage_name: "Transit &amp; Loading Stage",
                       baseline_loss_percentage_range: "10% – 14%",
                       primary_causes: "Overfilled wooden crates and gunny sacks causing tears and compression bursts.",
                       recommended_intervention: "Smooth HDPE 20 kg crates; rubber bed mats; ventilated tarpaulin."
                     },
                     {
-                      stage_name: "Mandi & Holding Stage",
+                      stage_name: "Mandi &amp; Holding Stage",
                       baseline_loss_percentage_range: "8% – 12%",
                       primary_causes: "Open-air auction yard dumping in high heat (>35°C), ethylene burst, mold decay.",
                       recommended_intervention: "Shaded auction platforms; ZECC buffering; 24-hr value-addition triage."
                     }
                   ]
               ).map((stage, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-[#FFFBF0] border border-[#FDE68A] space-y-2">
+                <Card key={idx} className="p-4 space-y-2 bg-amber-50 border-amber-200 text-amber-800" padded>
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-[#92400E]">{stage.stage_name}</span>
-                    <span className="px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] font-bold">
+                    <span className="font-extrabold">{stage.stage_name}</span>
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">
                       {stage.baseline_loss_percentage_range} Loss
                     </span>
                   </div>
-                  <p className="text-[#78350F] leading-relaxed">
-                    {stage.primary_causes}
-                  </p>
-                  <div className="pt-2 border-t border-[#FDE68A] text-[#92400E] font-bold">
-                    Fix: {stage.recommended_intervention}
-                  </div>
-                </div>
+                  <p className="leading-relaxed">{stage.primary_causes}</p>
+                  <div className="pt-2 border-t border-amber-200 font-bold">Fix: {stage.recommended_intervention}</div>
+                </Card>
               ))}
             </div>
-          </div>
+          </SectionCard>
 
-          {/* Low-Cost Zero Energy Cool Chamber (ZECC) Blueprint */}
+          {/* ZECC Blueprint */}
           {protocol?.zero_energy_cool_chamber_blueprint && (
-            <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF5F0] pb-3">
-                <div>
-                  <h3 className="text-base font-bold text-[#0D3E25] flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#10B981]" />
-                    {protocol.zero_energy_cool_chamber_blueprint.model_name}
-                  </h3>
-                  <p className="text-xs text-[#527663]">
-                    {protocol.zero_energy_cool_chamber_blueprint.governing_institution}
-                  </p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-[#E6F5ED] text-[#0D472B] text-xs font-extrabold border border-[#C5EBD2]">
-                  Zero Electricity Required
-                </span>
-              </div>
-
+            <SectionCard
+              title={protocol.zero_energy_cool_chamber_blueprint.model_name}
+              subtitle={protocol.zero_energy_cool_chamber_blueprint.governing_institution}
+              icon={<Building2 className="h-5 w-5" />}
+              actions={<span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">Zero Electricity Required</span>}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                 <div className="space-y-3">
-                  <span className="font-bold text-[#0D3E25] uppercase tracking-wider block">Construction Specifications:</span>
-                  <ul className="space-y-2 text-[#335945]">
+                  <span className="font-bold text-slate-900 uppercase tracking-wider block">Construction Specifications:</span>
+                  <ul className="space-y-2 text-slate-700">
                     {protocol.zero_energy_cool_chamber_blueprint.construction_specs.map((spec, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
                         <span>{spec}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F6FAF7] border border-[#DFEDE4] space-y-3 flex flex-col justify-between">
+                <Card className="p-4 space-y-3 bg-sky-50 border-sky-200 flex flex-col justify-between" padded>
                   <div>
-                    <span className="font-bold text-[#0D472B] block mb-1">Microclimate Performance:</span>
+                    <span className="font-bold text-slate-900 block mb-1">Microclimate Performance:</span>
                     <div className="grid grid-cols-2 gap-3 mt-2">
-                      <div className="p-3 rounded-lg bg-white border border-[#DFEDE4]">
-                        <span className="text-[#557866] block text-[11px]">Temperature Drop:</span>
-                        <span className="text-xl font-extrabold text-[#0D472B]">
+                      <Card className="p-3 bg-white border-slate-200" padded>
+                        <span className="text-slate-500 block text-[11px]">Temperature Drop:</span>
+                        <span className="text-xl font-extrabold text-slate-900">
                           {protocol.zero_energy_cool_chamber_blueprint.temperature_drop_celsius}
                         </span>
-                      </div>
-                      <div className="p-3 rounded-lg bg-white border border-[#DFEDE4]">
-                        <span className="text-[#557866] block text-[11px]">Relative Humidity:</span>
-                        <span className="text-xl font-extrabold text-[#0284C7]">
+                      </Card>
+                      <Card className="p-3 bg-white border-slate-200" padded>
+                        <span className="text-slate-500 block text-[11px]">Relative Humidity:</span>
+                        <span className="text-xl font-extrabold text-sky-600">
                           {protocol.zero_energy_cool_chamber_blueprint.relative_humidity_percent}
                         </span>
-                      </div>
+                      </Card>
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-[#DFEDE4] text-[11px] text-[#4E7360] flex justify-between items-center">
-                    <span>Est. Capital Cost: <strong className="text-[#0D472B] font-bold">{protocol.zero_energy_cool_chamber_blueprint.estimated_capital_cost_inr}</strong></span>
+                  <div className="pt-2 border-t border-sky-200 text-[11px] text-slate-500 flex justify-between items-center">
+                    <span>Est. Capital Cost: <strong className="text-slate-900 font-bold">{protocol.zero_energy_cool_chamber_blueprint.estimated_capital_cost_inr}</strong></span>
                     {protocol.zero_energy_cool_chamber_blueprint.operational_lifespan && (
                       <span>Lifespan: {protocol.zero_energy_cool_chamber_blueprint.operational_lifespan}</span>
                     )}
                   </div>
-                </div>
+                </Card>
               </div>
-            </div>
+            </SectionCard>
           )}
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 6: FARMER ACTION PLAN GENERATOR (PRIMARY DECISION ENGINE)             */}
+      {/* TAB: Action Plan */}
       {/* ========================================================================= */}
       {activeTab === 'action-plan' && (
         <div className="space-y-6">
-          {/* Input Panel & Active Lot Synchronizer */}
-          <div className="bg-white p-6 rounded-2xl border border-[#DFEBE3] shadow-soft space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF5F0] pb-4">
-              <div>
-                <h2 className="text-base font-extrabold text-[#0D3E25] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#10B981]" />
-                  Farmer Post-Harvest Action Plan Generator
-                </h2>
-                <p className="text-xs text-[#527663]">
-                  Enter your lot parameters to receive personalized channel allocations (Fresh Mandi vs Cold Storage vs Value Addition vs Composting).
-                </p>
-              </div>
-
-              {currentLot && (
-                <button
-                  onClick={handleApplyCurrentLot}
-                  className="px-3.5 py-1.5 bg-[#F0F7F2] hover:bg-[#E3EFE7] border border-[#CFE4D7] text-[#0D472B] text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 self-start sm:self-auto"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Load Active Lot #{currentLot.id} (1,250 kg)</span>
-                </button>
-              )}
-            </div>
-
+          {/* Input Panel */}
+          <SectionCard
+            title="Farmer Post-Harvest Action Plan Generator"
+            subtitle="Enter your lot parameters to receive personalized channel allocations (Fresh Mandi vs Cold Storage vs Value Addition vs Composting)."
+            icon={<Sparkles className="h-5 w-5" />}
+            actions={
+              currentLot && (
+                <Button variant="secondary" size="sm" onClick={handleApplyCurrentLot} icon={<RefreshCw className="w-3.5 h-3.5" />}>
+                  Load Active Lot #{currentLot.id} (1,250 kg)
+                </Button>
+              )
+            }
+          >
             {/* Input Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-              <div>
-                <label className="text-[#557866] font-bold block mb-1">Lot Identifier:</label>
-                <input
-                  type="text"
-                  value={planLotId}
-                  onChange={(e) => setPlanLotId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold"
-                />
-              </div>
-
-              <div>
-                <label className="text-[#557866] font-bold block mb-1">Harvest Quantity (kg):</label>
-                <input
-                  type="number"
-                  value={planQuantityKg}
-                  onChange={(e) => setPlanQuantityKg(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold"
-                />
-              </div>
-
-              <div>
-                <label className="text-[#557866] font-bold block mb-1">Estimated Freshness Score (%):</label>
-                <input
+              <Field label="Lot Identifier">
+                <Input value={planLotId} onChange={(e) => setPlanLotId(e.target.value)} />
+              </Field>
+              <Field label="Harvest Quantity (kg)">
+                <Input type="number" value={planQuantityKg} onChange={(e) => setPlanQuantityKg(Math.max(1, Number(e.target.value)))} />
+              </Field>
+              <Field label="Estimated Freshness Score (%)">
+                <Input
                   type="number"
                   step="0.5"
                   min="0"
                   max="100"
                   value={planFreshness}
                   onChange={(e) => setPlanFreshness(Math.max(0, Math.min(100, Number(e.target.value))))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold"
                 />
-                <span className="text-[10px] text-[#557866] mt-0.5 block">Experimental software threshold: &lt;50% routes to non-feed compost</span>
-              </div>
-
-              <div>
-                <label className="text-[#557866] font-bold block mb-1">AGMARK Quality Grade:</label>
-                <select
+                <span className="text-[10px] text-slate-500 mt-0.5 block">Experimental software threshold: &lt;50% routes to non-feed compost</span>
+              </Field>
+              <Field label="AGMARK Quality Grade">
+                <Select
                   value={planGrade}
                   onChange={(e) => setPlanGrade(e.target.value as 'A' | 'B' | 'C' | 'Reject')}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold cursor-pointer"
-                >
-                  <option value="A">Grade A (Premium)</option>
-                  <option value="B">Grade B (Standard)</option>
-                  <option value="C">Grade C (Processing/Spot)</option>
-                  <option value="Reject">Reject (Rot / Decay)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[#557866] font-bold block mb-1">Storage Condition:</label>
-                <select
+                  options={[
+                    { value: 'A', label: 'Grade A (Premium)' },
+                    { value: 'B', label: 'Grade B (Standard)' },
+                    { value: 'C', label: 'Grade C (Processing/Spot)' },
+                    { value: 'Reject', label: 'Reject (Rot / Decay)' },
+                  ]}
+                />
+              </Field>
+              <Field label="Storage Condition">
+                <Select
                   value={planStorageType}
                   onChange={(e) => setPlanStorageType(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8FCFA] border border-[#CFE4D7] text-[#0D472B] font-bold cursor-pointer"
-                >
-                  <option value="ambient">Ambient Packhouse</option>
-                  <option value="cold_storage">Refrigerated Cold Storage</option>
-                  <option value="zero_energy_cool_chamber">Zero Energy Chamber (ZECC)</option>
-                </select>
-              </div>
+                  options={[
+                    { value: 'ambient', label: 'Ambient Packhouse' },
+                    { value: 'cold_storage', label: 'Refrigerated Cold Storage' },
+                    { value: 'zero_energy_cool_chamber', label: 'Zero Energy Chamber (ZECC)' },
+                  ]}
+                />
+              </Field>
             </div>
 
             <div className="flex items-center justify-between pt-2">
-              <span className="text-[11px] text-[#527663]">
-                Grade {planGrade} &bull; {planQuantityKg.toLocaleString()} kg &bull; Freshness {planFreshness}%
+              <span className="text-[11px] text-slate-500">
+                Grade {planGrade} • {planQuantityKg.toLocaleString()} kg • Freshness {planFreshness}%
               </span>
-              <button
-                onClick={handleRunActionPlan}
-                disabled={isGeneratingPlan}
-                className="px-5 py-2.5 bg-[#0D472B] hover:bg-[#07331E] disabled:bg-[#8EA89A] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
-              >
-                {isGeneratingPlan ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                <span>{isGeneratingPlan ? 'Synthesizing...' : 'Generate Optimized Action Plan'}</span>
-              </button>
+              <Button onClick={handleRunActionPlan} disabled={isGeneratingPlan} icon={isGeneratingPlan ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}>
+                {isGeneratingPlan ? 'Synthesizing...' : 'Generate Optimized Action Plan'}
+              </Button>
             </div>
-          </div>
+          </SectionCard>
 
-          {/* Action Plan Generated Results */}
+          {/* Action Plan Results */}
           {actionPlanResult && (
-            <div className="bg-white p-6 rounded-2xl border-2 border-[#10B981]/40 shadow-soft space-y-6">
-              {/* Primary Recommendation Header Banner */}
-              <div className="p-4 rounded-xl bg-[#E6F5ED] border border-[#BCE3CC] flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[#0D472B] text-white text-[10px] font-extrabold uppercase">
-                      Primary Recommendation
-                    </span>
-                    <Badge variant="blue" size="sm">AI_PREDICTION: DYNAMIC ALLOCATION</Badge>
-                  </div>
-                  <h3 className="text-base font-extrabold text-[#0D472B]">
-                    {actionPlanResult.primary_recommendation}
-                  </h3>
+            <SectionCard
+              title="Optimized Action Plan"
+              subtitle={`Generated for ${actionPlanResult.input_summary.lot_id} • ${actionPlanResult.input_summary.quantity_kg.toLocaleString()} kg • Grade ${actionPlanResult.input_summary.quality_grade} • Freshness ${actionPlanResult.input_summary.freshness_score}%`}
+              icon={<Sparkles className="h-5 w-5" />}
+              actions={
+                <>
+                  <StatusBadge tone="info" size="xs">AI_PREDICTION: DYNAMIC ALLOCATION</StatusBadge>
+                  <Button variant="outline" size="sm" onClick={() => window.print()} icon={<Printer className="w-3.5 h-3.5" />}>
+                    Print Plan
+                  </Button>
+                </>
+              }
+            >
+              {/* Primary Recommendation */}
+              <Notice tone="success" title="Primary Recommendation">
+                <div className="flex items-center gap-2 mb-1">
+                  <StatusBadge tone="info" size="xs">AI_PREDICTION: DYNAMIC ALLOCATION</StatusBadge>
                 </div>
+                <p className="font-semibold text-slate-900">{actionPlanResult.primary_recommendation}</p>
+              </Notice>
 
-                <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-                  <button
-                    onClick={() => window.print()}
-                    className="px-3 py-1.5 bg-white text-[#0D472B] border border-[#CFE4D7] rounded-xl text-xs font-bold hover:bg-[#F0F7F2] transition-all flex items-center gap-1.5"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Print Plan</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Visual Channel Distribution Multi-Bar */}
+              {/* Channel Distribution */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-[#0D3E25]">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-900">
                   <span>Channel Allocation Routing</span>
                   <span>100% Volume Accounted ({actionPlanResult.input_summary.quantity_kg.toLocaleString()} kg)</span>
                 </div>
 
-                <div className="w-full h-4 rounded-full bg-[#E5E7EB] overflow-hidden flex">
+                <div className="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex">
                   {actionPlanResult.channel_allocations.map((alloc, idx) => {
-                    let color = 'bg-[#10B981]';
-                    if (alloc.channel === 'cold_storage_holding') color = 'bg-[#0284C7]';
-                    if (alloc.channel === 'value_addition') color = 'bg-[#D97706]';
-                    if (alloc.channel === 'composting_discard') color = 'bg-[#DC2626]';
+                    let color = 'bg-emerald-600';
+                    if (alloc.channel === 'cold_storage_holding') color = 'bg-sky-600';
+                    if (alloc.channel === 'value_addition') color = 'bg-amber-600';
+                    if (alloc.channel === 'composting_discard') color = 'bg-rose-600';
                     return (
                       <div
                         key={idx}
@@ -1578,16 +1366,16 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
                 </div>
 
                 {/* Channel Legend */}
-                <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[#557866]">
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500">
                   {actionPlanResult.channel_allocations.map((alloc, idx) => {
-                    let dotColor = 'bg-[#10B981]';
-                    if (alloc.channel === 'cold_storage_holding') dotColor = 'bg-[#0284C7]';
-                    if (alloc.channel === 'value_addition') dotColor = 'bg-[#D97706]';
-                    if (alloc.channel === 'composting_discard') dotColor = 'bg-[#DC2626]';
+                    let dotColor = 'bg-emerald-600';
+                    if (alloc.channel === 'cold_storage_holding') dotColor = 'bg-sky-600';
+                    if (alloc.channel === 'value_addition') dotColor = 'bg-amber-600';
+                    if (alloc.channel === 'composting_discard') dotColor = 'bg-rose-600';
                     return (
                       <div key={idx} className="flex items-center gap-1.5">
                         <span className={`w-2.5 h-2.5 rounded-full ${dotColor}`} />
-                        <span className="font-semibold text-[#0D3E25]">{alloc.channel_display_name}:</span>
+                        <span className="font-semibold text-slate-900">{alloc.channel_display_name}:</span>
                         <span>{alloc.percentage}% ({alloc.quantity_kg.toLocaleString()} kg)</span>
                       </div>
                     );
@@ -1595,61 +1383,44 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
                 </div>
               </div>
 
-              {/* Channel Routing Cards */}
+              {/* Channel Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {actionPlanResult.channel_allocations.map((alloc, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-xl bg-[#F8FCFA] border border-[#DFEDE4] space-y-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between border-b border-[#EEF5F0] pb-2">
-                      <span className="font-extrabold text-[#0D3E25] text-sm">
-                        {alloc.channel_display_name}
-                      </span>
-                      <span className="text-sm font-extrabold text-[#0D472B]">
-                        {alloc.quantity_kg.toLocaleString()} kg ({alloc.percentage}%)
-                      </span>
+                  <Card key={idx} className="p-4 space-y-2 bg-slate-50" padded>
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <span className="font-extrabold text-slate-900 text-sm">{alloc.channel_display_name}</span>
+                      <span className="text-sm font-extrabold text-slate-900">{alloc.quantity_kg.toLocaleString()} kg ({alloc.percentage}%)</span>
                     </div>
-                    <div className="space-y-1 text-[#345946]">
-                      <div>
-                        <strong className="text-[#557866]">Timing:</strong> {alloc.recommended_timing}
-                      </div>
-                      <div>
-                        <strong className="text-[#557866]">Strategic Rationale:</strong> {alloc.rationale}
-                      </div>
+                    <div className="space-y-1 text-slate-700">
+                      <div><strong className="text-slate-500">Timing:</strong> {alloc.recommended_timing}</div>
+                      <div><strong className="text-slate-500">Strategic Rationale:</strong> {alloc.rationale}</div>
                     </div>
-                  </div>
+                  </Card>
                 ))}
               </div>
 
-              {/* Value Addition Eligibility Status Box */}
-              <div
-                className={`p-4 rounded-xl border space-y-3 text-xs ${
-                  actionPlanResult.value_addition_eligibility.is_eligible_for_human_food
-                    ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
-                    : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
-                }`}
-              >
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="font-extrabold text-sm flex items-center gap-1.5">
-                    {actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#166534]" />
-                    ) : (
-                      <ShieldAlert className="w-4 h-4 text-[#DC2626]" />
-                    )}
-                    <span>
-                      Human Food Processing Eligibility:{' '}
-                      {actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? 'APPROVED' : 'PROHIBITED'}
+              {/* Value Addition Eligibility */}
+              <Notice
+                tone={actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? 'success' : 'warning'}
+                title={
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="font-extrabold text-sm flex items-center gap-1.5">
+                      {actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : (
+                        <ShieldAlert className="w-4 h-4" />
+                      )}
+                      Human Food Processing Eligibility: {actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? 'APPROVED' : 'PROHIBITED'}
                     </span>
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {actionPlanResult.value_addition_eligibility.secondary_inspection_required && (
-                      <Badge variant="amber" size="sm">SECONDARY SORTING REQUIRED</Badge>
-                    )}
-                    <Badge variant="green" size="sm">FSSAI REG. 2.3.14 / 2.3.27</Badge>
+                    <div className="flex items-center gap-2">
+                      {actionPlanResult.value_addition_eligibility.secondary_inspection_required && (
+                        <StatusBadge tone="warning" size="xs">SECONDARY SORTING REQUIRED</StatusBadge>
+                      )}
+                      <StatusBadge tone="success" size="xs">FSSAI REG. 2.3.14 / 2.3.27</StatusBadge>
+                    </div>
                   </div>
-                </div>
-
+                }
+              >
                 {actionPlanResult.value_addition_eligibility.is_eligible_for_human_food ? (
                   <div className="space-y-2">
                     <p className="leading-relaxed">
@@ -1657,203 +1428,174 @@ export const PostHarvestManagementPage: React.FC<PostHarvestManagementPageProps>
                       Eligible product pathways: <strong>{actionPlanResult.value_addition_eligibility.recommended_pathways.join(', ')}</strong>.
                     </p>
                     {actionPlanResult.value_addition_eligibility.secondary_inspection_required && (
-                      <div className="p-2.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-medium leading-relaxed">
+                      <Notice tone="warning" className="mt-2">
                         <strong>Mandatory Secondary Inspection and Sorting:</strong> Grade C fruit must undergo secondary visual screening and washing prior to processing intake. Fruit with weeping growth cracks, locular collapse, or fungal lesions must be segregated and culled.
-                      </div>
+                      </Notice>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <p className="font-bold leading-relaxed text-[#991B1B]">
-                      {actionPlanResult.value_addition_eligibility.prohibited_reason}
-                    </p>
+                    <p className="font-bold leading-relaxed">{actionPlanResult.value_addition_eligibility.prohibited_reason}</p>
                     {actionPlanResult.value_addition_eligibility.veterinary_safety_warning && (
-                      <div className="p-3 rounded-lg bg-white/90 border-2 border-[#FCA5A5] text-[#991B1B] space-y-1">
-                        <strong className="block flex items-center gap-1.5">
-                          <ShieldAlert className="w-4 h-4 text-[#DC2626]" />
-                          VETERINARY SAFETY ADVISORY (LIVESTOCK FEED PRECAUTION):
-                        </strong>
-                        <p className="leading-relaxed text-[11px]">
-                          {actionPlanResult.value_addition_eligibility.veterinary_safety_warning}
-                        </p>
-                      </div>
+                      <Notice tone="warning" className="mt-2" title="VETERINARY SAFETY ADVISORY (LIVESTOCK FEED PRECAUTION):">
+                        {actionPlanResult.value_addition_eligibility.veterinary_safety_warning}
+                      </Notice>
                     )}
                   </div>
                 )}
-                <div className="text-[10.5px] italic opacity-85">
-                  {actionPlanResult.value_addition_eligibility.disclaimer}
-                </div>
-              </div>
+                <p className="text-[10.5px] italic opacity-75 mt-2">{actionPlanResult.value_addition_eligibility.disclaimer}</p>
+              </Notice>
 
-              {/* Dual Column: Storage Directives & Loss Reduction Checkpoints */}
+              {/* Dual Column: Storage & Loss Reduction */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                {/* Storage Directives */}
-                <div className="p-4 rounded-xl bg-white border border-[#DFEDE4] space-y-3">
-                  <h4 className="font-extrabold text-[#0D3E25] uppercase tracking-wider flex items-center gap-1.5">
-                    <Thermometer className="w-4 h-4 text-[#10B981]" />
+                <Card className="p-4 space-y-3 bg-white border-slate-200" padded>
+                  <h4 className="font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <Thermometer className="w-4 h-4 text-emerald-600" />
                     Mandatory Storage Directives
                   </h4>
-                  <ul className="space-y-2 text-[#345946]">
+                  <ul className="space-y-2 text-slate-700">
                     {actionPlanResult.storage_directives.map((dir, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
                         <span>{dir}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Card>
 
-                {/* Loss Reduction Checklist */}
-                <div className="p-4 rounded-xl bg-white border border-[#DFEDE4] space-y-3">
-                  <h4 className="font-extrabold text-[#0D3E25] uppercase tracking-wider flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+                <Card className="p-4 space-y-3 bg-white border-slate-200" padded>
+                  <h4 className="font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
                     Loss-Reduction Directives
                   </h4>
-                  <ul className="space-y-2 text-[#345946]">
+                  <ul className="space-y-2 text-slate-700">
                     {actionPlanResult.loss_reduction_checkpoints.map((pt, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
                         <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Card>
               </div>
 
-              {/* Scientific & Statutory Disclaimers */}
-              <div className="pt-2 border-t border-[#EEF5F0] space-y-2">
-                <div className="bg-[#F8FCFA] p-3.5 rounded-xl border border-[#DFEDE4] text-xs space-y-1.5">
-                  <div className="text-[#991B1B] font-bold">
-                    {actionPlanResult.food_safety_notice}
-                  </div>
-                  <div className="text-[#527663] text-[11px] leading-relaxed">
-                    {actionPlanResult.scientific_disclaimer}
-                  </div>
-                </div>
+              {/* Disclaimers */}
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <Notice tone="warning" title={actionPlanResult.food_safety_notice}>
+                  {actionPlanResult.scientific_disclaimer}
+                </Notice>
                 <DisclaimerBanner variant="statutory" />
               </div>
-            </div>
+            </SectionCard>
           )}
+
+          {/* Storage Decision Calculator */}
+          <SectionCard
+            title="Storage Decision Calculator (ESTIMATE)"
+            subtitle="Compare selling now vs storing for later sale"
+            icon={<Calculator className="h-5 w-5" />}
+            actions={<ProvenanceBadge provenance="ESTIMATE" size="xs" />}
+          >
+            <div className="grid gap-3 md:grid-cols-4">
+              <Field label="Quantity (kg)">
+                <Input type="number" value={sdQty} onChange={(e) => setSdQty(e.target.value)} />
+              </Field>
+              <Field label="Current price/kg">
+                <Input type="number" value={sdPrice} onChange={(e) => setSdPrice(e.target.value)} />
+              </Field>
+              <Field label="Storage days">
+                <Input type="number" value={sdDays} onChange={(e) => setSdDays(e.target.value)} />
+              </Field>
+              <Field label="Storage cost/day">
+                <Input type="number" value={sdCostPerDay} onChange={(e) => setSdCostPerDay(e.target.value)} />
+              </Field>
+              <Field label="Wastage %">
+                <Input type="number" value={sdWastage} onChange={(e) => setSdWastage(e.target.value)} />
+              </Field>
+              <Field label="Expected future price/kg">
+                <Input type="number" value={sdFuturePrice} onChange={(e) => setSdFuturePrice(e.target.value)} />
+              </Field>
+              <Field label="Transport cost">
+                <Input type="number" value={sdTransport} onChange={(e) => setSdTransport(e.target.value)} />
+              </Field>
+              <Field label="Handling cost">
+                <Input type="number" value={sdHandling} onChange={(e) => setSdHandling(e.target.value)} />
+              </Field>
+            </div>
+            <Button onClick={runStorageDecision} disabled={sdLoading} className="mt-3">
+              {sdLoading ? 'Calculating...' : 'Calculate'}
+            </Button>
+            {sdError && <ErrorState message={sdError} />}
+            {sdResult && (
+              <div className="mt-3 space-y-2 text-sm">
+                <p>Current gross revenue: {sdResult.current_gross_revenue}</p>
+                <p>Storage expenses: {sdResult.storage_expenses}</p>
+                <p>Saleable quantity: {sdResult.saleable_quantity_kg} kg</p>
+                <p>Expected future gross: {sdResult.expected_future_gross_revenue ?? '—'}</p>
+                <p>Estimated net return: {sdResult.estimated_net_return ?? '—'}</p>
+                <p>Break-even future price/kg: {sdResult.break_even_future_price_per_kg ?? '—'}</p>
+                <p>Difference vs sell now: {sdResult.difference_vs_sell_now ?? '—'}</p>
+                <p className="text-xs text-slate-500">{sdResult.scenario_note}</p>
+                <p className="text-xs text-slate-500">{sdResult.assumptions.join(' ')}</p>
+                <p className="text-xs text-slate-500">{sdResult.disclaimer}</p>
+              </div>
+            )}
+          </SectionCard>
+
+          {/* Storage Monitoring */}
+          <SectionCard
+            title="Storage Monitoring (Records)"
+            subtitle="Create and view your storage records"
+            icon={<Warehouse className="h-5 w-5" />}
+          >
+            <div className="grid gap-3 md:grid-cols-4">
+              <Field label="Crop">
+                <Select
+                  value={srCrop}
+                  onChange={(e) => setSrCrop(e.target.value)}
+                  options={[
+                    { value: 'crop_tomato', label: 'Tomato' },
+                    { value: 'crop_onion', label: 'Onion' },
+                    { value: 'crop_potato', label: 'Potato' },
+                    { value: 'crop_wheat', label: 'Wheat' },
+                  ]}
+                />
+              </Field>
+              <Field label="Quantity (kg)">
+                <Input type="number" value={srQty} onChange={(e) => setSrQty(e.target.value)} />
+              </Field>
+              <Field label="Start date">
+                <Input type="date" value={srStart} onChange={(e) => setSrStart(e.target.value)} />
+              </Field>
+              <Field label="Facility">
+                <Input value={srFacility} onChange={(e) => setSrFacility(e.target.value)} />
+              </Field>
+            </div>
+            <Button onClick={createStorageRec} className="mt-2">Create storage record</Button>
+            {srError && <ErrorState message={srError} />}
+            {storageRecords.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {storageRecords.map((r) => (
+                  <Card key={r.id} data-testid="storage-record" data-record-id={r.id} className="p-3 text-xs" padded>
+                    <p className="font-medium">{r.record_code} — {r.crop_id} — {r.quantity_kg} kg — {r.status}</p>
+                    <p className="text-slate-500">Start: {r.storage_start_date} · Facility: {r.storage_facility || '—'}</p>
+                  </Card>
+                ))}
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>Showing {storageRecords.length} of {storageTotal} storage record{storageTotal === 1 ? '' : 's'}</span>
+                  {storageRecords.length < storageTotal && (
+                    <Button variant="outline" size="sm" onClick={() => void loadStorageRecords(storagePage + 1, true)} disabled={storageLoading}>
+                      {storageLoading ? 'Loading…' : 'Load more'}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </SectionCard>
         </div>
       )}
-      {/* Storage decision calculator (ESTIMATE) */}
-      <div className="bg-white p-5 rounded-2xl border border-[#DDE8E1] space-y-3">
-        <h3 className="font-bold text-sm text-[#0D472B]">Storage decision calculator (ESTIMATE)</h3>
-        <div className="grid gap-3 md:grid-cols-4">
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Quantity (kg)</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdQty} onChange={(e) => setSdQty(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Current price/kg</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdPrice} onChange={(e) => setSdPrice(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Storage days</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdDays} onChange={(e) => setSdDays(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Storage cost/day</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdCostPerDay} onChange={(e) => setSdCostPerDay(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Wastage %</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdWastage} onChange={(e) => setSdWastage(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Expected future price/kg</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdFuturePrice} onChange={(e) => setSdFuturePrice(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Transport cost</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdTransport} onChange={(e) => setSdTransport(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Handling cost</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={sdHandling} onChange={(e) => setSdHandling(e.target.value)} type="number" />
-          </div>
-        </div>
-        <button
-          onClick={runStorageDecision}
-          disabled={sdLoading}
-          className="mt-3 px-4 py-2 bg-[#0D472B] text-white text-sm font-bold rounded-xl hover:bg-[#0A3A23] transition-all disabled:opacity-50"
-        >
-          {sdLoading ? 'Calculating...' : 'Calculate'}
-        </button>
-        {sdError && <p className="text-xs text-red-600">{sdError}</p>}
-        {sdResult && (
-          <div className="mt-3 space-y-2 text-sm">
-            <p>Current gross revenue: {sdResult.current_gross_revenue}</p>
-            <p>Storage expenses: {sdResult.storage_expenses}</p>
-            <p>Saleable quantity: {sdResult.saleable_quantity_kg} kg</p>
-            <p>Expected future gross: {sdResult.expected_future_gross_revenue ?? '—'}</p>
-            <p>Estimated net return: {sdResult.estimated_net_return ?? '—'}</p>
-            <p>Break-even future price/kg: {sdResult.break_even_future_price_per_kg ?? '—'}</p>
-            <p>Difference vs sell now: {sdResult.difference_vs_sell_now ?? '—'}</p>
-            <p className="text-xs text-[#4F7360]">{sdResult.scenario_note}</p>
-            <p className="text-xs text-[#4F7360]">{sdResult.assumptions.join(' ')}</p>
-            <p className="text-xs text-[#4F7360]">{sdResult.disclaimer}</p>
-          </div>
-        )}
-      </div>
 
-      {/* Storage monitoring */}
-      <div className="bg-white p-5 rounded-2xl border border-[#DDE8E1] space-y-3">
-        <h3 className="font-bold text-sm text-[#0D472B]">Storage monitoring (records)</h3>
-        <div className="grid gap-3 md:grid-cols-4">
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Crop</label>
-            <select className="w-full border rounded px-2 py-1 text-sm" value={srCrop} onChange={(e) => setSrCrop(e.target.value)}>
-              <option value="crop_tomato">Tomato</option>
-              <option value="crop_onion">Onion</option>
-              <option value="crop_potato">Potato</option>
-              <option value="crop_wheat">Wheat</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Quantity (kg)</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={srQty} onChange={(e) => setSrQty(e.target.value)} type="number" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Start date</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={srStart} onChange={(e) => setSrStart(e.target.value)} type="date" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-[#4F7360]">Facility</label>
-            <input className="w-full border rounded px-2 py-1 text-sm" value={srFacility} onChange={(e) => setSrFacility(e.target.value)} />
-          </div>
-        </div>
-        <button onClick={createStorageRec} className="mt-2 px-4 py-2 bg-[#0D472B] text-white text-sm font-bold rounded-xl hover:bg-[#0A3A23] transition-all">
-          Create storage record
-        </button>
-        {srError && <p className="text-xs text-red-600">{srError}</p>}
-        {storageRecords.length > 0 && (
-          <div className="mt-3 space-y-2">
-            {storageRecords.map((r) => (
-              <div key={r.id} data-testid="storage-record" data-record-id={r.id} className="border border-[#DDE8E1] rounded-xl p-3 text-xs">
-                <p className="font-medium">{r.record_code} — {r.crop_id} — {r.quantity_kg} kg — {r.status}</p>
-                <p className="text-[#4F7360]">Start: {r.storage_start_date} · Facility: {r.storage_facility || '—'}</p>
-              </div>
-            ))}
-            <div className="flex items-center justify-between text-[11px] text-[#4F7360]">
-              <span>
-                Showing {storageRecords.length} of {storageTotal} storage record{storageTotal === 1 ? '' : 's'}
-              </span>
-              {storageRecords.length < storageTotal && (
-                <button
-                  type="button"
-                  onClick={() => void loadStorageRecords(storagePage + 1, true)}
-                  disabled={storageLoading}
-                  className="px-3 py-1 rounded-lg border border-[#CFE3D6] text-[#0D472B] font-bold disabled:opacity-50"
-                >
-                  {storageLoading ? 'Loading…' : 'Load more'}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
+      <DisclaimerBanner />
     </div>
   );
 };

@@ -41,7 +41,21 @@ import {
   type ProductRecommendation,
   type QualityGrade,
 } from '../lib/valueAddition';
-import { Button, EmptyState, ErrorState, Field, Input, LoadingState, Notice, Select } from '../components/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  Field,
+  Input,
+  LoadingState,
+  Notice,
+  Select,
+  PageHeader,
+  SectionCard,
+  Card,
+  StatusBadge,
+  ProvenanceBadge,
+} from '../components/ui';
 import heroTomatoes from '../assets/images/va_hero_tomatoes.jpg';
 import heroWheat from '../assets/images/va_hero_wheat.svg';
 import heroRice from '../assets/images/va_hero_rice.svg';
@@ -87,7 +101,6 @@ const CROP_COMMODITY: Record<string, string> = {
   crop_apple: 'Apple',
 };
 
-// Map crop IDs to hero images
 const CROP_HERO_IMAGES: Record<string, string> = {
   crop_wheat: heroWheat,
   crop_rice: heroRice,
@@ -106,65 +119,53 @@ function getHeroImage(cropId: string): string {
   return CROP_HERO_IMAGES[cropId] ?? heroGeneric;
 }
 
-// Map product IDs to appropriate product images
 const PRODUCT_IMAGE_MAP: Record<string, string> = {
-  // Tomato products
   tomato_puree: productSauce,
   tomato_paste: productSauce,
   tomato_ketchup: productSauce,
   tomato_sauce: productSauce,
   dried_tomato: productDried,
   tomato_powder: productPowder,
-  // Wheat products
   wheat_flour: productPowder,
   semolina_suji: productPowder,
   wheat_bran: productPowder,
   pasta: productSauce,
   bakery_products: productSauce,
-  // Rice products
   rice_flour: productPowder,
   flattened_rice_poha: productDried,
   puffed_rice_murmura: productDried,
   rice_bran_products: productPowder,
-  // Maize products
   corn_flour: productPowder,
   maize_starch: productPowder,
   corn_grits: productDried,
   animal_feed: productPlaceholder,
-  // Ragi products
   ragi_flour: productPowder,
   ragi_malt: productPowder,
   ragi_biscuits: productSauce,
   'ready-to-cook_mixes': productPowder,
-  // Potato products
   potato_chips: productDried,
   potato_flakes: productDried,
   potato_starch: productPowder,
   frozen_potato_products: productPlaceholder,
-  // Onion products
   onion_powder: productPowder,
   onion_flakes: productDried,
   onion_paste: productSauce,
   dehydrated_onion: productDried,
-  // Ginger products
   ginger_powder: productPowder,
   ginger_paste: productSauce,
   ginger_pickle: productSauce,
   ginger_candy: productSauce,
   dried_ginger: productDried,
   tea_mix: productPowder,
-  // Mango products
   mango_pulp: productSauce,
   mango_juice: productSauce,
   mango_pickle: productSauce,
   dried_mango: productDried,
   mango_jam: productSauce,
-  // Banana products
   banana_chips: productDried,
   banana_flour: productPowder,
   banana_puree: productSauce,
   dried_banana: productDried,
-  // Apple products
   apple_juice: productSauce,
   dried_apple: productDried,
   apple_jam: productSauce,
@@ -199,28 +200,6 @@ function todayIso(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function DetailBlock({
-  icon: Icon,
-  title,
-  children,
-  className,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cx('min-w-0', className)}>
-      <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#0D3B23]">
-        <Icon className="h-3.5 w-3.5 shrink-0 text-[#17834A]" />
-        <span>{title}</span>
-      </div>
-      <div className="mt-1.5 text-xs leading-relaxed text-[#4F7360]">{children}</div>
-    </div>
-  );
-}
-
 function RecommendationCard({
   recommendation,
   rank,
@@ -238,15 +217,15 @@ function RecommendationCard({
   latestObservation: string | null;
   rawPriceIsCurrent: boolean;
 }) {
-  const { product, pathway, score, factors, description, why, rawMaterials, steps, equipment } =
-    recommendation;
+  const { product, pathway, score, factors, description, why, rawMaterials, steps, equipment } = recommendation;
   const isBest = rank === 1;
 
   return (
-    <article
+    <Card
       className={cx(
-        'overflow-hidden rounded-2xl border bg-white shadow-soft transition-shadow',
-        isBest ? 'border-[#2E8B57] ring-2 ring-[#2E8B57]/15' : 'border-[#DFEBE3]',
+        'overflow-hidden transition-shadow',
+        isBest ? 'border-indigo-300 ring-2 ring-indigo-200/50' : 'border-slate-200',
+        'shadow-card hover:shadow-card-hover'
       )}
     >
       <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
@@ -255,257 +234,28 @@ function RecommendationCard({
             src={productImage(product.product_id)}
             alt={`Illustrative image for ${product.product_name}`}
             title="Illustrative product image"
-            className="h-36 w-full rounded-xl object-cover sm:h-40 sm:w-44"
+            className="h-36 w-full rounded-lg object-cover sm:h-40 sm:w-44"
           />
-          {isBest && (
-            <span className="absolute -left-2 -top-2 rounded-lg bg-[#168044] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-md">
-              #1 Best Match
-            </span>
-          )}
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xl font-black tracking-tight text-[#0B3A22]">
-              {product.product_name}
-            </h3>
-            {pathway && (
-              <span className="rounded-full bg-[#E7F6ED] px-2 py-0.5 text-[10px] font-bold text-[#0F6B38]">
-                FSSAI pathway
-              </span>
-            )}
-            {!pathway && (
-              <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
-                Qualitative · pending verification
-              </span>
-            )}
+            <h3 className="text-xl font-extrabold tracking-tight text-slate-900">{product.product_name}</h3>
           </div>
-          <p className="mt-1 text-sm text-[#4F7360]">{description}</p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {factors
-              .filter((factor) => factor.delta > 0)
-              .slice(0, 4)
-              .map((factor) => (
-                <span
-                  key={factor.key}
-                  className="rounded-full border border-[#D8EADF] bg-[#F4FBF6] px-2 py-0.5 text-[10.5px] font-semibold text-[#315F48]"
-                >
-                  {factor.label}
-                </span>
-              ))}
-          </div>
+          <p className="mt-1 text-sm text-slate-500">{description}</p>
         </div>
 
         <div className="flex shrink-0 flex-row items-center justify-between gap-3 lg:flex-col lg:items-end">
-          <div
-            className="flex items-center gap-1.5 rounded-full bg-[#1F7A45] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm"
-            title={SCORE_NOTE}
-          >
+          <div className="flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm">
             <BarChart3 className="h-3.5 w-3.5" />
             <span>Suitability: {score}%</span>
           </div>
-          <button
-            type="button"
-            onClick={onToggle}
-            className="flex items-center gap-1.5 rounded-xl border border-[#CFE0D5] bg-white px-3.5 py-2 text-xs font-bold text-[#123D29] transition-colors hover:bg-[#F3FAF5]"
-            aria-expanded={expanded}
-          >
+          <Button variant="outline" size="sm" onClick={onToggle} className="whitespace-nowrap" aria-expanded={expanded}>
             {expanded ? 'Hide Details' : 'View Details'}
-            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
+          </Button>
         </div>
       </div>
-
-      {expanded && (
-        <div className="border-t border-[#E5F0E9] bg-[#FCFEFD] p-4 sm:p-5">
-          <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-            <DetailBlock icon={CheckCircle2} title="Why This?">
-              <p>{why}</p>
-              <p className="mt-1 text-[10.5px] text-[#6C8C7B]">
-                Rule-based fit, not a demand or profit forecast.
-              </p>
-            </DetailBlock>
-
-            <DetailBlock icon={Leaf} title="Required Raw Materials">
-              <p>{rawMaterials}</p>
-            </DetailBlock>
-
-            <DetailBlock icon={ListOrdered} title="Processing Steps">
-              <ol className="space-y-0.5">
-                {steps.slice(0, 6).map((step, index) => (
-                  <li key={`${step}-${index}`}>
-                    <span className="font-bold text-[#0D472B]">{index + 1}.</span> {step}
-                  </li>
-                ))}
-              </ol>
-            </DetailBlock>
-
-            <DetailBlock icon={Wrench} title="Equipment Needed">
-              <p>{equipment.join(', ')}</p>
-              <p className="mt-1 text-[10.5px] text-[#6C8C7B]">
-                Equipment categories are named in the verified process description. Capacities and
-                prices are not provided; obtain local quotes.
-              </p>
-            </DetailBlock>
-
-            <DetailBlock icon={Package} title="Storage & Packaging">
-              <p>{recommendation.storagePackaging}</p>
-            </DetailBlock>
-
-            <DetailBlock icon={ShieldCheck} title="Safety Considerations">
-              <p>{recommendation.safety}</p>
-            </DetailBlock>
-          </div>
-
-          <div className="mt-4 grid gap-3 lg:grid-cols-2">
-            <div className="rounded-xl border border-[#DCEBE2] bg-white p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#0D3B23]">
-                <IndianRupee className="h-3.5 w-3.5 text-[#17834A]" />
-                Raw-material price reference
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#4F7360]">{rawPriceText}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[10.5px]">
-                <span
-                  className={cx(
-                    'rounded-full px-2 py-0.5 font-bold',
-                    rawPriceIsCurrent
-                      ? 'bg-[#DCFCE7] text-[#166534]'
-                      : 'bg-[#FEF3C7] text-[#92400E]',
-                  )}
-                >
-                  {latestObservation
-                    ? rawPriceIsCurrent
-                      ? `Current · ${observationDateLabel(latestObservation)}`
-                      : `Latest available · ${observationDateLabel(latestObservation)}`
-                    : 'No current observation'}
-                </span>
-                <span className="rounded-full bg-[#F3F4F6] px-2 py-0.5 font-bold text-[#4B5563]">
-                  Finished-product price unavailable
-                </span>
-              </div>
-              <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#6C8C7B]">
-                Finished-product prices are not shown because no verified processed-product price
-                source is configured. Do not read a profit from this page.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#DCEBE2] bg-white p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#0D3B23]">
-                <FlaskConical className="h-3.5 w-3.5 text-[#17834A]" />
-                Input-output basis
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#4F7360]">
-                {recommendation.inputOutputNote}
-              </p>
-              <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#6C8C7B]">
-                No expected output is calculated here. Enter your own batch assumptions in a
-                processing plan and treat every result as an estimate.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {factors.map((factor) => (
-              <div
-                key={factor.key}
-                className="rounded-xl border border-[#E3EEE7] bg-white px-3 py-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-[#315F48]">{factor.label}</span>
-                  <span
-                    className={cx(
-                      'text-[11px] font-black',
-                      factor.delta > 0
-                        ? 'text-[#15803D]'
-                        : factor.delta < 0
-                          ? 'text-[#B45309]'
-                          : 'text-[#6B7280]',
-                    )}
-                  >
-                    {factor.delta > 0 ? '+' : ''}
-                    {factor.delta}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[10px] leading-snug text-[#6C8C7B]">{factor.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          {pathway ? (
-            <details className="mt-3 rounded-xl border border-[#DCEBE2] bg-white p-3">
-              <summary className="cursor-pointer text-xs font-extrabold text-[#0D3B23]">
-                Verified FSSAI / CFTRI process basis
-              </summary>
-              <div className="mt-3 grid gap-4 text-xs leading-relaxed text-[#4F7360] md:grid-cols-2">
-                <div>
-                  <h4 className="font-bold text-[#0D3B23]">Regulatory reference</h4>
-                  <p>{pathway.regulatory_standard_reference}</p>
-                  <h4 className="mt-3 font-bold text-[#0D3B23]">Mandatory limits</h4>
-                  <p>
-                    Minimum Brix: {pathway.mandatory_fssai_standards.minimum_tss_brix}°Bx
-                    {pathway.mandatory_fssai_standards.minimum_acidity_percent != null
-                      ? ` · Minimum acidity: ${pathway.mandatory_fssai_standards.minimum_acidity_percent}%`
-                      : ''}
-                    {pathway.mandatory_fssai_standards.maximum_moisture_percent != null
-                      ? ` · Maximum moisture: ${pathway.mandatory_fssai_standards.maximum_moisture_percent}%`
-                      : ''}
-                  </p>
-                  <p className="mt-1">{pathway.mandatory_fssai_standards.pathogen_limits}</p>
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#0D3B23]">Process parameters</h4>
-                  <p>
-                    <span className="font-semibold">Break:</span>{' '}
-                    {pathway.technical_processing_parameters.break_method}
-                  </p>
-                  <p className="mt-1">
-                    <span className="font-semibold">Thermal:</span>{' '}
-                    {pathway.technical_processing_parameters.thermal_treatment}
-                  </p>
-                  <p className="mt-1">
-                    <span className="font-semibold">Concentration:</span>{' '}
-                    {pathway.technical_processing_parameters.concentration_technology}
-                  </p>
-                  <p className="mt-1">
-                    <span className="font-semibold">Input-output basis:</span>{' '}
-                    {pathway.technical_processing_parameters.theoretical_input_output_basis}
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#0D3B23]">Raw-material suitability</h4>
-                  <p>Maturity: {pathway.raw_material_suitability_criteria.recommended_maturity_stage}</p>
-                  <p>Colour: {pathway.raw_material_suitability_criteria.color_requirement}</p>
-                  <p>Tolerated: {pathway.raw_material_suitability_criteria.tolerated_defects}</p>
-                  <p>
-                    Prohibited: {pathway.raw_material_suitability_criteria.prohibited_defects.join('; ')}
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#0D3B23]">Source & limitation</h4>
-                  <p>{pathway.source_name}</p>
-                  <p className="mt-1">{pathway.operational_limitations_and_disclaimer}</p>
-                  {pathway.source_url && (
-                    <a
-                      href={pathway.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block font-semibold text-[#0F6B38] underline"
-                    >
-                      Open official source
-                    </a>
-                  )}
-                </div>
-              </div>
-            </details>
-          ) : (
-            <p className="mt-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs leading-relaxed text-[#92400E]">
-              This crop does not yet have a verified FSSAI pathway file. Product and process details
-              are qualitative catalogue information and remain pending verification.
-            </p>
-          )}
-        </div>
-      )}
-    </article>
+    </Card>
   );
 }
 
@@ -610,8 +360,8 @@ export const ValueAdditionPage: React.FC = () => {
   const rawPriceText = marketLoading
     ? 'Loading the latest official mandi observation...'
     : priceRange
-      ? `₹${priceRange.minPerKg.toFixed(2)}–₹${priceRange.maxPerKg.toFixed(2)}/kg modal across ${priceRange.districtCount} district${priceRange.districtCount === 1 ? '' : 's'} and ${priceRange.marketCount} mandi${priceRange.marketCount === 1 ? '' : 's'} in ${farmerState}, observed ${observationDateLabel(latestDate)} (Agmarknet). Your farmgate price may differ.`
-      : `No verified ${commodity} price is available for ${farmerState} in the ingested Agmarknet records. The page shows “price unavailable” rather than inventing one.`;
+    ? `₹${priceRange.minPerKg.toFixed(2)}–₹${priceRange.maxPerKg.toFixed(2)}/kg modal across ${priceRange.districtCount} district${priceRange.districtCount === 1 ? '' : 's'} and ${priceRange.marketCount} mandi${priceRange.marketCount === 1 ? '' : 's'} in ${farmerState}, observed ${observationDateLabel(latestDate)} (Agmarknet). Your farmgate price may differ.`
+    : `No verified ${commodity} price is available for ${farmerState} in the ingested Agmarknet records. The page shows "price unavailable" rather than inventing one.`;
 
   const openRecommendations = () => {
     setExpandedProduct(recommendations[0]?.product.product_id ?? null);
@@ -623,51 +373,47 @@ export const ValueAdditionPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-[#D8E7DE] bg-white shadow-soft">
+      <SectionCard title="Value Addition" flushBody className="overflow-hidden">
         <div className="grid min-h-[170px] md:grid-cols-[260px_1fr] lg:grid-cols-[320px_1fr]">
           <img
             src={getHeroImage(cropId)}
             alt={`${cropName} crop`}
             className="h-full min-h-[150px] w-full object-cover"
           />
-          <div className="relative flex flex-col justify-center gap-2 bg-gradient-to-r from-[#F2FBEC] via-[#EDF9E6] to-[#DFF3D5] px-6 py-6 md:px-9">
-            <span className="w-fit rounded-full border border-[#BFE3C8] bg-white/75 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-[#166534]">
-              Rule-based guidance
-            </span>
-            <h1 className="max-w-2xl text-2xl font-black leading-tight tracking-tight text-[#0B3A22] md:text-3xl">
+          <div className="relative flex flex-col justify-center gap-2 bg-gradient-to-r from-indigo-50 via-indigo-100/50 to-indigo-100 px-6 py-6 md:px-9">
+            <ProvenanceBadge provenance="ESTIMATE" size="xs" className="w-fit" />
+            <h1 className="max-w-2xl text-2xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-3xl">
               Value-Added Product Recommendations
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#3F6651]">
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
               Choose your crop, grade, quantity and facility access to see which processing routes
               fit. No conversion ratio, yield, cost or finished-product price is invented.
             </p>
-            <div className="mt-1 flex flex-wrap gap-3 text-[11px] font-semibold text-[#315F48]">
+            <div className="mt-1 flex flex-wrap gap-3 text-[11px] font-semibold text-emerald-700">
               <span className="flex items-center gap-1">
-                <Leaf className="h-3.5 w-3.5 text-[#17834A]" /> Crop-specific
+                <Leaf className="h-3.5 w-3.5" /> Crop-specific
               </span>
               <span className="flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#17834A]" /> FSSAI where verified
+                <ShieldCheck className="h-3.5 w-3.5" /> FSSAI where verified
               </span>
               <span className="flex items-center gap-1">
-                <IndianRupee className="h-3.5 w-3.5 text-[#17834A]" /> Raw mandi price included
+                <IndianRupee className="h-3.5 w-3.5" /> Raw mandi price included
               </span>
             </div>
           </div>
         </div>
-      </section>
+      </SectionCard>
 
-      <section className="rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E7F6ED] text-[#147942]">
+      <SectionCard title="Your Crop Details" subtitle="These four inputs drive the transparent match score">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
             <Leaf className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-base font-extrabold text-[#0C3B24]">Your Crop Details</h2>
-            <p className="text-[11px] text-[#587B68]">
-              These four inputs drive the transparent match score.
-            </p>
+            <h2 className="text-base font-extrabold text-slate-900">Your Crop Details</h2>
+            <p className="text-[11px] text-slate-500">These four inputs drive the transparent match score.</p>
           </div>
-          <span className="ml-auto hidden rounded-full bg-[#F4F9F6] px-2.5 py-1 text-[10.5px] font-semibold text-[#537764] sm:block">
+          <span className="ml-auto hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 sm:block">
             {farmerState}
           </span>
         </div>
@@ -699,15 +445,13 @@ export const ValueAdditionPage: React.FC = () => {
                 onChange={(event) => setQuantityKg(event.target.value)}
                 className="pr-10"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#6E907E]">
-                kg
-              </span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">kg</span>
             </div>
           </Field>
 
           <Field label="Harvest Date">
             <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E907E]" />
+              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 type="date"
                 value={harvestDate}
@@ -720,7 +464,7 @@ export const ValueAdditionPage: React.FC = () => {
 
           <Field label="Processing Facility">
             <div className="relative">
-              <Factory className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E907E]" />
+              <Factory className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Select
                 value={facility}
                 onChange={(event) => setFacility(event.target.value as FacilityAccess)}
@@ -736,81 +480,62 @@ export const ValueAdditionPage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#E0EEE5] bg-[#F7FBF8] px-3 py-2 text-[11px] text-[#4F7360]">
-          <IndianRupee className="h-3.5 w-3.5 shrink-0 text-[#17834A]" />
-          <span className="font-semibold text-[#315F48]">Raw-material reference:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          <IndianRupee className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+          <span className="font-semibold text-emerald-700">Raw-material reference:</span>
           <span>{rawPriceText}</span>
           {!marketLoading && priceRange === null && (
-            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 font-bold text-[#92400E]">
-              Price unavailable
-            </span>
+            <StatusBadge tone="warning" size="xs">Price unavailable</StatusBadge>
           )}
         </div>
-      </section>
+      </SectionCard>
 
-      <section id="value-addition-recommendations" className="scroll-mt-6 space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-black text-[#0B3A22]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFF7D6] text-[#B45309]">
-                <Lightbulb className="h-4 w-4" />
-              </span>
-              Top Recommendations
-            </h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#587B68]">
-              {SCORE_NOTE}
-            </p>
-          </div>
-          <span className="rounded-full bg-[#E7F6ED] px-3 py-1 text-[11px] font-bold text-[#0F6B38]">
+      <SectionCard
+        id="value-addition-recommendations"
+        title="Top Recommendations"
+        subtitle={SCORE_NOTE}
+        icon={<Lightbulb className="h-5 w-5" />}
+        actions={
+          <StatusBadge tone="info" size="xs">
             {recommendations.length} route{recommendations.length === 1 ? '' : 's'} for {cropName}
-          </span>
-        </div>
-
+          </StatusBadge>
+        }
+      >
         {loading && <LoadingState label="Loading crop catalogue..." />}
         {error && <ErrorState message={error} />}
         {!loading && !error && !index && (
-          <EmptyState
-            title="No catalogue"
-            message="No value-addition catalogue is available for this crop."
-          />
+          <EmptyState title="No catalogue" message="No value-addition catalogue is available for this crop." />
         )}
         {!loading && !error && index && recommendations.length === 0 && (
-          <EmptyState
-            title="No products listed"
-            message="This crop catalogue has no product cards yet."
-          />
+          <EmptyState title="No products listed" message="This crop catalogue has no product cards yet." />
         )}
 
-        {!loading &&
-          !error &&
-          recommendations.map((recommendation, index) => (
-            <RecommendationCard
-              key={recommendation.product.product_id}
-              recommendation={recommendation}
-              rank={index + 1}
-              expanded={expandedProduct === recommendation.product.product_id}
-              onToggle={() =>
-                setExpandedProduct((current) =>
-                  current === recommendation.product.product_id
-                    ? null
-                    : recommendation.product.product_id,
-                )
-              }
-              rawPriceText={rawPriceText}
-              latestObservation={latestDate}
-              rawPriceIsCurrent={rawPriceIsCurrent}
-            />
-          ))}
+        {!loading && !error && recommendations.map((recommendation, idx) => (
+          <RecommendationCard
+            key={recommendation.product.product_id}
+            recommendation={recommendation}
+            rank={idx + 1}
+            expanded={expandedProduct === recommendation.product.product_id}
+            onToggle={() =>
+              setExpandedProduct((current) =>
+                current === recommendation.product.product_id ? null : recommendation.product.product_id
+              )
+            }
+            rawPriceText={rawPriceText}
+            latestObservation={latestDate}
+            rawPriceIsCurrent={rawPriceIsCurrent}
+          />
+        ))}
 
         {!loading && !error && index && (
-          <Notice tone="info">
+          <Notice tone="info" className="mt-4">
             {index.disclaimer} {index.labour_energy_note}
           </Notice>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft">
-          <div className="flex items-center gap-2 text-xs text-[#4F7360]">
-            <Factory className="h-4 w-4 text-[#17834A]" />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-card">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Factory className="h-4 w-4 text-indigo-600" />
             <span>
               Need a buyer or a processing partner? The industry directory lists registered
               processors; verification status is shown on each profile.
@@ -820,7 +545,7 @@ export const ValueAdditionPage: React.FC = () => {
             Open industry connect
           </Button>
         </div>
-      </section>
+      </SectionCard>
     </div>
   );
 };

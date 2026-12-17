@@ -184,6 +184,8 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
       await api.download(
         contractDocumentPath(role, contract.id),
         `${contract.contract_code}.pdf`,
+        undefined,
+        60000, // 60s for PDF generation
       );
     } catch (e: any) {
       setNotice({ kind: 'error', text: e?.message || 'Could not download the contract PDF.' });

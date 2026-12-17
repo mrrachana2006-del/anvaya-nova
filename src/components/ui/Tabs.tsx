@@ -51,8 +51,8 @@ export const Tabs: React.FC<TabsProps> = ({
       className={cx(
         'flex gap-1 overflow-x-auto',
         variant === 'underline'
-          ? 'border-b border-[#DFEBE3]'
-          : 'rounded-xl bg-[#EAF2ED] p-1',
+          ? 'border-b border-slate-200'
+          : 'rounded-lg bg-slate-100 p-1',
         className,
       )}
     >
@@ -73,16 +73,16 @@ export const Tabs: React.FC<TabsProps> = ({
               'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold transition-all',
               variant === 'underline'
                 ? cx(
-                    'border-b-2 px-3 py-2.5 -mb-px',
+                    'border-b-2 px-3 py-2 -mb-px',
                     isActive
-                      ? 'border-[#0D472B] text-[#0D472B]'
-                      : 'border-transparent text-[#5B7C6B] hover:text-[#204836]',
+                      ? 'border-[#4338CA] text-slate-900'
+                      : 'border-transparent text-slate-500 hover:text-slate-700',
                   )
                 : cx(
-                    'rounded-lg px-3 py-1.5',
+                    'rounded-[8px] px-3 py-1.5',
                     isActive
-                      ? 'bg-white text-[#0D472B] shadow-sm'
-                      : 'text-[#4F7360] hover:text-[#204836]',
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-700',
                   ),
               item.disabled && 'cursor-not-allowed opacity-40',
             )}
@@ -92,7 +92,7 @@ export const Tabs: React.FC<TabsProps> = ({
               <span
                 className={cx(
                   'rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold',
-                  isActive ? 'bg-[#E7F6ED] text-[#0A6B38]' : 'bg-[#DCEBE0] text-[#476B58]',
+                  isActive ? 'bg-[#EEF2FF] text-[#3730A3]' : 'bg-slate-100 text-slate-500',
                 )}
               >
                 {item.badge}

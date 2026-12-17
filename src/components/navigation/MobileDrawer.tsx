@@ -4,9 +4,10 @@ import { Languages, LogOut, X } from 'lucide-react';
 import { PageId } from '../../data/types';
 import { useAuth } from '../../lib/auth';
 import { useToast } from '../../lib/toast';
-import { BADGE_TONES, navForRole } from '../../app/navigation';
+import { navForRole } from '../../app/navigation';
 import { ROUTES } from '../../app/paths';
 import { initials } from '../../lib/format';
+import { ProvenanceBadge } from '../ui';
 
 interface MobileDrawerProps {
   isOpen: boolean;
@@ -41,11 +42,22 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
     navigate(ROUTES.login, { replace: true });
   };
 
+  // Group nav items by section
+  const groupedItems = drawerNav.reduce(
+    (acc, item, index) => {
+      const section = item.section || 'Main';
+      if (!acc[section]) acc[section] = [];
+      acc[section].push({ ...item, index });
+      return acc;
+    },
+    {} as Record<string, Array<typeof drawerNav[0] & { index: number }>>,
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 flex lg:hidden">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden
       />
@@ -59,14 +71,14 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
       >
         <div>
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-[#E5EFE8] p-5">
+          <div className="flex items-center justify-between border-b border-slate-200 p-4">
             <div>
-              <h2 className="text-base font-extrabold tracking-tight text-[#0D472B]">ANVAYA NOVA</h2>
-              <p className="text-[10px] font-semibold text-[#4F7562]">AgriTech Platform</p>
+              <h2 className="text-sm font-extrabold tracking-tight text-slate-900">ANVAYA NOVA</h2>
+              <p className="text-[10px] font-semibold text-slate-500">AgriTech Platform</p>
             </div>
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#4F7562] transition-colors hover:bg-[#EBF5EF] hover:text-[#0D472B]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" aria-hidden />
@@ -74,67 +86,73 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
           </div>
 
           {/* User Card */}
-          <div className="mx-3 my-3 flex items-center gap-3 rounded-2xl border border-[#CCE8D8] bg-[#E7F5ED] p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0D472B] text-xs font-bold text-white">
+          <div className="mx-3 my-3 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4338CA] text-xs font-bold text-white">
               {initials(user?.full_name)}
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-xs font-bold text-[#0D3E25]">{user?.full_name ?? 'Guest'}</h3>
-              <p className="truncate text-[10.5px] text-[#4E7661]">
-                {user?.email ?? 'Not signed in'}
-              </p>
+              <h3 className="truncate text-xs font-semibold text-slate-900">{user?.full_name ?? 'Guest'}</h3>
+              <p className="truncate text-[10.5px] text-slate-500">{user?.email ?? 'Not signed in'}</p>
             </div>
           </div>
 
           {/* Menu Items */}
-          <nav className="space-y-1 px-3 py-2" aria-label="Main navigation">
-            {drawerNav.map((item, index) => {
-              const Icon = item.icon;
-              const isActive = currentPage === item.id;
-              const showSection = Boolean(item.section) && drawerNav[index - 1]?.section !== item.section;
+          <nav className="space-y-3 px-3 py-2" aria-label="Main navigation">
+            {Object.entries(groupedItems).map(([section, items]) => (
+              <React.Fragment key={section}>
+                <p className="px-3 pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  {section}
+                </p>
+                <div className="space-y-1">
+                  {items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = currentPage === item.id;
 
-              return (
-                <React.Fragment key={item.id}>
-                  {showSection && (
-                    <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-[#5D7F6C] first:pt-0">
-                      {item.section}
-                    </p>
-                  )}
-                  <button
-                    onClick={() => handleItemClick(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors ${
-                      isActive
-                        ? 'bg-[#0D472B] text-white shadow-xs'
-                        : 'text-[#284C3B] hover:bg-[#EEF6F1] hover:text-[#0D472B]'
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-3.5">
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#86EFAC]' : 'text-[#366B50]'}`}
-                        aria-hidden
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.badge && (
-                      <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold ${
-                          isActive ? 'bg-white/20 text-white' : BADGE_TONES[item.badge.tone]
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleItemClick(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[#EEF2FF] text-[#3730A3]'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }`}
                       >
-                        {item.badge.text}
-                      </span>
-                    )}
-                  </button>
-                </React.Fragment>
-              );
-            })}
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? 'text-[#4338CA]' : 'text-slate-400'
+                          }`}
+                          aria-hidden
+                        />
+                        <span className="truncate">{item.label}</span>
+                        {item.badge && (
+                          <span
+                            className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold ${
+                              isActive
+                                ? 'bg-[#C7D2FE] text-[#3730A3]'
+                                : item.badge.tone === 'live'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : item.badge.tone === 'warn'
+                                ? 'bg-amber-100 text-amber-700'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {item.badge.text}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </React.Fragment>
+            ))}
           </nav>
 
-          <div className="px-3 pb-2">
+          <div className="mx-3 mt-4 pt-4 border-t border-slate-200">
             <button
               onClick={handleSignOut}
-              className="flex w-full items-center gap-3.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#8A3B3B] transition-colors hover:bg-[#FDF0F0]"
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden />
               Sign out
@@ -143,12 +161,12 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#D5E8DC] bg-[#EAF5EE] p-4 text-xs">
-          <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#3F6351]">
+        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 p-4 text-xs">
+          <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
             <Languages className="h-3.5 w-3.5" aria-hidden />
-            Lang: <strong className="text-[#0D472B]">EN</strong>
+            Lang: <strong className="text-slate-900">EN</strong>
           </span>
-          <span className="font-mono text-[11px] font-bold text-[#0D5B33]">v2.4 Pro</span>
+          <span className="font-mono text-[11px] font-bold text-slate-700">v2.4 Pro</span>
         </div>
       </div>
     </div>

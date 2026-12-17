@@ -23,7 +23,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
         {Array.from({ length: rows }).map((_, index) => (
           <div
             key={index}
-            className="h-10 animate-pulse rounded-lg bg-[#EDF5F0]"
+            className="h-10 animate-pulse rounded-lg bg-slate-100"
             style={{ animationDelay: `${index * 90}ms` }}
           />
         ))}
@@ -38,8 +38,8 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-7 w-7 animate-spin text-[#0F8A4C]" aria-hidden />
-      <p className="text-xs font-semibold text-[#4F7360]">{label}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-[#4338CA]" aria-hidden />
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
     </div>
   );
 };
@@ -62,19 +62,19 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 }) => (
   <div
     className={cx(
-      'flex flex-col items-center justify-center gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-6 py-10 text-center',
+      'flex flex-col items-center justify-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-6 py-10 text-center',
       className,
     )}
     role="alert"
   >
     {offline ? (
-      <WifiOff className="h-7 w-7 text-[#DC2626]" aria-hidden />
+      <WifiOff className="h-7 w-7 text-slate-500" aria-hidden />
     ) : (
-      <AlertTriangle className="h-7 w-7 text-[#DC2626]" aria-hidden />
+      <AlertTriangle className="h-7 w-7 text-[#E11D48]" aria-hidden />
     )}
     <div>
-      <p className="text-sm font-extrabold text-[#7F1D1D]">{title}</p>
-      <p className="mt-1 max-w-md text-xs leading-relaxed text-[#9A3412]">{message}</p>
+      <p className="text-sm font-extrabold text-slate-900">{title}</p>
+      <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">{message}</p>
     </div>
     {onRetry && (
       <Button size="sm" variant="outline" onClick={onRetry} icon={<RefreshCw className="w-3.5 h-3.5" />}>
@@ -101,16 +101,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => (
   <div
     className={cx(
-      'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#CFE0D5] bg-[#FAFDFB] px-6 py-12 text-center',
+      'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center',
       className,
     )}
   >
-    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EAF2ED] text-[#4F7360]">
+    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
       {icon ?? <Inbox className="h-5 w-5" aria-hidden />}
     </span>
     <div>
-      <p className="text-sm font-bold text-[#204836]">{title}</p>
-      {message && <p className="mt-1 max-w-md text-xs leading-relaxed text-[#64806F]">{message}</p>}
+      <p className="text-sm font-bold text-slate-900">{title}</p>
+      {message && <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">{message}</p>}
     </div>
     {action}
   </div>
@@ -125,11 +125,11 @@ export interface NoticeProps {
   className?: string;
 }
 
-const NOTICE_TONES: Record<NonNullable<NoticeProps['tone']>, string> = {
-  info: 'border-[#BAE6FD] bg-[#F0F9FF] text-[#0C4A6E]',
-  warning: 'border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]',
-  success: 'border-[#C6EAD3] bg-[#F0FBF4] text-[#0B4F2C]',
-  neutral: 'border-[#DDE8E1] bg-[#F7FAF8] text-[#3D5B4B]',
+const NOTICE_TONES: Record<NonNullable<NoticeProps['tone']>, { border: string; bg: string; text: string }> = {
+  info: { border: '#BFDBFE', bg: '#EFF6FF', text: '#1E40AF' },
+  warning: { border: '#FDE68A', bg: '#FEF3C7', text: '#92400E' },
+  success: { border: '#A7F3D0', bg: '#ECFDF5', text: '#065F46' },
+  neutral: { border: '#E5E7EB', bg: '#F3F4F6', text: '#374151' },
 };
 
 export const Notice: React.FC<NoticeProps> = ({
@@ -138,14 +138,17 @@ export const Notice: React.FC<NoticeProps> = ({
   children,
   action,
   className,
-}) => (
-  <div className={cx('rounded-xl border p-3.5', NOTICE_TONES[tone], className)}>
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 text-xs leading-relaxed">
-        {title && <p className="mb-0.5 font-extrabold">{title}</p>}
-        <div>{children}</div>
+}) => {
+  const colors = NOTICE_TONES[tone];
+  return (
+    <div className={cx('rounded-lg border p-3.5', className)} style={{ borderColor: colors.border, backgroundColor: colors.bg, color: colors.text }}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 text-xs leading-relaxed">
+          {title && <p className="mb-0.5 font-extrabold">{title}</p>}
+          <div>{children}</div>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
     </div>
-  </div>
-);
+  );
+};

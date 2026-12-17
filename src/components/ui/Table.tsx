@@ -39,6 +39,8 @@ export interface DataTableProps<T> {
   clientSort?: boolean;
   initialSort?: { key: string; direction: SortDirection };
   dense?: boolean;
+  /** Sticky header */
+  stickyHeader?: boolean;
 }
 
 export function DataTable<T>({
@@ -57,6 +59,7 @@ export function DataTable<T>({
   clientSort = false,
   initialSort,
   dense = false,
+  stickyHeader = true,
 }: DataTableProps<T>) {
   const [sort, setSort] = React.useState<{ key: string; direction: SortDirection } | null>(
     initialSort ?? null,
@@ -120,8 +123,8 @@ export function DataTable<T>({
     <div className={cx('overflow-x-auto', className)}>
       <table className="w-full border-collapse text-xs">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead>
-          <tr className="border-y border-[#E6F0E9] bg-[#F7FAF8]">
+        <thead className={stickyHeader ? 'sticky top-0 z-10' : ''}>
+          <tr className="border-y border-slate-200 bg-slate-50">
             {columns.map((column) => {
               const isSorted = sort?.key === column.key;
               const canSort = clientSort && column.sortable;
@@ -133,7 +136,7 @@ export function DataTable<T>({
                     isSorted ? (sort!.direction === 'asc' ? 'ascending' : 'descending') : undefined
                   }
                   className={cx(
-                    'whitespace-nowrap px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#54735F]',
+                    'whitespace-nowrap px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500',
                     alignClass(column.align),
                     column.width,
                     column.headerClassName,
@@ -144,7 +147,7 @@ export function DataTable<T>({
                       type="button"
                       onClick={() => toggleSort(column)}
                       className={cx(
-                        'inline-flex items-center gap-1 transition-colors hover:text-[#0D472B]',
+                        'inline-flex items-center gap-1 transition-colors hover:text-slate-900',
                         column.align === 'right' && 'flex-row-reverse',
                       )}
                     >
@@ -167,7 +170,7 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EEF5F0]">
+        <tbody className="divide-y divide-slate-100">
           {sortedRows.map((row, index) => (
             <tr
               key={rowKey(row, index)}
@@ -185,15 +188,15 @@ export function DataTable<T>({
               }
               className={cx(
                 'transition-colors',
-                onRowClick && 'cursor-pointer hover:bg-[#F6FBF8] focus:bg-[#F0F8F3] focus:outline-none',
+                onRowClick && 'cursor-pointer hover:bg-slate-100/50 focus:bg-slate-100/50 focus:outline-none',
               )}
             >
               {columns.map((column) => (
                 <td
                   key={column.key}
                   className={cx(
-                    'px-4 text-[#2F4D3E]',
-                    dense ? 'py-2' : 'py-3',
+                    'px-4 text-slate-700',
+                    dense ? 'py-2' : 'py-2.5',
                     alignClass(column.align),
                     column.className,
                   )}
@@ -206,7 +209,7 @@ export function DataTable<T>({
         </tbody>
         {footer && (
           <tfoot>
-            <tr className="border-t-2 border-[#DCEBE0] bg-[#F7FAF8]">
+            <tr className="border-t-2 border-slate-200 bg-slate-50">
               <td colSpan={columns.length} className="px-4 py-3">
                 {footer}
               </td>

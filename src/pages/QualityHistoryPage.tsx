@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PageId } from '../data/types';
 import { api } from '../lib/apiClient';
+import { Button } from '../components/ui';
 
 interface Props { onNavigate: (page: PageId) => void; }
 
@@ -9,12 +10,20 @@ export const QualityHistoryPage: React.FC<Props> = ({ onNavigate }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<any | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
-  const load = async () => {
+  const PAGE_SIZE = 50;
+
+  const load = async (page = 1) => {
     setLoading(true); setError(null);
     try {
-      const res = await api.get<{ total: number; items: any[] }>('/quality/analyses', { page: 1, page_size: 50 });
+      const res = await api.get<{ total: number; items: any[] }>('/quality/analyses', { page, page_size: PAGE_SIZE });
       setItems(res.items || []);
+      setTotalItems(res.total || 0);
+      setTotalPages(Math.ceil((res.total || 0) / PAGE_SIZE));
+      setCurrentPage(page);
     } catch (e: any) {
       setError(e?.message || 'Failed to load history.');
     } finally {
@@ -22,7 +31,7 @@ export const QualityHistoryPage: React.FC<Props> = ({ onNavigate }) => {
     }
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(1); }, []);
 
   const openDetail = async (id: number) => {
     try {
@@ -35,7 +44,12 @@ export const QualityHistoryPage: React.FC<Props> = ({ onNavigate }) => {
 
   const downloadPdf = async (id: number) => {
     try {
-      await api.download(`/quality/analyses/${id}/report.pdf`, `quality-report-${id}.pdf`);
+      await api.download(
+        `/quality/analyses/${id}/report.pdf`,
+        `quality-report-${id}.pdf`,
+        undefined,
+        60000, // 60s for PDF generation
+      );
     } catch (e: any) {
       setError(e?.message || 'Failed to download report.');
     }
@@ -88,6 +102,31 @@ export const QualityHistoryPage: React.FC<Props> = ({ onNavigate }) => {
               ))}
             </tbody>
           </table>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-3 py-3 text-xs border-t border-[#EAF2EC]">
+              <span className="text-[#527663]">
+                Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalItems)} of {totalItems}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void load(currentPage - 1)}
+                  disabled={currentPage <= 1 || loading}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void load(currentPage + 1)}
+                  disabled={currentPage >= totalPages || loading}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -13,11 +13,11 @@ export type {
 } from './Field';
 export { EmptyState, ErrorState, LoadingState, Notice } from './States';
 export type { EmptyStateProps, ErrorStateProps, LoadingStateProps, NoticeProps } from './States';
-export { PageHeader, StatCard } from './PageHeader';
-export type { PageHeaderProps, StatCardProps } from './PageHeader';
+export { PageHeader, StatCard, HeroMetricCard } from './PageHeader';
+export type { PageHeaderProps, StatCardProps, HeroMetricCardProps } from './PageHeader';
 export { DataTable } from './Table';
 export type { Column, DataTableProps, SortDirection } from './Table';
-export { ProvenanceBadge, SourceLine } from './ProvenanceBadge';
-export type { Provenance, ProvenanceBadgeProps } from './ProvenanceBadge';
+export { ProvenanceBadge, SourceLine, StatusBadge } from './ProvenanceBadge';
+export type { Provenance, ProvenanceBadgeProps, StatusBadgeProps, StatusBadgeTone } from './ProvenanceBadge';
 export { Tabs } from './Tabs';
 export type { TabItem, TabsProps } from './Tabs';

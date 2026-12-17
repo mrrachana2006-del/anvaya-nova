@@ -67,27 +67,27 @@ export const LotProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCurrentLot(DEMO_LOT);
       return;
     }
-    let cancelled = false;
-    api.get<{ total: number; items: ProduceListing[] }>('/listings/mine', { page: 1, page_size: 50 } as any)
+    const controller = new AbortController();
+    api.get<{ total: number; items: ProduceListing[] }>(
+      '/listings/mine',
+      { page: 1, page_size: 50 } as any,
+      controller.signal,
+    )
       .then((res) => {
-        if (cancelled) return;
         const items = res?.items ?? [];
-        if (items.length > 0) {
-          const mapped = items.map(listingToLot);
-          setLots(mapped);
-          setCurrentLot(mapped[0]);
-        } else {
-          setLots(DEMO_AVAILABLE_LOTS);
-          setCurrentLot(DEMO_LOT);
-        }
+        // Only use real data; empty response from a real farmer stays empty
+        // (demo fallback is NOT used for real farmers with empty listings)
+        const mapped = items.map(listingToLot);
+        setLots(mapped);
+        setCurrentLot(mapped[0] ?? DEMO_LOT);
       })
-      .catch(() => {
-        if (!cancelled) {
-          setLots(DEMO_AVAILABLE_LOTS);
-          setCurrentLot(DEMO_LOT);
-        }
+      .catch((err) => {
+        if ((err as Error).name === 'AbortError') return;
+        // Only fall back to demo on actual API failure (network error, 5xx, etc.)
+        setLots(DEMO_AVAILABLE_LOTS);
+        setCurrentLot(DEMO_LOT);
       });
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [user?.role]);
 
   const selectLot = useCallback((lot: LotInfo) => {
@@ -110,7 +110,7 @@ export const LotProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   return <LotContext.Provider value={value}>{children}</LotContext.Provider>;
-};
+}
 
 export function useLot(): LotContextValue {
   const context = useContext(LotContext);

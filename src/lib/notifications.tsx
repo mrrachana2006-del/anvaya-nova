@@ -11,6 +11,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useAuth } from './auth';
@@ -44,14 +45,15 @@ function errorMessage(error: unknown): string {
 
 export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
-  // Depend on the stable user id, not the user object identity. Auth consumers
-  // may legitimately return a fresh object per render; keying the refresh
-  // callback on that object would recreate it and re-run the effect endlessly.
   const userId = user?.id ?? null;
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Use refs for items to avoid recreating markRead callback
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   const refresh = useCallback(async () => {
     if (userId === null) {
@@ -89,7 +91,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [refresh, userId]);
 
   const markRead = useCallback(async (id: number) => {
-    const target = items.find((item) => item.id === id);
+    const target = itemsRef.current.find((item) => item.id === id);
     if (target?.is_read) return;
     try {
       const updated = await apiMarkRead(id);
@@ -100,7 +102,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       setError(errorMessage(err));
       throw err;
     }
-  }, [items]);
+  }, []);
 
   const markAllRead = useCallback(async () => {
     try {

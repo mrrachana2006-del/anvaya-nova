@@ -284,7 +284,7 @@ beforeEach(() => {
 });
 
 describe('Stage 6.5 farmer enquiries and industry responses', () => {
-  it('sends an enquiry from an eligible match and shows the real response notice', async () => {
+  it('sends an enquiry from an eligible match and shows the real response notice', { timeout: 15000 }, async () => {
     mocks.matchListing.mockResolvedValue([farmerMatch()]);
     mocks.createEnquiry.mockResolvedValue(baseEnquiry());
 

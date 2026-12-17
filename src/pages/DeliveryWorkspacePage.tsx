@@ -131,7 +131,12 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
 
   const downloadReceipt = async (delivery: DeliveryRecord) => {
     try {
-      await api.download(deliveryReceiptPath(role, delivery.id), `delivery_receipt_${delivery.delivery_code || delivery.id}.pdf`);
+      await api.download(
+        deliveryReceiptPath(role, delivery.id),
+        `delivery_receipt_${delivery.delivery_code || delivery.id}.pdf`,
+        undefined,
+        60000, // 60s for PDF generation
+      );
     } catch (e: any) {
       setNotice({ kind: 'error', text: e?.message || 'Could not download the receipt.' });
     }
