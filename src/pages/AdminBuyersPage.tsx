@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { Modal } from '../components/common/Modal';
 import {
   Button,
   Card,
@@ -191,13 +192,16 @@ export const AdminBuyersPage: React.FC<Props> = () => {
       )}
 
       {confirm && (
-        <Notice tone="warning" title={confirm.action === 'approve' ? 'Approve this buyer?' : 'Reject this buyer?'}>
+        <Modal
+          isOpen
+          onClose={() => { setConfirm(null); setReason(''); }}
+          title={confirm.action === 'approve' ? 'Approve this buyer?' : 'Reject this buyer?'}
+          maxWidth="max-w-md"
+        >
           {confirm.action === 'reject' && (
-            <div className="mt-3">
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" className="w-full rounded-lg border border-slate-200 p-2 text-xs" rows={3} />
-            </div>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" className="w-full rounded-lg border border-slate-200 p-2 text-xs" rows={3} />
           )}
-          <div className="flex gap-2 justify-end mt-3">
+          <div className="flex gap-2 justify-end mt-4">
             <Button variant="outline" size="sm" onClick={() => { setConfirm(null); setReason(''); }}>
               Cancel
             </Button>
@@ -209,7 +213,7 @@ export const AdminBuyersPage: React.FC<Props> = () => {
               Confirm
             </Button>
           </div>
-        </Notice>
+        </Modal>
       )}
     </div>
   );
