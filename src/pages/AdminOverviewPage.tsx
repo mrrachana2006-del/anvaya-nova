@@ -21,27 +21,39 @@ import {
 } from 'lucide-react';
 import { fetchAdminDashboard, type AdminDashboardSummary } from '../services/dashboard';
 import { dateLabel, humanize, inr, relativeTime } from '../lib/format';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Notice,
+  PageHeader,
+  ProvenanceBadge,
+  SectionCard,
+  StatusBadge,
+} from '../components/ui';
 
-function statusChip(status: string): string {
+function statusTone(status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {
   switch (status) {
     case 'accepted':
     case 'confirmed':
     case 'agreed':
     case 'verified':
-      return 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]';
+      return 'success';
     case 'rejected':
     case 'cancelled':
     case 'expired':
     case 'suspended':
-      return 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]';
+      return 'danger';
     case 'submitted':
     case 'under_review':
     case 'pending':
     case 'proposal_submitted':
     case 'counter_proposed':
-      return 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]';
+      return 'warning';
     default:
-      return 'border-[#DCEBE0] bg-[#F7FAF8] text-[#355845]';
+      return 'neutral';
   }
 }
 
@@ -51,16 +63,16 @@ const MetricCard: React.FC<{
   hint?: string;
   icon: React.ReactNode;
 }> = ({ label, value, hint, icon }) => (
-  <div className="rounded-2xl border border-[#DFEBE3] bg-white p-4 shadow-soft">
+  <Card className="p-4">
     <div className="flex items-center justify-between">
-      <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#577B68]">{label}</span>
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7F6ED] text-[#10703B]">
+      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">{label}</span>
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
         {icon}
       </span>
     </div>
-    <div className="mt-2 text-2xl font-extrabold leading-none text-[#0A3820]">{value}</div>
-    {hint && <p className="mt-1 text-[11px] text-[#64806F]">{hint}</p>}
-  </div>
+    <div className="mt-2 text-2xl font-extrabold leading-none text-slate-900">{value}</div>
+    {hint && <p className="mt-1 text-[11px] text-slate-500">{hint}</p>}
+  </Card>
 );
 
 export const AdminOverviewPage: React.FC = () => {
@@ -93,47 +105,28 @@ export const AdminOverviewPage: React.FC = () => {
   const counts = data?.counts;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#4F8B68]">
-            Administration
-          </p>
-          <h1 className="mt-1 text-xl font-extrabold text-[#0B3D23]">Platform overview</h1>
-          <p className="mt-1 text-xs text-[#527663]">
-            Accounts, verification queue, procurement requirements and recorded agreements across
-            the platform.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-md border border-[#C2ECCF] bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
-            REAL DATA
-          </span>
-          <button
-            onClick={load}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE4D7] bg-[#F0F7F2] px-3 py-2 text-xs font-bold text-[#134D2E] transition-colors hover:bg-[#E3EFE7]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden />
-            Refresh
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Platform overview"
+        subtitle="Accounts, verification queue, procurement requirements and recorded agreements across the platform."
+        eyebrow="Administration"
+        icon={<ShieldCheck className="h-6 w-6" />}
+        actions={
+          <>
+            <ProvenanceBadge provenance="REAL_DATA" size="xs" />
+            <Button variant="outline" onClick={load} icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />} disabled={loading}>
+              Refresh
+            </Button>
+          </>
+        }
+      />
 
-      {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11.5px] text-[#92400E]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {loading && !data ? (
-        <div className="rounded-2xl border border-[#DFEBE3] bg-white p-6 text-center text-xs text-[#64806F]">
-          Loading platform records…
-        </div>
+      {error ? (
+        <ErrorState title="Dashboard could not be loaded" message={error} onRetry={load} />
+      ) : loading && !data ? (
+        <LoadingState label="Loading platform records…" />
       ) : !data ? (
-        <div className="rounded-2xl border border-[#DFEBE3] bg-white p-6 text-center text-xs text-[#64806F]">
-          No dashboard data is available.
-        </div>
+        <EmptyState title="No dashboard data" message="No dashboard data is available." />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
@@ -176,45 +169,34 @@ export const AdminOverviewPage: React.FC = () => {
           </div>
 
           {data.demonstration_notice && (
-            <p className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11.5px] text-[#92400E]">
+            <Notice tone="warning">
               {data.demonstration_notice} Currently labelled:{' '}
               <strong>{counts?.demonstration_industries ?? 0}</strong>.
-            </p>
+            </Notice>
           )}
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <section className="rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#0C3B24]">
-                  Industries awaiting review
-                </h2>
-                <button
-                  onClick={() => navigate('/admin/buyers')}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0D6F39] hover:underline"
-                >
-                  Open approvals <ArrowRight className="h-3 w-3" aria-hidden />
-                </button>
-              </div>
-              {data.pending_industries.length === 0 ? (
-                <p className="mt-3 text-xs text-[#64806F]">
-                  No real industry is waiting for verification.
-                </p>
-              ) : (
+            <SectionCard
+              title="Industries awaiting review"
+              subtitle={data.pending_industries.length === 0 ? 'No real industry is waiting for verification.' : undefined}
+              icon={<Building2 className="h-5 w-5" />}
+              actions={
+                <Button variant="ghost" size="sm" onClick={() => navigate('/admin/buyers')} icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                  Open approvals
+                </Button>
+              }
+            >
+              {data.pending_industries.length === 0 ? null : (
                 <ul className="mt-3 space-y-2">
                   {data.pending_industries.map((item) => (
-                    <li
-                      key={item.id}
-                      className="rounded-xl border border-[#E7F0EA] bg-[#FAFCFB] p-3 text-xs"
-                    >
+                    <li key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#0D3A24]">{item.industry_name}</span>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase ${statusChip(item.verification)}`}
-                        >
+                        <span className="font-bold text-slate-900">{item.industry_name}</span>
+                        <StatusBadge tone={statusTone(item.verification)} size="xs">
                           {humanize(item.verification)}
-                        </span>
+                        </StatusBadge>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#527663]">
+                      <p className="mt-1 text-[11px] text-slate-500">
                         Submitted {relativeTime(item.created_at)}
                         {item.review_started_at
                           ? ` · review started ${relativeTime(item.review_started_at)}`
@@ -224,80 +206,61 @@ export const AdminOverviewPage: React.FC = () => {
                   ))}
                 </ul>
               )}
-            </section>
+            </SectionCard>
 
-            <section className="rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#0C3B24]">Recent platform activity</h2>
-                <BadgeCheck className="h-4 w-4 text-[#4F8B68]" aria-hidden />
-              </div>
-              {data.recent_activity.length === 0 ? (
-                <p className="mt-3 text-xs text-[#64806F]">
-                  No enquiry, negotiation or agreement has been recorded yet.
-                </p>
-              ) : (
+            <SectionCard
+              title="Recent platform activity"
+              subtitle={data.recent_activity.length === 0 ? 'No enquiry, negotiation or agreement has been recorded yet.' : undefined}
+              icon={<BadgeCheck className="h-5 w-5" />}
+            >
+              {data.recent_activity.length === 0 ? null : (
                 <ul className="mt-3 space-y-2">
                   {data.recent_activity.map((item) => (
-                    <li
-                      key={`${item.type}-${item.code}`}
-                      className="rounded-xl border border-[#E7F0EA] bg-[#FAFCFB] p-3 text-xs"
-                    >
+                    <li key={`${item.type}-${item.code}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => navigate(item.link)}
-                          className="truncate text-left font-bold text-[#0D3A24] hover:underline"
-                        >
+                        <Button variant="ghost" className="p-0 h-auto truncate text-left font-bold text-slate-900 hover:underline" onClick={() => navigate(item.link)}>
                           {item.code}
-                        </button>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase ${statusChip(item.status)}`}
-                        >
+                        </Button>
+                        <StatusBadge tone={statusTone(item.status)} size="xs">
                           {humanize(item.status)}
-                        </span>
+                        </StatusBadge>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#527663]">
+                      <p className="mt-1 text-[11px] text-slate-500">
                         {item.summary} · {relativeTime(item.created_at)}
                       </p>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </SectionCard>
           </div>
 
-          <section className="rounded-2xl border border-[#DFEBE3] bg-white p-5 shadow-soft">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-[#0C3B24]">Upcoming recorded dates</h2>
-              <button
-                onClick={() => navigate('/negotiations?tab=agreements')}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0D6F39] hover:underline"
-              >
-                Open agreements <ArrowRight className="h-3 w-3" aria-hidden />
-              </button>
-            </div>
-            {data.recent_agreements.length === 0 ? (
-              <p className="mt-3 text-xs text-[#64806F]">No agreements have been recorded yet.</p>
-            ) : (
+          <SectionCard
+            title="Upcoming recorded dates"
+            subtitle={data.recent_agreements.length === 0 ? 'No agreements have been recorded yet.' : undefined}
+            icon={<FileCheck2 className="h-5 w-5" />}
+            actions={
+              <Button variant="ghost" size="sm" onClick={() => navigate('/negotiations?tab=agreements')} icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Open agreements
+              </Button>
+            }
+          >
+            {data.recent_agreements.length === 0 ? null : (
               <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                 {data.recent_agreements.map((item) => (
-                  <li
-                    key={item.id}
-                    className="rounded-xl border border-[#E7F0EA] bg-[#FAFCFB] p-3 text-xs"
-                  >
+                  <li key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#0D3A24]">{item.agreement_code}</span>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase ${statusChip(item.status)}`}
-                      >
+                      <span className="font-bold text-slate-900">{item.agreement_code}</span>
+                      <StatusBadge tone={statusTone(item.status)} size="xs">
                         {humanize(item.status)}
-                      </span>
+                      </StatusBadge>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#527663]">
+                    <p className="mt-1 text-[11px] text-slate-500">
                       {item.farmer_name ?? 'Farmer'} →{' '}
                       {item.industry_name ?? item.buyer_organization ?? 'Industry'} ·{' '}
                       {inr(item.total_value)}
                     </p>
-                    <p className="mt-1 text-[11px] font-bold text-[#0D6F39]">
+                    <p className="mt-1 text-[11px] font-bold text-emerald-700">
                       {item.collection_or_delivery_date
                         ? dateLabel(item.collection_or_delivery_date)
                         : 'No collection or delivery date recorded'}
@@ -306,7 +269,7 @@ export const AdminOverviewPage: React.FC = () => {
                 ))}
               </ul>
             )}
-          </section>
+          </SectionCard>
         </>
       )}
     </div>
