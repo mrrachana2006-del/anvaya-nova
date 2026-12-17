@@ -1245,8 +1245,8 @@ export const IndustryConnectPage: React.FC = () => {
                   onClick={() => handleSort(key)}
                   className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
                     sortBy === key
-                      ? `bg-[#0D472B] text-white ${sortDir === 'asc' ? 'ring-2 ring-[#0D472B] ring-offset-2' : ''}`
-                      : 'text-slate-600 hover:text-[#0D472B]'
+                      ? `bg-indigo-600 text-white ${sortDir === 'asc' ? 'ring-2 ring-indigo-600 ring-offset-2' : ''}`
+                      : 'text-slate-600 hover:text-indigo-600'
                   }`}
                 >
                   {key.charAt(0).toUpperCase() + key.slice(1)}
