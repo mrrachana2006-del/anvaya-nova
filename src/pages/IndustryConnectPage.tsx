@@ -127,9 +127,11 @@ import {
   LoadingState,
   Notice,
   PageHeader,
+  ProvenanceBadge,
   SectionCard,
   Select,
   StatCard,
+  StatusBadge,
   Tabs,
   Textarea,
 } from '../components/ui';
@@ -1173,8 +1175,8 @@ export const IndustryConnectPage: React.FC = () => {
         }
         meta={
           <>
-            <Chip tone="info">{total} listed facilities</Chip>
-            <Chip tone="neutral">Demonstration records are labelled and never verified</Chip>
+            <StatusBadge tone="info" size="sm">{total} listed facilities</StatusBadge>
+            <ProvenanceBadge provenance="DEMONSTRATION" size="sm" label="Demonstration records are labelled and never verified" />
           </>
         }
       />
