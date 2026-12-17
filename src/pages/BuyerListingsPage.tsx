@@ -20,7 +20,10 @@ import {
   LoadingState,
   Notice,
   PageHeader,
+  ProvenanceBadge,
+  SectionCard,
   Select,
+  StatusBadge,
 } from '../components/ui';
 import { Modal } from '../components/common/Modal';
 import { OffersPanel } from '../components/procurement/OffersPanel';
@@ -220,21 +223,23 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
     }
   };
 
-  const statusChip = (status: string) => {
-    const styles: Record<string, string> = {
-      pending: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-      withdrawn: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-      declined: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-      open: 'bg-[#EAF5EE] text-[#0E5E33] border-[#CEE5D7]',
-      offers_received: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-      accepted: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-      cancelled: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-      expired: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-    };
-    const className = styles[status] ?? 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]';
-    return (
-      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${className}`}>{status}</span>
-    );
+  const requestStatusTone = (status: string): 'success' | 'warning' | 'info' | 'danger' | 'neutral' => {
+    switch (status) {
+      case 'pending':
+      case 'open':
+      case 'offers_received':
+        return 'warning';
+      case 'accepted':
+        return 'success';
+      case 'declined':
+      case 'cancelled':
+      case 'expired':
+        return 'danger';
+      case 'withdrawn':
+        return 'neutral';
+      default:
+        return 'neutral';
+    }
   };
 
   return (
@@ -251,9 +256,27 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
         }
       />
 
-      {error && <ErrorState title="Could not load listings" message={error} onRetry={() => void load()} />}
-
-      <Card>
+      {error ? (
+        <ErrorState title="Could not load listings" message={error} onRetry={() => void load()} />
+      ) : loading ? (
+        <LoadingState label="Loading listings…" />
+      ) : listings.length === 0 ? (
+        <EmptyState
+          title="No available listings right now"
+          message="Check back later, or ask a farmer to create a listing. Sold, inactive and expired listings are never shown."
+          icon={<Package className="h-6 w-6" />}
+        />
+      ) : (
+        <>
+          <SectionCard
+        title="Filters"
+        subtitle="Search active farmer listings"
+        actions={
+          <Button type="button" variant="outline" onClick={clearFilters}>
+            Clear
+          </Button>
+        }
+      >
         <form onSubmit={applyFilters} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Crop">
             <Select
@@ -304,67 +327,46 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
             </Button>
           </div>
         </form>
-      </Card>
+      </SectionCard>
 
-      {buyerLocked ? (
-        <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-5">
-          <p className="text-sm font-extrabold text-[#92400E]">Buyer approval required</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#78350F]">
-            Your organization{buyerProfile?.organization_name ? ` (${buyerProfile.organization_name})` : ''} is currently{' '}
-            <strong>{buyerProfile?.verification?.replace(/_/g, ' ') ?? 'pending'}</strong>. Produce discovery opens only
-            for approved buyers. An administrator reviews buyer registrations in “Buyer Approvals” — you will see active
-            farmer listings here once your approval is complete.
-          </p>
-        </div>
-      ) : !error && loading ? (
-        <LoadingState />
-      ) : !error && listings.length === 0 ? (
-        <EmptyState
-          title="No available listings right now"
-          message="Check back later, or ask a farmer to create a listing. Sold, inactive and expired listings are never shown."
-        />
-      ) : (
-        <>
-          <div className="grid gap-4">
-            {listings.map((listing) => (
-            <Card key={listing.id}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] font-bold text-[#527663]">{listing.listing_code}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]">
-                      AVAILABLE
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
-                    {cropName(listing.crop_id)}
-                    {listing.variety ? <span className="font-bold text-[#527663]"> · {listing.variety}</span> : null}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#527663]">
-                    Quantity: <strong className="text-[#0D3B23]">{formatQuantity(listing)}</strong>
-                    {listing.harvest_date && (
-                      <>
-                        {' · '}
-                        Harvested {new Date(listing.harvest_date).toLocaleDateString()}
-                      </>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#527663]">
-                    Grade: {listing.grade ?? 'Not graded'} · Freshness: {listing.freshness_label ?? 'Not supplied'}
-                  </p>
+        <div className="grid gap-4">
+          {listings.map((listing) => (
+          <Card key={listing.id}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] font-bold text-slate-600">{listing.listing_code}</span>
+                  <StatusBadge tone="success" size="xs">AVAILABLE</StatusBadge>
                 </div>
-                <div className="text-right">
-                  <p className="text-lg font-extrabold text-[#0B3A22]">
-                    {listing.asking_price_per_kg != null ? `₹${listing.asking_price_per_kg} / kg` : 'Price on request'}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-[#6E907E]">
-                    {listing.state ? `${listing.state}${listing.district ? ` · ${listing.district}` : ''}` : 'Location not shared'}
-                  </p>
-                </div>
+                <p className="mt-1 text-sm font-extrabold text-slate-900">
+                  {cropName(listing.crop_id)}
+                  {listing.variety ? <span className="font-bold text-slate-600"> · {listing.variety}</span> : null}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600">
+                  Quantity: <strong className="text-slate-900">{formatQuantity(listing)}</strong>
+                  {listing.harvest_date && (
+                    <>
+                      {' · '}
+                      Harvested {new Date(listing.harvest_date).toLocaleDateString()}
+                    </>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600">
+                  Grade: {listing.grade ?? 'Not graded'} · Freshness: {listing.freshness_label ?? 'Not supplied'}
+                </p>
               </div>
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
-                <Building2 className="mt-px h-4 w-4 shrink-0 text-[#4F8B68]" />
-                <p className="text-[11px] leading-relaxed text-[#4F7360]">
+              <div className="text-right">
+                <p className="text-lg font-extrabold text-slate-900">
+                  {listing.asking_price_per_kg != null ? `₹${listing.asking_price_per_kg} / kg` : 'Price on request'}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-500">
+                  {listing.state ? `${listing.state}${listing.district ? ` · ${listing.district}` : ''}` : 'Location not shared'}
+                </p>
+              </div>
+            </div>
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <Building2 className="mt-px h-4 w-4 shrink-0 text-slate-600" />
+                <p className="text-[11px] leading-relaxed text-slate-600">
                   Farmer-declared listing. An AI grade can only be linked through a saved quality scan, and it is
                   experimental — never an official AGMARK certificate. Buyers interact through the procurement
                   request flow.
@@ -374,7 +376,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
                 <Button size="sm" variant="outline" onClick={() => openRequestForm(listing)} icon={<Handshake className="h-3.5 w-3.5" />}>
                   Request produce
                 </Button>
-                <span className="text-[11px] text-[#6E907E]">
+                <span className="text-[11px] text-slate-500">
                   {listing.asking_price_per_kg != null ? `Asking ₹${listing.asking_price_per_kg}/kg · ` : ''}
                   {Number(listing.quantity_kg ?? 0).toLocaleString()} kg available
                 </span>
@@ -384,7 +386,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
         </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-1 py-3 text-xs">
-            <span className="text-[#527663]">
+            <span className="text-slate-500">
               Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
             </span>
             <div className="flex gap-2">
@@ -407,32 +409,28 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
             </div>
           </div>
         )}
-        </>
+      </>
       )}
 
       {actionMessage && (
         <Notice tone={actionMessage.kind === 'success' ? 'success' : 'warning'} title={actionMessage.kind === 'success' ? 'Request updated' : 'Not updated'}>
           <span className="flex items-start gap-2">
-            {actionMessage.kind === 'error' && <X className="mt-px h-4 w-4 shrink-0 text-[#4F8B68]" />}
+            {actionMessage.kind === 'error' && <X className="mt-px h-4 w-4 shrink-0 text-slate-600" />}
             <span>{actionMessage.text}</span>
           </span>
         </Notice>
       )}
 
       {!buyerLocked && (
-        <Card>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-[#0B3D23]">My procurement requests</h2>
-              <p className="mt-0.5 text-[11px] text-[#527663]">
-                Requests you sent to farmers. They are expressions of interest only — they never mark produce sold.
-              </p>
-            </div>
+        <SectionCard
+          title="My procurement requests"
+          subtitle="Requests you sent to farmers. They are expressions of interest only — they never mark produce sold."
+          actions={
             <Button variant="outline" size="sm" onClick={() => void loadMyRequests()} icon={<RefreshCw className="h-3.5 w-3.5" />}>
               Refresh
             </Button>
-          </div>
-
+          }
+        >
           {myRequestsError ? (
             <ErrorState title="Could not load requests" message={myRequestsError} onRetry={() => void loadMyRequests()} />
           ) : myRequestsLoading ? (
@@ -440,29 +438,31 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
           ) : myRequests.length === 0 ? (
             <EmptyState
               title="No procurement requests yet"
-              message="Open an available listing and press “Request produce” to ask the farmer for a quantity."
+              message='Open an available listing and press "Request produce" to ask the farmer for a quantity.'
             />
           ) : (
             <div className="space-y-3">
               {myRequests.map((r) => (
-                <div key={r.id} className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
+                <Card key={r.id} className="p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#527663]">{r.request_code}</span>
-                        {statusChip(r.status)}
+                        <span className="font-mono text-[11px] font-bold text-slate-600">{r.request_code}</span>
+                        <StatusBadge tone={requestStatusTone(r.status)} size="xs">
+                          {r.status}
+                        </StatusBadge>
                       </div>
-                      <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                      <p className="mt-1 text-sm font-extrabold text-slate-900">
                         {cropName(r.crop_id)}
                         {r.required_grade ? ` · Grade ${r.required_grade}` : ''}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#527663]">
-                        You requested <strong className="text-[#0D3B23]">{Number(r.quantity_kg).toLocaleString()} kg</strong>
+                      <p className="mt-0.5 text-[11px] text-slate-600">
+                        You requested <strong className="text-slate-900">{Number(r.quantity_kg).toLocaleString()} kg</strong>
                         {r.target_price_per_kg != null ? ` at ₹${r.target_price_per_kg}/kg` : ''}
                         {r.delivery_date ? ` · Delivery by ${new Date(r.delivery_date).toLocaleDateString()}` : ''}
                       </p>
                       {r.status === 'declined' && r.decline_reason ? (
-                        <p className="mt-1 text-[11px] text-[#B45309]">
+                        <p className="mt-1 text-[11px] text-amber-700">
                           Farmer note: {r.decline_reason}
                         </p>
                       ) : null}
@@ -473,15 +473,15 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
                           Withdraw
                         </Button>
                       ) : (
-                        <span className="text-[11px] text-[#6E907E]">Closed</span>
+                        <span className="text-[11px] text-slate-500">Closed</span>
                       )}
                     </div>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           )}
-        </Card>
+        </SectionCard>
       )}
 
       {!buyerLocked && (
@@ -490,7 +490,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
 
       <Notice tone="neutral">
         <span className="flex items-start gap-2">
-          <X className="mt-px h-4 w-4 shrink-0 text-[#4F8B68]" />
+          <X className="mt-px h-4 w-4 shrink-0 text-slate-600" />
           <span>
             Availability filters only show listings whose status is active or partially available. Sold, inactive and
             expired listings are never listed as available. Procurement requests do not reserve or deduct stock.
@@ -507,8 +507,8 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
       >
         {requestListing && (
           <form onSubmit={submitRequest} className="space-y-4">
-            <div className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3 text-xs text-[#3D5B4B]">
-              <p className="font-extrabold text-[#0B3D23]">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="font-extrabold text-slate-900">
                 {cropName(requestListing.crop_id)}
                 {requestListing.variety ? ` · ${requestListing.variety}` : ''}
               </p>
@@ -536,7 +536,7 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
             </Field>
             <Field label="Remarks" hint="Optional — quality requirements, packaging, timing.">
               <textarea
-                className="w-full rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-sm text-[#12271D] placeholder:text-[#8AA79A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/40"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 rows={3}
                 value={requestNotes}
                 onChange={(e) => setRequestNotes(e.target.value)}
@@ -544,7 +544,9 @@ export const BuyerListingsPage: React.FC<BuyerListingsProps> = ({ onNavigate }) 
             </Field>
 
             {requestError && (
-              <p className="text-[11px] font-semibold text-[#B91C1C]" role="alert">{requestError}</p>
+              <Notice tone="warning" title="Could not send request" className="mt-3">
+                {requestError}
+              </Notice>
             )}
 
             <div className="flex flex-wrap items-center gap-2">

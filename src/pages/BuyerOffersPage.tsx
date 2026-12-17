@@ -4,7 +4,7 @@ import { PageId, ProcurementRequest, ProduceListing } from '../data/types';
 import { api } from '../lib/apiClient';
 import { useAuth } from '../lib/auth';
 import { CropSummary, getCrops, getMyProcurementRequests } from '../services/api';
-import { Button, Card, ErrorState, LoadingState, Notice, PageHeader } from '../components/ui';
+import { Button, Card, EmptyState, ErrorState, LoadingState, Notice, PageHeader } from '../components/ui';
 import { OffersPanel } from '../components/procurement/OffersPanel';
 
 interface BuyerOffersProps {
@@ -68,6 +68,7 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
         eyebrow="Buyer workspace"
         title="Offers & negotiations"
         subtitle="Every offer, counteroffer and response is preserved. Accepting records commercial agreement only — stock is never reserved or deducted."
+        icon={<Handshake className="h-6 w-6" />}
         actions={
           <Button
             variant="outline"
@@ -80,25 +81,19 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
       />
 
       {buyerLocked ? (
-        <Card>
-          <Notice tone="warning" title="Approval pending">
-            <span>
-              Offers activate after an administrator approves your organization. You can keep browsing produce listings
-              in the meantime.
-            </span>
-          </Notice>
-          <div className="mt-4">
-            <Button variant="outline" onClick={() => onNavigate('buyer-profile')}>
-              View organization
-            </Button>
-          </div>
-        </Card>
+        <Notice tone="warning" title="Approval pending">
+          <span>
+            Offers activate after an administrator approves your organization. You can keep browsing produce listings
+            in the meantime.
+          </span>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => onNavigate('buyer-profile')}>
+            View organization
+          </Button>
+        </Notice>
       ) : error ? (
         <ErrorState title="Could not load your offers" message={error} onRetry={() => void load()} />
       ) : loading ? (
-        <Card>
-          <LoadingState />
-        </Card>
+        <LoadingState label="Loading offers…" />
       ) : (
         <>
           <OffersPanel
@@ -110,7 +105,7 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
           />
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-1 py-3 text-xs">
-              <span className="text-[#527663]">
+              <span className="text-slate-500">
                 Showing {(currentPage - 1) * LISTING_PAGE_SIZE + 1}–{Math.min(currentPage * LISTING_PAGE_SIZE, totalItems)} of {totalItems}
               </span>
               <div className="flex gap-2">
@@ -132,22 +127,22 @@ export const BuyerOffersPage: React.FC<BuyerOffersProps> = ({ onNavigate }) => {
                 </Button>
               </div>
             </div>
-          )}
-        </>
-      )}
+          )} 
+        </> 
+      )} 
 
       {!buyerLocked && (
-        <Notice tone="neutral">
-          <span className="flex items-start gap-2">
-            <Handshake className="mt-px h-4 w-4 shrink-0 text-[#4F8B68]" />
-            <span>
-              An offer is a negotiation record, not a purchase order. Acceptance does not create a contract, transaction,
-              settlement or payment, and it does not change listing availability. A contract is generated separately from
-              an accepted offer, then confirmed by both parties.
-            </span>
-          </span>
-        </Notice>
-      )}
-    </div>
-  );
+        <Notice tone="neutral"> 
+          <span className="flex items-start gap-2"> 
+            <Handshake className="mt-px h-4 w-4 shrink-0 text-slate-600" /> 
+            <span> 
+              An offer is a negotiation record, not a purchase order. Acceptance does not create a contract, transaction, 
+              settlement or payment, and it does not change listing availability. A contract is generated separately from 
+              an accepted offer, then confirmed by both parties. 
+            </span> 
+          </span> 
+        </Notice> 
+      )} 
+    </div> 
+  ); 
 };
