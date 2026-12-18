@@ -75,7 +75,7 @@ export const SideRail: React.FC<SideRailProps> = ({
 
       {/* Side Rail */}
       <aside
-        className={`fixed lg:sticky top-0 z-40 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-300 ease-out ${
+        className={`fixed left-0 top-14 z-40 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-300 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${collapsed ? 'w-16' : 'w-64'}`}
         aria-label="Main navigation"

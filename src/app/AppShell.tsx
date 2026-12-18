@@ -96,41 +96,38 @@ export const AppShell: React.FC = () => {
           onToggleSideRailCollapsed={onToggleSideRailCollapsed}
         />
 
+        {/* Side Rail (Desktop) — fixed, outside flex flow */}
+        <SideRail
+          currentPage={currentPage}
+          onNavigate={onNavigate}
+          isOpen={sideRailOpen}
+          onToggle={onToggleSideRail}
+          collapsed={sideRailCollapsed}
+          onToggleCollapsed={onToggleSideRailCollapsed}
+        />
+
         {/* Main Content Area */}
-        <div className="flex-1 flex">
-          {/* Side Rail (Desktop) */}
-          <SideRail
-            currentPage={currentPage}
-            onNavigate={onNavigate}
-            isOpen={sideRailOpen}
-            onToggle={onToggleSideRail}
-            collapsed={sideRailCollapsed}
-            onToggleCollapsed={onToggleSideRailCollapsed}
+        <main className={`flex-1 min-w-0 transition-all duration-300 ease-out ${sideRailCollapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
+          {/* Mobile Header */}
+          <MobileHeader
+            onOpenDrawer={onOpenDrawer}
+            onNotificationsClick={onNotificationsClick}
           />
 
-          {/* Page Content */}
-          <main className={`flex-1 min-w-0 lg:ml-0 transition-all duration-300 ease-out ${sideRailCollapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
-            {/* Mobile Header */}
-            <MobileHeader
-              onOpenDrawer={onOpenDrawer}
-              onNotificationsClick={onNotificationsClick}
-            />
-
-            {/* Page Body */}
-            <div className="p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-12 lg:pb-16">
-              <QualitySessionProvider>
-                <RouteErrorBoundary resetKey={location.pathname}>
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <Outlet />
-                  </Suspense>
-                </RouteErrorBoundary>
-              </QualitySessionProvider>
+          {/* Page Body — left-aligned, no mx-auto centering */}
+          <div className="w-full px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-12 lg:pb-16">
+            <QualitySessionProvider>
+              <RouteErrorBoundary resetKey={location.pathname}>
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <Outlet />
+                </Suspense>
+              </RouteErrorBoundary>
+            </QualitySessionProvider>
             </div>
 
             {/* Mobile Bottom Nav */}
             <MobileBottomNav currentPage={currentPage} onNavigate={onNavigate} />
           </main>
-        </div>
 
         {/* Mobile Drawer */}
         <MobileDrawer
