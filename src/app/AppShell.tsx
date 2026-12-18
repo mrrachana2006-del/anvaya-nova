@@ -34,6 +34,14 @@ export const AppShell: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [internalShowLotModal, setInternalShowLotModal] = useState(false);
   const [showNotifModal, setShowNotifModal] = useState(false);
+  // Desktop sidebar collapsed state — persisted in localStorage
+  const [sideRailCollapsed, setSideRailCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sideRailCollapsed');
+      return saved === 'true';
+    }
+    return false;
+  });
 
   const showLotModal = lotModalOpen !== undefined ? lotModalOpen : internalShowLotModal;
   const closeLotModalHandler = () => {
@@ -50,6 +58,16 @@ export const AppShell: React.FC = () => {
 
   const onToggleSideRail = useCallback(() => {
     setSideRailOpen((prev) => !prev);
+  }, []);
+
+  const onToggleSideRailCollapsed = useCallback(() => {
+    setSideRailCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('sideRailCollapsed', String(next));
+      }
+      return next;
+    });
   }, []);
 
   const onOpenDrawer = useCallback(() => {
@@ -74,6 +92,8 @@ export const AppShell: React.FC = () => {
           onSelectLot={selectLot}
           onToggleSideRail={onToggleSideRail}
           sideRailOpen={sideRailOpen}
+          sideRailCollapsed={sideRailCollapsed}
+          onToggleSideRailCollapsed={onToggleSideRailCollapsed}
         />
 
         {/* Main Content Area */}
@@ -84,10 +104,12 @@ export const AppShell: React.FC = () => {
             onNavigate={onNavigate}
             isOpen={sideRailOpen}
             onToggle={onToggleSideRail}
+            collapsed={sideRailCollapsed}
+            onToggleCollapsed={onToggleSideRailCollapsed}
           />
 
           {/* Page Content */}
-          <main className="flex-1 min-w-0 lg:ml-0">
+          <main className={`flex-1 min-w-0 lg:ml-0 transition-all duration-300 ease-out ${sideRailCollapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
             {/* Mobile Header */}
             <MobileHeader
               onOpenDrawer={onOpenDrawer}

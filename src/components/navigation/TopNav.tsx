@@ -27,6 +27,8 @@ interface TopNavProps {
   onSelectLot: (lot: LotInfo) => void;
   onToggleSideRail: () => void;
   sideRailOpen: boolean;
+  sideRailCollapsed?: boolean;
+  onToggleSideRailCollapsed?: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
