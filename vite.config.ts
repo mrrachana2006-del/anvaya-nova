@@ -10,8 +10,18 @@ export default defineConfig({
     },
   },
   server: {
+    host: '127.0.0.1',
     port: 3000,
-    host: true,
+    strictPort: true,
+    watch: {
+      usePolling: true,
+      interval: 300,
+    },
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 3000,
+    strictPort: true,
   },
   build: {
     // Disable sourcemaps in production for smaller bundle
@@ -86,7 +96,11 @@ export default defineConfig({
     testTimeout: 10000,
     // Run tests sequentially to avoid global fetch mock interference
     pool: 'threads',
-    singleThread: true,
+    poolOptions: {
+      threads: {
+        singleThread: true,
+      },
+    },
     // Disable concurrency entirely
     sequence: {
       concurrent: false,
