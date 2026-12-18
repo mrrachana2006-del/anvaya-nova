@@ -77,25 +77,11 @@ export const SideRail: React.FC<SideRailProps> = ({
         aria-label="Main navigation"
       >
         <div className="flex h-full flex-col">
-          {/* Brand Header */}
-          <div className="flex items-center justify-between border-b border-slate-200 p-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4338CA] text-white">
-                <span className="text-xs font-extrabold tracking-tight">AN</span>
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-sm font-extrabold tracking-tight text-slate-900 truncate">
-                  ANVAYA NOVA
-                </h1>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 truncate">
-                  AgriTech Platform
-                </p>
-              </div>
-            </div>
-            {/* Collapse toggle for desktop */}
+          {/* Collapse toggle for desktop — right-aligned slim row */}
+          <div className="flex justify-end p-2 border-b border-slate-200 lg:block">
             <button
               onClick={onToggle}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors lg:flex"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
               aria-label={isOpen ? 'Collapse navigation' : 'Expand navigation'}
               aria-expanded={isOpen}
             >
