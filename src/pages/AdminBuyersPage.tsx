@@ -118,7 +118,7 @@ export const AdminBuyersPage: React.FC<Props> = () => {
       ) : (
         <SectionCard title="Buyers" subtitle={`${total} total · Page ${visiblePage} of ${lastPage}`}>
           {buyers.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#527663]">No buyers found.</div>
+            <div className="p-8 text-center text-xs text-slate-500">No buyers found.</div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-bold">
@@ -163,7 +163,7 @@ export const AdminBuyersPage: React.FC<Props> = () => {
               </tbody>
             </table>
           )}
-          <div className="flex items-center justify-between px-3 py-2 border-t border-[#EAF2EC] text-[11px] text-[#527663]">
+          <div className="flex items-center justify-between px-3 py-2 border-t border-slate-100 text-[11px] text-slate-500">
             <span>
               {total === 0
                 ? 'No buyers'

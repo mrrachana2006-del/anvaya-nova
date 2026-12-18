@@ -520,11 +520,6 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
     return options;
   }, [qualityAnalyses, form.crop_id]);
 
-  const statusChip = (status: string) => {
-    const meta = STATUS_META[status] ?? { label: status, tone: 'neutral' };
-    return <StatusBadge tone={meta.tone} size="sm">{meta.label}</StatusBadge>;
-  };
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -838,7 +833,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-[11px] font-bold text-slate-600">{listing.listing_code}</span>
-                          {statusChip(listing.status)}
+                          <StatusBadge tone={STATUS_META[listing.status]?.tone ?? 'neutral'} size="sm">{STATUS_META[listing.status]?.label ?? listing.status}</StatusBadge>
                         </div>
                         <p className="mt-1 text-sm font-extrabold text-slate-900">
                           {listing.title || cropName(listing.crop_id)}
@@ -1067,7 +1062,7 @@ export const FarmerListingsPage: React.FC<FarmerListingsProps> = ({ onNavigate }
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-bold text-slate-600">{r.request_code}</span>
-                      {statusChip(r.status)}
+                      <StatusBadge tone={STATUS_META[r.status]?.tone ?? 'neutral'} size="sm">{STATUS_META[r.status]?.label ?? r.status}</StatusBadge>
                     </div>
                     <p className="mt-1 text-sm font-extrabold text-slate-900">
                       <Building2 className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />

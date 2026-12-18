@@ -35,32 +35,46 @@ import {
   LoadingState,
   Notice,
   PageHeader,
+  ProvenanceBadge,
   SectionCard,
+  StatusBadge,
   Textarea,
 } from '../components/ui';
 import { ROUTES } from '../app/paths';
 
-const STATUS_CLASSES: Record<string, string> = {
-  success: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-  warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  danger: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  neutral: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-};
+function workflowTone(state: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {
+  switch (state) {
+    case 'verified':
+      return 'success';
+    case 'suspended':
+      return 'danger';
+    case 'rejected':
+      return 'danger';
+    case 'under_review':
+    case 'registered':
+      return 'warning';
+    default:
+      return 'neutral';
+  }
+}
 
-const Chip: React.FC<{ tone: string; children: React.ReactNode }> = ({ tone, children }) => (
-  <span
-    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-      STATUS_CLASSES[tone] ?? STATUS_CLASSES.neutral
-    }`}
-  >
-    {children}
-  </span>
-);
+function verificationToneFn(v: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {
+  switch (v) {
+    case 'verified':
+      return 'success';
+    case 'pending':
+      return 'warning';
+    case 'rejected':
+      return 'danger';
+    default:
+      return 'neutral';
+  }
+}
 
 const Row: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
-  <div className="flex flex-col gap-0.5 rounded-xl border border-[#EEF5F0] bg-[#FAFCFB] px-3 py-2">
-    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#64806F]">{label}</span>
-    <span className="text-[12px] font-semibold text-[#204836]">{value}</span>
+  <div className="flex flex-col gap-0.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">{label}</span>
+    <span className="text-[12px] font-semibold text-slate-900">{value}</span>
   </div>
 );
 
@@ -199,12 +213,16 @@ export const IndustryProfilePage: React.FC = () => {
         }
         meta={
           <>
-            <Chip tone={workflowStateTone(industry.workflow_state)}>
+            <StatusBadge tone={workflowTone(industry.workflow_state)} size="sm">
               {workflowStateLabel(industry.workflow_state)}
-            </Chip>
-            <Chip tone={verificationTone(industry.verification)}>{verificationLabel(industry.verification)}</Chip>
-            {industry.is_demonstration && <Chip tone="warning">Demonstration record — not a real facility</Chip>}
-            <Chip tone="neutral">{industry.data_origin}</Chip>
+            </StatusBadge>
+            <StatusBadge tone={verificationToneFn(industry.verification)} size="sm">
+              {verificationLabel(industry.verification)}
+            </StatusBadge>
+            {industry.is_demonstration && (
+              <StatusBadge tone="warning" size="sm">Demonstration record — not a real facility</StatusBadge>
+            )}
+            <ProvenanceBadge provenance="DEMONSTRATION" size="sm" label={industry.data_origin} />
           </>
         }
       />
@@ -260,24 +278,24 @@ export const IndustryProfilePage: React.FC = () => {
         </SectionCard>
 
         <Card>
-          <h2 className="text-sm font-extrabold text-[#0B3D23]">Contact</h2>
+          <h2 className="text-sm font-extrabold text-slate-900">Contact</h2>
           {isVerified(industry) ? (
-            <div className="mt-3 space-y-2 text-[12px] text-[#3D6450]">
+            <div className="mt-3 space-y-2 text-[12px] text-slate-600">
               {contact?.contact_person && <p>Contact person: {contact.contact_person}</p>}
               {contact?.contact_phone && <p>Phone: {contact.contact_phone}</p>}
               {contact?.contact_email && <p>Email: {contact.contact_email}</p>}
               {contact?.website && <p>Website: {contact.website}</p>}
               {!contact?.contact_phone && !contact?.contact_email && !contact?.website && (
-                <p className="text-[#7C9588]">No contact details published.</p>
+                <p className="text-slate-400">No contact details published.</p>
               )}
             </div>
           ) : (
-            <p className="mt-3 text-[12px] leading-relaxed text-[#92400E]">
+            <p className="mt-3 text-[12px] leading-relaxed text-amber-700">
               {contact?.note ??
                 'Contact details are withheld until an administrator verifies this industry.'}
             </p>
           )}
-          <p className="mt-4 text-[10.5px] italic text-[#64806F]">
+          <p className="mt-4 text-[10.5px] italic text-slate-500">
             A directory entry is a published sourcing requirement. It is not an offer, contract or guarantee of purchase.
           </p>
         </Card>
@@ -297,17 +315,17 @@ export const IndustryProfilePage: React.FC = () => {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {industry.requirements.map((requirement) => (
-              <Card key={requirement.id} className="border-[#DFEBE3]">
+              <Card key={requirement.id} className="border-slate-200">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-extrabold text-[#0B3D23]">{cropLabel(requirement.crop_id)}</p>
-                    <p className="text-[11px] text-[#64806F]">{requirement.variety ?? 'Any variety'}</p>
+                    <p className="text-sm font-extrabold text-slate-900">{cropLabel(requirement.crop_id)}</p>
+                    <p className="text-[11px] text-slate-500">{requirement.variety ?? 'Any variety'}</p>
                   </div>
-                  <Chip tone={requirement.is_currently_valid ? 'success' : 'neutral'}>
+                  <StatusBadge tone={requirement.is_currently_valid ? 'success' : 'neutral'} size="xs">
                     {requirement.is_currently_valid ? 'Live' : 'Not currently valid'}
-                  </Chip>
+                  </StatusBadge>
                 </div>
-                <div className="mt-3 grid gap-2 text-[11.5px] text-[#3D6450] sm:grid-cols-2">
+                <div className="mt-3 grid gap-2 text-[11.5px] text-slate-600 sm:grid-cols-2">
                   <Row label="Grades" value={gradeList(requirement.required_grades).join(' / ') || 'Not specified'} />
                   <Row label="Freshness" value={requirement.min_freshness_pct != null ? `≥ ${requirement.min_freshness_pct}%` : 'Not specified'} />
                   <Row label="Quantity" value={formatQuantityRange(requirement.min_quantity_kg, requirement.max_quantity_kg)} />

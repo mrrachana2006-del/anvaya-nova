@@ -651,7 +651,7 @@ export const TomatoQualityAnalyzerPage: React.FC<TomatoQualityAnalyzerProps> = (
                     // Color assignment based on grade and freshness
                     let borderColor = '#10B981'; // Grade A
                     let bgColor = 'rgba(16, 185, 129, 0.12)';
-                    let badgeBg = '#0D472B';
+                    let badgeBg = '#4F46E5';
                     let badgeText = '#FFFFFF';
 
                     if (isRotten) {

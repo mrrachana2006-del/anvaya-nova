@@ -45,14 +45,14 @@ const errorMessage = (error: unknown, fallback: string) => {
   return error instanceof Error ? error.message : fallback;
 };
 
-const paymentStatusChip = (status: string) => {
+const paymentStatusTone = (status: string): 'success' | 'warning' | 'info' | 'danger' | 'neutral' => {
   const toneMap: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
     pending: 'warning',
     processing: 'info',
     paid: 'success',
     failed: 'danger',
   };
-  return <StatusBadge tone={toneMap[status] ?? 'neutral'} size="sm">{status.toUpperCase()}</StatusBadge>;
+  return toneMap[status] ?? 'neutral';
 };
 
 export const SettlementWorkspacePage: React.FC<Props> = () => {
@@ -197,7 +197,7 @@ export const SettlementWorkspacePage: React.FC<Props> = () => {
                         <td className="py-2.5 px-3">{money(item.net_payable)}</td>
                         <td className="py-2.5 px-3">
                           <div className={`font-bold ${item.payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                            {paymentStatusChip(item.payment_status)}
+                            <StatusBadge tone={paymentStatusTone(item.payment_status)} size="sm">{item.payment_status.toUpperCase()}</StatusBadge>
                           </div>
                           <div className="text-[10px] text-slate-500">
                             {item.payment_reference || 'No reference'} · {displayDate(item.payment_date)}

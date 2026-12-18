@@ -47,14 +47,6 @@ interface ContractWorkspaceProps {
   onNavigate?: (page: PageId) => void;
 }
 
-const STATUS_TONE_MAP: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
-  success: 'success',
-  warning: 'warning',
-  info: 'info',
-  danger: 'danger',
-  neutral: 'neutral',
-};
-
 const money = (value: number) => `₹${Number(value).toLocaleString('en-IN')}`;
 const kg = (value: number, unit?: string | null) =>
   `${Number(value).toLocaleString('en-IN')} ${unit || 'kg'}`;
@@ -62,11 +54,6 @@ const when = (value: string | null) => {
   if (!value) return '—';
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
-};
-
-const statusChip = (status: string) => {
-  const tone = contractStatusTone(status);
-  return <StatusBadge tone={STATUS_TONE_MAP[tone] ?? 'neutral'} size="sm">{contractStatusLabel(status)}</StatusBadge>;
 };
 
 /**
@@ -289,7 +276,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
                         <span className="font-mono text-[11px] font-bold text-slate-600">
                           {contract.contract_code}
                         </span>
-                        {statusChip(contract.status)}
+                        <StatusBadge tone={contractStatusTone(contract.status)} size="sm">{contractStatusLabel(contract.status)}</StatusBadge>
                         {contract.status === 'confirmed' && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                             <ShieldCheck className="h-3 w-3" /> Signed
@@ -423,7 +410,7 @@ export const ContractWorkspacePage: React.FC<ContractWorkspaceProps> = ({ role, 
           <div className="space-y-3 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[11px] font-bold text-slate-600">{detail.contract_code}</span>
-              {statusChip(detail.status)}
+              <StatusBadge tone={contractStatusTone(detail.status)} size="sm">{contractStatusLabel(detail.status)}</StatusBadge>
             </div>
             <dl className="grid gap-2 sm:grid-cols-2">
               {[

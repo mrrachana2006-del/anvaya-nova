@@ -47,14 +47,6 @@ interface DeliveryWorkspaceProps {
   onNavigate?: (page: PageId) => void;
 }
 
-const STATUS_TONE_MAP: Record<string, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
-  success: 'success',
-  warning: 'warning',
-  info: 'info',
-  danger: 'danger',
-  neutral: 'neutral',
-};
-
 const money = (value: number | null) =>
   value == null ? '—' : `₹${Number(value).toLocaleString('en-IN')}`;
 const kg = (value: number | null, unit?: string | null) =>
@@ -63,11 +55,6 @@ const when = (value: string | null) => {
   if (!value) return '—';
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
-};
-
-const statusChip = (status: string) => {
-  const tone = deliveryStatusTone(status);
-  return <StatusBadge tone={STATUS_TONE_MAP[tone] ?? 'neutral'} size="sm">{deliveryStatusLabel(status)}</StatusBadge>;
 };
 
 export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, onNavigate }) => {
@@ -279,7 +266,7 @@ export const DeliveryWorkspacePage: React.FC<DeliveryWorkspaceProps> = ({ role, 
                     <td className="py-2 font-mono text-xs">{d.delivery_code || d.id}</td>
                     <td className="py-2">{d.crop_name || d.crop_id}</td>
                     <td className="py-2">{kg(d.quantity_kg, d.unit)}</td>
-                    <td className="py-2">{statusChip(d.status)}</td>
+                    <td className="py-2"><StatusBadge tone={deliveryStatusTone(d.status)} size="sm">{deliveryStatusLabel(d.status)}</StatusBadge></td>
                     <td className="py-2">{when(d.expected_arrival_date)}</td>
                     <td className="py-2">
                       <div className="flex flex-wrap gap-1">

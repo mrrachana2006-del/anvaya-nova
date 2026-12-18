@@ -187,11 +187,11 @@ export const RegisterFarmerPage: React.FC = () => {
       footer={
         <>
           Already registered?{' '}
-          <Link to={ROUTES.login} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.login} className="font-bold text-indigo-600 hover:underline">
             Sign in
           </Link>
           {' · '}
-          <Link to={ROUTES.registerBuyer} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.registerBuyer} className="font-bold text-indigo-600 hover:underline">
             Register as a buyer
           </Link>
         </>
@@ -205,7 +205,7 @@ export const RegisterFarmerPage: React.FC = () => {
         )}
 
         <fieldset className="space-y-4">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <User className="h-3.5 w-3.5" aria-hidden />
             Identity
           </legend>
@@ -265,7 +265,7 @@ export const RegisterFarmerPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-[#64806F] transition-colors hover:bg-[#F0F7F2] hover:text-[#0D472B]"
+                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -289,7 +289,7 @@ export const RegisterFarmerPage: React.FC = () => {
               <li
                 key={check.label}
                 className={`flex items-center gap-1.5 text-[11px] font-semibold ${
-                  check.ok ? 'text-[#0F8A4C]' : 'text-[#8AA79A]'
+                  check.ok ? 'text-emerald-600' : 'text-slate-400'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
@@ -299,8 +299,8 @@ export const RegisterFarmerPage: React.FC = () => {
           </ul>
         </fieldset>
 
-        <fieldset className="space-y-4 border-t border-[#EEF5F0] pt-5">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+        <fieldset className="space-y-4 border-t border-slate-200 pt-5">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <MapPin className="h-3.5 w-3.5" aria-hidden />
             Farm location
           </legend>
@@ -358,12 +358,12 @@ export const RegisterFarmerPage: React.FC = () => {
           </div>
         </fieldset>
 
-        <fieldset className="border-t border-[#EEF5F0] pt-5">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+        <fieldset className="border-t border-slate-200 pt-5">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <Sprout className="h-3.5 w-3.5" aria-hidden />
             Crops you grow
           </legend>
-          <p className="mb-3 text-[11px] text-[#64806F]">Optional. You can change this later.</p>
+          <p className="mb-3 text-[11px] text-slate-500">Optional. You can change this later.</p>
 
           {cropsError ? (
             <Notice tone="neutral">
@@ -371,7 +371,7 @@ export const RegisterFarmerPage: React.FC = () => {
               your profile.
             </Notice>
           ) : crops.length === 0 ? (
-            <p className="text-[11px] text-[#8AA79A]">Loading crop registry…</p>
+            <p className="text-[11px] text-slate-400">Loading crop registry…</p>
           ) : (
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {crops.map((crop) => {
@@ -381,15 +381,15 @@ export const RegisterFarmerPage: React.FC = () => {
                     key={crop.crop_id}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
                       active
-                        ? 'border-[#10B981] bg-[#E7F6ED] text-[#0A6B38]'
-                        : 'border-[#DCEBE0] bg-[#FAFDFB] text-[#3D5B4B] hover:border-[#A9C7B7]'
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={active}
                       onChange={() => toggleCrop(crop.crop_id)}
-                      className="h-3.5 w-3.5 rounded border-[#B9D3C3] accent-[#0D472B]"
+                      className="h-3.5 w-3.5 rounded border-slate-300 accent-indigo-600"
                     />
                     <span className="truncate">{crop.common_name}</span>
                   </label>
@@ -399,14 +399,14 @@ export const RegisterFarmerPage: React.FC = () => {
           )}
         </fieldset>
 
-        <label className="flex items-start gap-2.5 border-t border-[#EEF5F0] pt-4">
+        <label className="flex items-start gap-2.5 border-t border-slate-200 pt-4">
           <input
             type="checkbox"
             checked={confirmed}
             onChange={(event) => setConfirmed(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#B9D3C3] accent-[#0D472B]"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-indigo-600"
           />
-          <span className="text-[11px] leading-relaxed text-[#4F7360]">
+          <span className="text-[11px] leading-relaxed text-slate-600">
             I confirm the details above are accurate and I understand that AI quality grades are
             experimental decision support, not an official AGMARK certificate.
           </span>

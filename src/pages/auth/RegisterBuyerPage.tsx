@@ -201,11 +201,11 @@ export const RegisterBuyerPage: React.FC = () => {
       footer={
         <>
           Already registered?{' '}
-          <Link to={ROUTES.login} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.login} className="font-bold text-indigo-600 hover:underline">
             Sign in
           </Link>
           {' · '}
-          <Link to={ROUTES.register} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.register} className="font-bold text-indigo-600 hover:underline">
             Register as a farmer
           </Link>
         </>
@@ -219,7 +219,7 @@ export const RegisterBuyerPage: React.FC = () => {
         )}
 
         <fieldset className="space-y-4">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <Building2 className="h-3.5 w-3.5" aria-hidden />
             Organization
           </legend>
@@ -314,8 +314,8 @@ export const RegisterBuyerPage: React.FC = () => {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 border-t border-[#EEF5F0] pt-5">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+        <fieldset className="space-y-4 border-t border-slate-200 pt-5">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <MapPin className="h-3.5 w-3.5" aria-hidden />
             Registered address
           </legend>
@@ -357,8 +357,8 @@ export const RegisterBuyerPage: React.FC = () => {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 border-t border-[#EEF5F0] pt-5">
-          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#4F8B68]">
+        <fieldset className="space-y-4 border-t border-slate-200 pt-5">
+          <legend className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
             <User className="h-3.5 w-3.5" aria-hidden />
             Primary contact & security
           </legend>
@@ -417,7 +417,7 @@ export const RegisterBuyerPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-[#64806F] transition-colors hover:bg-[#F0F7F2] hover:text-[#0D472B]"
+                className="absolute right-2 top-[30px] rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -441,7 +441,7 @@ export const RegisterBuyerPage: React.FC = () => {
               <li
                 key={check.label}
                 className={`flex items-center gap-1.5 text-[11px] font-semibold ${
-                  check.ok ? 'text-[#0F8A4C]' : 'text-[#8AA79A]'
+                  check.ok ? 'text-emerald-600' : 'text-slate-400'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
@@ -451,14 +451,14 @@ export const RegisterBuyerPage: React.FC = () => {
           </ul>
         </fieldset>
 
-        <label className="flex items-start gap-2.5 border-t border-[#EEF5F0] pt-4">
+        <label className="flex items-start gap-2.5 border-t border-slate-200 pt-4">
           <input
             type="checkbox"
             checked={confirmed}
             onChange={(event) => setConfirmed(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#B9D3C3] accent-[#0D472B]"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-indigo-600"
           />
-          <span className="text-[11px] leading-relaxed text-[#4F7360]">
+          <span className="text-[11px] leading-relaxed text-slate-600">
             I confirm I am authorised to register this organization and that the details provided are
             accurate. Approval is at the platform administrator's discretion.
           </span>

@@ -81,11 +81,11 @@ export const LoginPage: React.FC = () => {
       footer={
         <>
           New to ANVAYA NOVA?{' '}
-          <Link to={ROUTES.register} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.register} className="font-bold text-indigo-600 hover:underline">
             Create a farmer account
           </Link>
           {' · '}
-          <Link to={ROUTES.registerBuyer} className="font-bold text-[#0F6E38] hover:underline">
+          <Link to={ROUTES.registerBuyer} className="font-bold text-indigo-600 hover:underline">
             Register as a buyer
           </Link>
         </>
@@ -137,7 +137,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute right-2 top-[30px] rounded-lg p-1.5 text-[#64806F] transition-colors hover:bg-[#F0F7F2] hover:text-[#0D472B]"
+            className="absolute right-2 top-[30px] rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -145,7 +145,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-3 text-[11px]">
-          <p className="text-[#64806F]">
+          <p className="text-slate-500">
             Contact a platform administrator if you cannot access your account.
           </p>
         </div>
@@ -160,9 +160,9 @@ export const LoginPage: React.FC = () => {
           Sign in
         </Button>
 
-        <div className="flex items-start gap-2 rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#64806F]" aria-hidden />
-          <p className="text-[11px] leading-relaxed text-[#4F7360]">
+        <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+          <p className="text-[11px] leading-relaxed text-slate-600">
             Buyer accounts can sign in before approval, but procurement, offers and settlements stay
             disabled until an administrator verifies the organization.
           </p>
