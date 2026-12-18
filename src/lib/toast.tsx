@@ -44,24 +44,24 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const VARIANT_STYLES: Record<ToastVariant, { icon: React.ReactNode; accent: string; ring: string }> = {
   success: {
-    icon: <CheckCircle2 className="w-5 h-5 text-[#0F8A4C]" aria-hidden />,
-    accent: 'bg-[#0F8A4C]',
-    ring: 'border-[#C6EAD3]',
+    icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" aria-hidden />,
+    accent: 'bg-emerald-600',
+    ring: 'border-emerald-200',
   },
   error: {
-    icon: <XCircle className="w-5 h-5 text-[#DC2626]" aria-hidden />,
-    accent: 'bg-[#DC2626]',
-    ring: 'border-[#FECACA]',
+    icon: <XCircle className="w-5 h-5 text-red-600" aria-hidden />,
+    accent: 'bg-red-600',
+    ring: 'border-red-200',
   },
   warning: {
-    icon: <AlertTriangle className="w-5 h-5 text-[#B45309]" aria-hidden />,
-    accent: 'bg-[#D97706]',
-    ring: 'border-[#FDE68A]',
+    icon: <AlertTriangle className="w-5 h-5 text-amber-600" aria-hidden />,
+    accent: 'bg-amber-600',
+    ring: 'border-amber-200',
   },
   info: {
-    icon: <Info className="w-5 h-5 text-[#0369A1]" aria-hidden />,
-    accent: 'bg-[#0284C7]',
-    ring: 'border-[#BAE6FD]',
+    icon: <Info className="w-5 h-5 text-blue-600" aria-hidden />,
+    accent: 'bg-blue-600',
+    ring: 'border-blue-200',
   },
 };
 
@@ -132,7 +132,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 key={item.id}
                 role="status"
                 className={cx(
-                  'pointer-events-auto relative overflow-hidden rounded-xl border bg-white shadow-lg shadow-[#0D472B]/10',
+                  'pointer-events-auto relative overflow-hidden rounded-xl border bg-white shadow-lg shadow-indigo-600/10',
                   'animate-[toast-in_180ms_ease-out]',
                   style.ring,
                 )}
@@ -141,9 +141,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 <div className="flex items-start gap-3 pl-4 pr-2 py-3">
                   <span className="mt-0.5 shrink-0">{style.icon}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-[#0D3B23] leading-snug">{item.title}</p>
+                    <p className="text-sm font-bold text-slate-900 leading-snug">{item.title}</p>
                     {item.description && (
-                      <p className="mt-0.5 text-xs text-[#4F7360] leading-relaxed">
+                      <p className="mt-0.5 text-xs text-slate-500 leading-relaxed">
                         {item.description}
                       </p>
                     )}
@@ -151,7 +151,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                   <button
                     type="button"
                     onClick={() => dismiss(item.id)}
-                    className="shrink-0 rounded-lg p-1 text-[#6E907E] transition-colors hover:bg-[#F0F7F2] hover:text-[#0D3B23]"
+                    className="shrink-0 rounded-lg p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" aria-hidden />

@@ -22,8 +22,8 @@ export const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({
     aria-busy="true"
   >
     <div className="flex flex-col items-center gap-3 text-center">
-      <Loader2 className="h-7 w-7 animate-spin text-[#0F8A4C]" aria-hidden />
-      <p className="text-xs font-semibold text-[#4F7360]">{label}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-indigo-600" aria-hidden />
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
     </div>
   </div>
 );

@@ -20,13 +20,13 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variantStyles = {
-    green: 'bg-[#E7F6ED] text-[#0F6E38] border border-[#C6EAD3]',
-    amber: 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]',
-    red: 'bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]',
-    dark: 'bg-[#0D472B] text-white border border-[#0D472B]',
-    neutral: 'bg-[#EAF2ED] text-[#475C51] border border-[#D5E4D9]',
-    blue: 'bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD]',
-    outline: 'bg-transparent text-[#28573F] border border-[#A5CEB7]',
+    green: 'bg-emerald-50 text-emerald-600 border border-emerald-200',
+    amber: 'bg-amber-50 text-amber-800 border border-amber-200',
+    red: 'bg-red-50 text-red-800 border border-red-200',
+    dark: 'bg-indigo-600 text-white border border-indigo-600',
+    neutral: 'bg-slate-50 text-slate-600 border border-slate-200',
+    blue: 'bg-blue-50 text-blue-800 border border-blue-200',
+    outline: 'bg-transparent text-slate-700 border border-slate-300',
   };
 
   return (

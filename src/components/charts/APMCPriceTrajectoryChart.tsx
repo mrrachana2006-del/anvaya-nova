@@ -49,30 +49,30 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#0D472B]" />
-            <span className="text-[#3A5446] font-medium">Kolar APMC (Modal)</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+            <span className="text-slate-600 font-medium">Kolar APMC (Modal)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#B45309]" />
-            <span className="text-[#3A5446] font-medium">Bangalore Yeshwanthpur</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+            <span className="text-slate-600 font-medium">Bangalore Yeshwanthpur</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded bg-[#C7E7D2]" />
-            <span className="text-[#3A5446] font-medium">Spread Band</span>
+            <span className="w-3 h-2 rounded bg-slate-200" />
+            <span className="text-slate-600 font-medium">Spread Band</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] font-mono font-bold text-[10px] border border-[#FDE68A]">
+          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-mono font-bold text-[10px] border border-amber-200">
             SIMULATED_DATA (Agmarknet 7D Specimen)
           </span>
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F7ED] text-[#0E6C38] font-semibold text-xs border border-[#CBEAD5]">
+          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-200">
             <span>Upward Momentum (+7.9%)</span>
           </div>
         </div>
       </div>
 
       {/* SVG Canvas */}
-      <div className="relative w-full bg-[#F6FAF7] rounded-xl border border-[#DFEDE3] p-2 overflow-hidden">
+      <div className="relative w-full bg-slate-50 rounded-xl border border-slate-200 p-2 overflow-hidden">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto"
@@ -80,8 +80,8 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
         >
           <defs>
             <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#86EFAC" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#DCFCE7" stopOpacity="0.1" />
+              <stop offset="0%" stopColor="#818CF8" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.1" />
             </linearGradient>
           </defs>
 
@@ -93,7 +93,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
                 y1={getY(level)}
                 x2={width - paddingX}
                 y2={getY(level)}
-                stroke="#E2EDE5"
+                stroke="#E2E8F0"
                 strokeDasharray="4 4"
                 strokeWidth="1"
               />
@@ -101,7 +101,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
                 x={paddingX - 6}
                 y={getY(level) + 4}
                 textAnchor="end"
-                className="text-[9px] fill-[#718E7F] font-mono"
+                className="text-[9px] fill-[#64748B] font-mono"
               >
                 ₹{level}
               </text>
@@ -115,7 +115,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
           <polyline
             points={bangalorePoints}
             fill="none"
-            stroke="#B45309"
+            stroke="#F59E0B"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -125,7 +125,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
           <polyline
             points={kolarPoints}
             fill="none"
-            stroke="#0D472B"
+            stroke="#4338CA"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -157,7 +157,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
                   cx={x}
                   cy={yK}
                   r={isHovered ? 5 : 3.5}
-                  fill="#0D472B"
+                  fill="#4338CA"
                   stroke="#FFFFFF"
                   strokeWidth="2"
                 />
@@ -168,7 +168,7 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
                   y={height - 6}
                   textAnchor="middle"
                   className={`text-[9.5px] font-medium ${
-                    isHovered ? 'fill-[#0D472B] font-bold' : 'fill-[#628071]'
+                    isHovered ? 'fill-[#4338CA] font-bold' : 'fill-[#64748B]'
                   }`}
                 >
                   {d.date}
@@ -180,16 +180,16 @@ export const APMCPriceTrajectoryChart: React.FC<{ compact?: boolean }> = ({ comp
 
         {/* Floating Tooltip Info Bar */}
         {activeData && (
-          <div className="mt-2 pt-2 border-t border-[#E3EFE6] flex items-center justify-between text-xs px-2">
-            <span className="font-semibold text-[#0E4429]">{activeData.date}</span>
+          <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-xs px-2">
+            <span className="font-semibold text-slate-900">{activeData.date}</span>
             <div className="flex items-center gap-4">
-              <span className="text-[#0D472B]">
+              <span className="text-indigo-600">
                 Kolar APMC: <strong>₹{activeData.kolarModal.toLocaleString('en-IN')}</strong>/Qtl
               </span>
-              <span className="text-[#B45309]">
+              <span className="text-amber-500">
                 Yeshwanthpur: <strong>₹{activeData.bangaloreModal.toLocaleString('en-IN')}</strong>/Qtl
               </span>
-              <span className="text-[#0F6E38] font-medium">
+              <span className="text-emerald-600 font-medium">
                 Spread: +₹{(activeData.bangaloreModal - activeData.kolarModal)}/Qtl
               </span>
             </div>

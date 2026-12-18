@@ -17,17 +17,17 @@ export const DailyArrivalPressureChart: React.FC = () => {
     <div className="w-full">
       <div className="flex items-center justify-between text-xs mb-3">
         <div className="flex items-center gap-1.5">
-          <h4 className="font-bold text-[#0F3D26]">Daily Arrival Pressure</h4>
-          <span className="px-1.5 py-0.2 rounded bg-[#FEF3C7] text-[#92400E] font-mono font-bold text-[9px] border border-[#FDE68A]">
+          <h4 className="font-bold text-slate-900">Daily Arrival Pressure</h4>
+          <span className="px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-mono font-bold text-[9px] border border-amber-200">
             SIMULATED_DATA
           </span>
         </div>
-        <span className="text-[11px] text-[#557364]">Today's hourly inflow vs 3-week trailing avg</span>
+        <span className="text-[11px] text-slate-500">Today's hourly inflow vs 3-week trailing avg</span>
       </div>
 
-      <div className="bg-[#F8FAF8] rounded-xl border border-[#DFEBE3] p-4">
+      <div className="bg-slate-50 rounded-xl border border-slate-200 p-4">
         {/* Bars container */}
-        <div className="flex items-end justify-between gap-2 h-36 pt-4 pb-2 px-1 border-b border-[#E3ECE5]">
+        <div className="flex items-end justify-between gap-2 h-36 pt-4 pb-2 px-1 border-b border-slate-200">
           {HOURLY_DATA.map((item) => {
             const weeklyH = (item.weekly / maxVal) * 100;
             const todayH = (item.today / maxVal) * 100;
@@ -38,17 +38,17 @@ export const DailyArrivalPressureChart: React.FC = () => {
                   {/* Weekly avg bar */}
                   <div
                     style={{ height: `${weeklyH}%` }}
-                    className="w-3 rounded-t-sm bg-[#CFE4D7] group-hover:bg-[#B6D6C2] transition-all"
+                    className="w-3 rounded-t-sm bg-slate-200 group-hover:bg-slate-300 transition-all"
                     title={`Weekly Avg: ${item.weekly} Qtl`}
                   />
                   {/* Today bar */}
                   <div
                     style={{ height: `${todayH}%` }}
-                    className="w-3 rounded-t-sm bg-[#0E5131] group-hover:bg-[#093C23] transition-all"
+                    className="w-3 rounded-t-sm bg-indigo-600 group-hover:bg-indigo-700 transition-all"
                     title={`Today: ${item.today} Qtl`}
                   />
                 </div>
-                <span className="text-[10px] text-[#698677] font-mono mt-2">{item.time}</span>
+                <span className="text-[10px] text-slate-500 font-mono mt-2">{item.time}</span>
               </div>
             );
           })}
@@ -57,16 +57,16 @@ export const DailyArrivalPressureChart: React.FC = () => {
         {/* Legend */}
         <div className="flex items-center justify-center gap-5 mt-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#CFE4D7]" />
-            <span className="text-[#4E6B5C]">Weekly Avg (1,735 Qtl)</span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-slate-200" />
+            <span className="text-slate-600">Weekly Avg (1,735 Qtl)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#0E5131]" />
-            <span className="text-[#0E4429] font-medium">Today's Inflow (1,420 Qtl)</span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-indigo-600" />
+            <span className="text-slate-900 font-medium">Today's Inflow (1,420 Qtl)</span>
           </div>
         </div>
 
-        <p className="mt-3 text-[11px] text-[#557564] leading-relaxed border-t border-[#E8F0EA] pt-2.5">
+        <p className="mt-3 text-[11px] text-slate-500 leading-relaxed border-t border-slate-200 pt-2.5">
           Arrival volume dropped 18% below seasonal averages due to rainfall in Malur catchment. High buyer absorption expected during tomorrow morning's opening auction.
         </p>
       </div>

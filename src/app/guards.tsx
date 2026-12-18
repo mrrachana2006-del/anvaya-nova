@@ -12,10 +12,10 @@ import { HOME_BY_ROLE, ROUTES, UserRole } from './paths';
 import { Button } from '../components/ui';
 
 const FullPageLoader: React.FC = () => (
-  <div className="flex min-h-screen items-center justify-center bg-[#F3F8F4]">
+  <div className="flex min-h-screen items-center justify-center bg-slate-50">
     <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
-      <Loader2 className="h-8 w-8 animate-spin text-[#0F8A4C]" aria-hidden />
-      <p className="text-xs font-semibold text-[#4F7360]">Restoring your session…</p>
+      <Loader2 className="h-8 w-8 animate-spin text-indigo-600" aria-hidden />
+      <p className="text-xs font-semibold text-slate-500">Restoring your session…</p>
     </div>
   </div>
 );
@@ -36,17 +36,17 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({ roles, deniedFallback 
   // A transient API outage must not look like a sign-out: keep the session and offer a retry.
   if (!user && error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F3F8F4] px-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#DFEBE3] bg-white p-6 shadow-soft">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">
               <ShieldX className="h-5 w-5" aria-hidden />
             </span>
             <div>
-              <h1 className="text-base font-extrabold tracking-tight text-[#0B3D23]">
+              <h1 className="text-base font-extrabold tracking-tight text-slate-900">
                 Could not restore your session
               </h1>
-              <p className="mt-1 text-xs leading-relaxed text-[#4F7360]">{error}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">{error}</p>
             </div>
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -83,24 +83,24 @@ export const AccessDenied: React.FC<{ role?: UserRole }> = ({ role }) => {
   const navigate = useNavigate();
   return (
     <div className="mx-auto max-w-xl py-6">
-      <div className="rounded-2xl border border-[#DFEBE3] bg-white p-6 shadow-soft">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">
             <ShieldX className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#B45309]">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-amber-600">
               Restricted area
             </p>
-            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#0B3D23]">
+            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-slate-900">
               You do not have access to this page
             </h1>
           </div>
         </div>
 
-        <p className="text-xs leading-relaxed text-[#4F7360]">
+        <p className="text-xs leading-relaxed text-slate-500">
           This route is limited to a different account role. You are signed in as{' '}
-          <strong className="text-[#0D3B23]">{role ?? 'an unknown role'}</strong>. If you believe this
+          <strong className="text-slate-900">{role ?? 'an unknown role'}</strong>. If you believe this
           is a mistake, ask an administrator to review your account permissions.
         </p>
 

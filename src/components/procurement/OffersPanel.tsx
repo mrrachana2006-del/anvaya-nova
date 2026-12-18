@@ -54,20 +54,20 @@ interface OffersPanelProps {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  countered: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  accepted: 'bg-[#DCFCE7] text-[#15803D] border-[#C2ECCF]',
-  declined: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  withdrawn: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
-  submitted: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  shortlisted: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
-  rejected: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
+  pending: 'bg-amber-50 text-amber-800 border-amber-200',
+  countered: 'bg-blue-50 text-blue-800 border-blue-200',
+  accepted: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  declined: 'bg-red-50 text-red-800 border-red-200',
+  withdrawn: 'bg-gray-100 text-gray-600 border-gray-200',
+  submitted: 'bg-blue-50 text-blue-800 border-blue-200',
+  shortlisted: 'bg-blue-50 text-blue-800 border-blue-200',
+  rejected: 'bg-red-50 text-red-800 border-red-200',
 };
 
 const statusChip = (status: string) => (
   <span
     className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-      STATUS_STYLES[status] ?? 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]'
+      STATUS_STYLES[status] ?? 'bg-gray-100 text-gray-600 border-gray-200'
     }`}
   >
     {status}
@@ -411,10 +411,10 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-extrabold text-[#0B3D23]">
+            <h2 className="text-sm font-extrabold text-slate-900">
               {role === 'buyer' ? 'Offers & farmer responses' : 'Incoming offers'}
             </h2>
-            <p className="mt-0.5 text-[11px] text-[#527663]">
+            <p className="mt-0.5 text-[11px] text-slate-500">
               {role === 'buyer'
                 ? 'Every offer and counteroffer is preserved. Accepting records agreement only. A contract is generated separately from an accepted offer — stock is never reserved or deducted.'
                 : 'Buyer offers for your listings. Accepting records agreement only. Either party can turn an accepted offer into a contract, which both sides must confirm.'}
@@ -471,21 +471,21 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
         ) : (
           <div className="mt-4 space-y-3">
             {offers.map((offer) => (
-              <div key={offer.id} className="rounded-2xl border border-[#DFEBE3] bg-[#FAFDFB] p-4">
+              <div key={offer.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[#527663]">{offer.offer_code}</span>
+                      <span className="font-mono text-[11px] font-bold text-slate-500">{offer.offer_code}</span>
                       {statusChip(offer.status)}
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-[#6E907E]">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
                         {actorLabel(offer)}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#0B3D23]">
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
                       {cropName(offer.crop_id)} · {kg(Number(offer.quantity_kg))}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#527663]">
-                      Request <strong className="text-[#0D3B23]">{offer.request_code}</strong>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      Request <strong className="text-slate-900">{offer.request_code}</strong>
                       {offer.buyer_organization ? (
                         <>
                           {' · '}
@@ -493,17 +493,17 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
                         </>
                       ) : null}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#527663]">
-                      Offered <strong className="text-[#0D3B23]">{money(offer.offered_price_per_kg)}/kg</strong>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Offered <strong className="text-slate-900">{money(offer.offered_price_per_kg)}/kg</strong>
                       {offer.delivery_terms ? ` · ${offer.delivery_terms}` : ''}
                       {' · '}
                       {when(offer.created_at)}
                     </p>
                     {offer.message ? (
-                      <p className="mt-1 text-[11px] italic text-[#4F7360]">“{offer.message}”</p>
+                      <p className="mt-1 text-[11px] italic text-slate-500">“{offer.message}”</p>
                     ) : null}
                     {offer.response_note ? (
-                      <p className="mt-1 text-[11px] text-[#B45309]">Response note: {offer.response_note}</p>
+                      <p className="mt-1 text-[11px] text-amber-600">Response note: {offer.response_note}</p>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -541,15 +541,15 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
                       </Button>
                     )}
                     {role === 'farmer' && offer.status === 'pending' && offer.actor_role === 'farmer' && (
-                      <span className="text-[11px] text-[#6E907E]">Waiting for buyer</span>
+                      <span className="text-[11px] text-slate-500">Waiting for buyer</span>
                     )}
                     {offer.status === 'pending' && canAct(offer) && (
-                      <span className="text-[11px] font-semibold text-[#0F6E38]">Action needed</span>
+                      <span className="text-[11px] font-semibold text-emerald-600">Action needed</span>
                     )}
                     {offer.status === 'accepted' && (
                       contractsByOffer[offer.id] ? (
                         <>
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-[#15803D]">
+                          <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">
                             Contract {contractsByOffer[offer.id].contract_code}
                           </span>
                           {onOpenContracts && (
@@ -613,8 +613,8 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
               </Field>
 
               {selectedRequest && (
-                <div className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3 text-xs text-[#3D5B4B]">
-                  <p className="font-extrabold text-[#0B3D23]">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                  <p className="font-extrabold text-slate-900">
                     {cropName(selectedRequest.crop_id)}
                     {selectedRequest.required_grade ? ` · Grade ${selectedRequest.required_grade}` : ''}
                   </p>
@@ -698,7 +698,7 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
         subtitle="The other party will see this offer as declined."
       >
         <form onSubmit={submitDecline} className="space-y-4">
-          <p className="text-xs text-[#3D5B4B]">
+          <p className="text-xs text-slate-600">
             Decline {declineTarget ? `${money(declineTarget.offered_price_per_kg)}/kg for ${kg(Number(declineTarget.quantity_kg))}` : ''}?
             You may add a short reason.
           </p>
@@ -728,7 +728,7 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
       >
         <form onSubmit={submitCounter} className="space-y-4">
           {counterTarget && (
-            <p className="rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3 text-xs text-[#3D5B4B]">
+            <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
               Responding to <strong>{money(counterTarget.offered_price_per_kg)}/kg</strong> for{' '}
               <strong>{kg(Number(counterTarget.quantity_kg))}</strong> on request{' '}
               <strong>{counterTarget.request_code}</strong>.
@@ -799,29 +799,29 @@ export const OffersPanel: React.FC<OffersPanelProps> = ({
         ) : historyItems.length === 0 ? (
           <EmptyState title="No history" message="This negotiation has no recorded events yet." />
         ) : (
-          <ol className="relative space-y-4 border-l border-[#CFE0D5] pl-4">
+          <ol className="relative space-y-4 border-l border-slate-200 pl-4">
             {historyItems.map((item) => (
               <li key={item.id} className="relative">
-                <span className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#2F7A52]" />
+                <span className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-600" />
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold text-[#0B3D23]">
+                  <span className="text-xs font-extrabold text-slate-900">
                     {item.actor_role === 'buyer' ? 'Buyer offer' : 'Farmer counteroffer'}
                   </span>
                   {statusChip(item.status)}
-                  <span className="text-[10px] text-[#6E907E]">{when(item.created_at)}</span>
+                  <span className="text-[10px] text-slate-500">{when(item.created_at)}</span>
                 </div>
-                <p className="mt-1 text-sm font-extrabold text-[#0D472B]">
+                <p className="mt-1 text-sm font-extrabold text-indigo-600">
                   {money(item.offered_price_per_kg)}/kg · {kg(Number(item.quantity_kg))}
                 </p>
-                <p className="text-[11px] text-[#527663]">
+                <p className="text-[11px] text-slate-500">
                   {item.offer_code}
                   {item.delivery_terms ? ` · ${item.delivery_terms}` : ''}
                 </p>
                 {item.message ? (
-                  <p className="mt-1 text-[11px] italic text-[#4F7360]">“{item.message}”</p>
+                  <p className="mt-1 text-[11px] italic text-slate-500">“{item.message}”</p>
                 ) : null}
                 {item.response_note ? (
-                  <p className="mt-1 text-[11px] text-[#B45309]">Response: {item.response_note}</p>
+                  <p className="mt-1 text-[11px] text-amber-600">Response: {item.response_note}</p>
                 ) : null}
               </li>
             ))}

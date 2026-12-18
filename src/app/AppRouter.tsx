@@ -302,9 +302,9 @@ const NotFoundPage: React.FC = () => (
     subtitle="The address may be out of date, or the module may live under a different menu entry."
   >
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-xl border border-[#DDE8E1] bg-[#F7FAF8] p-3.5">
-        <Compass className="mt-0.5 h-5 w-5 shrink-0 text-[#4F8B68]" aria-hidden />
-        <p className="text-xs leading-relaxed text-[#4F7360]">
+      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <Compass className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" aria-hidden />
+        <p className="text-xs leading-relaxed text-slate-500">
           Use the sidebar to reach a working module, or return to your role dashboard.
         </p>
       </div>
